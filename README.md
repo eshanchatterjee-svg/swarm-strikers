@@ -18,6 +18,21 @@ A 3D football game for the browser with wild special shots: bending bananas, fly
 
 Touch buttons appear on phones and tablets.
 
+## Nations
+
+All eight are invented, and the jerseys are original designs. Each has two special shots that can be saved and one player with a shot that can't.
+
+| Nation | Shots |
+|---|---|
+| Solmara | Flying Fish, Banana Bender, Phoenix Dive |
+| Plateva | Ghost Warp, Banana Bender, Drill Breaker |
+| Brithmoor | Flying Fish, Tornado Spin, Mega Boulder |
+| Valdorenne | Ghost Warp, Triple Mirage, Phoenix Dive |
+| Eisenvarn | Tornado Spin, Zigzag Bolt, Drill Breaker |
+| Torrevanza | Banana Bender, Triple Mirage, Mega Boulder |
+| Niharu | Flying Fish, Ghost Warp, Drill Breaker |
+| Okavira | Zigzag Bolt, Triple Mirage, Phoenix Dive |
+
 ## Special shots
 
 There are nine. Six can be saved if you press K at the right moment. Drill Breaker, Phoenix Dive and Mega Boulder can't be saved from close range, so tackle the shooter while they wind up.
