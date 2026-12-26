@@ -14,7 +14,7 @@ A 3D football game for the browser with wild special shots: bending bananas, fly
 | J | Pass, or switch player when you don't have the ball (hold a direction to choose who) |
 | K | Shoot, tackle, or save a special shot |
 | Space | Special shot, when your power bar is full |
-| P / M | Pause / mute |
+| P / M | Pause (2 per player per match, up to 30 seconds each) / mute |
 
 Touch buttons appear on phones and tablets.
 
