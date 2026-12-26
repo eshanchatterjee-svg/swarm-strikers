@@ -1,0 +1,32 @@
+# Swarm Strikers
+
+A 3D football game for the browser with wild special shots: bending bananas, flying fish, giant boulders. Play the computer, or send a friend a room code and play online.
+
+**Play it: https://eshanchatterjee-svg.github.io/swarm-strikers/**
+
+![A special shot flying through the defence](screenshot.jpg)
+
+## Controls
+
+| Key | Action |
+|---|---|
+| WASD / arrows | Move |
+| J | Pass, or switch player when you don't have the ball (hold a direction to choose who) |
+| K | Shoot, tackle, or save a special shot |
+| Space | Special shot, when your power bar is full |
+| P / M | Pause / mute |
+
+Touch buttons appear on phones and tablets.
+
+## Special shots
+
+There are nine. Six can be saved if you press K at the right moment. Drill Breaker, Phoenix Dive and Mega Boulder can't be saved from close range, so tackle the shooter while they wind up.
+
+## How it works
+
+- One HTML file, with no build step. The players, stadium and shots are all generated in code.
+- 3D graphics use [three.js](https://threejs.org/) (MIT licence).
+- In an online match, one player's browser runs the game and sends its state to the other over WebRTC. [Supabase](https://supabase.com/) Realtime connects the two through the room code, and carries the match if a direct connection isn't possible.
+- The Supabase key in the code is the publishable one, which is meant to be public. The project has no tables and stores no player data.
+
+To run it yourself, download `index.html` and open it in a browser. It needs an internet connection.
