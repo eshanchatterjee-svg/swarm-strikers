@@ -35,6 +35,14 @@ The scorer celebrates with a knee slide, backflips, flying kicks or an aeroplane
 
 Every sound is generated in code, including a signature sound for each special shot.
 
+## Swarm Cup
+
+A knockout cup for one player: quarter-final, semi-final and final against the other nations. The quarter-final is one level easier than the level you pick and the final is one level harder. Your cup is saved after every match, so you can come back to it later.
+
+## Kits
+
+There are ten kits, and nine of them are unlocked by playing: finish a match, win, score goals, score with special shots, stop special shots, or win the cup. Any unlocked kit can be worn with any nation, and your friend sees it in online matches. Kits only change how you look. Progress is kept in your browser, so it doesn't follow you to another device.
+
 ## Difficulty
 
 Before a match against the computer, choose a level from 1 (Beginner) to 5 (Legend). Higher levels bring faster rivals, more tackles, more special shots and less time to save them. Online matches have no level.
