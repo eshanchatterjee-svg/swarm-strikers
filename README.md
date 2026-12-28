@@ -18,6 +18,10 @@ A 3D football game for the browser with wild special shots: bending bananas, fly
 
 Touch buttons appear on phones and tablets.
 
+## Difficulty
+
+Before a match against the computer, choose a level from 1 (Beginner) to 5 (Legend). Higher levels bring faster rivals, more tackles, more special shots and less time to save them. Online matches have no level.
+
 ## Nations
 
 All eight are invented, and the jerseys are original designs. Each has two special shots that can be saved and one player with a shot that can't.

@@ -27,14 +27,15 @@ canvas{width:min(100vw,177.78vh);height:auto;display:block;position:relative}
 #bar{right:12px;top:12px;display:flex;gap:8px}#bar button{min-height:34px;font-size:14px;padding:0 14px}.menu .t{display:none!important}
 #pick{width:min(880px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box;padding:20px;touch-action:pan-y}#nats{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px}
 .ui button.nat{background:#ffffff12;color:#fff;padding:10px;display:grid;grid-template-columns:62px 1fr;gap:2px 10px;align-items:center;text-align:left;border:2px solid transparent}.ui button.nat.on{border-color:#ffe14a}
+#lvl{display:grid;gap:8px}#lvs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.ui #lvs button{padding:6px 2px;background:#ffffff12;color:#fff;border:2px solid transparent;font-size:18px;line-height:1.2;min-width:0}#lvs small{display:block;font-size:12px;font-weight:600;color:#c5cede}.ui #lvs button[aria-pressed=true]{background:#ffe14a;color:#0a0f1e}#lvs [aria-pressed=true] small{color:#0a0f1e}
 .nat canvas{width:62px;height:62px;grid-row:span 2}.nat b{font-size:15px}.nat i{display:block;font:500 12px "Segoe UI",system-ui;color:#c5cede}.nat span{font:600 12px/1.45 "Segoe UI",system-ui;color:#e6ebf5}.nat u{text-decoration:none;color:#ff9d5c}
 </style></head><body>
 <canvas id="v"></canvas><canvas id="c" width="960" height="540"></canvas>
 <div class="ui" id="home"><button id="solo">Play the computer</button><button id="friend" class="alt">Play a friend online</button></div>
-<div class="ui card" id="pick" hidden><h2>Pick your nation</h2><p>Each one has its own special shots. ★ means nobody can save it up close.</p><div id="nats"></div><button class="back">Back</button></div>
+<div class="ui card" id="pick" hidden><h2>Pick your nation</h2><p>Each one has its own special shots. ★ means nobody can save it up close.</p><div id="lvl" hidden><b id="lvt">Difficulty</b><div id="lvs" role="group" aria-labelledby="lvt"></div></div><div id="nats"></div><button class="back">Back</button></div>
 <div class="ui card" id="online" hidden><h2>Play a friend</h2><p>Create a room and send the code to a friend, or type in the code they sent you.</p><button id="make">Create a room</button><div class="row"><input id="jcode" maxlength="5" placeholder="CODE" aria-label="Room code" autocomplete="off" spellcheck="false"><button id="join" class="alt">Join</button></div><button class="back">Back</button></div>
 <div class="ui card" id="hosting" hidden><h2>Your room code</h2><div id="code"></div><button id="copy">Copy invite link</button><button class="back">Cancel</button></div>
-<div class="ui" id="nstat" role="status"></div><div class="ui" id="bar" hidden><button id="pz">Pause (2 left)</button><button id="leave" hidden>Leave match</button></div>
+<div class="ui" id="nstat" role="status"></div><div class="ui" id="bar" hidden><button id="pz">Pause (2 left)</button><button id="leave">Leave match</button></div>
 <div class="t" id="stick"><div id="knob"></div></div>
 <div class="t" data-k="KeyK" style="right:20px;bottom:90px;width:76px;height:76px">SHOOT</div>
 <div class="t" data-k="Space" style="right:24px;bottom:178px;background:#ffb300a0">SPECIAL</div>
@@ -68,6 +69,8 @@ const TEAMS=[
  {n:'NIHARU',d:'Blossom islands',a:'#ff6fb0',b:'#1c1f52',c:'#ffb3d6',p:'scales',pitch:0,s:['fish','warp','fish','warp','drill'],m:['Kaz','Riku','Sen','Taro','Hoshi']},
  {n:'OKAVIRA',d:'Wide savannah',a:'#19b36b',b:'#2b1a4a',c:'#c9f7de',p:'zigzag',pitch:3,s:['bolt','clones','bolt','clones','phoenix'],m:['Zuri','Jabo','Tembo','Oba','Kito']}];
 // home = team 0's nation, rival = team 1's, mine = the one picked on this screen
+// Solo difficulty 1 to 5. SKILL feeds the rival's speed, tackling, keeper, power gain, wind-up and your save timing.
+const LEVELS=['Beginner','Easy','Normal','Hard','Legend'],SKILL=[-1.5,0,1,2.2,4];let level=3;try{level=Math.round(Math.min(5,Math.max(1,+localStorage.ssLevel||3)))}catch(e){}
 let home=0,mine=0,round=0;try{mine=home=min(7,max(0,localStorage.ssNation|0))}catch(e){}
 const ladder=()=>TEAMS.map((_,i)=>i).filter(i=>i!=mine),LAST=TEAMS.length-2;
 const far=(a,b)=>{const h=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16)),p=h(a),q=h(b);return hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])};
@@ -91,7 +94,7 @@ let state='title',rival=ladder()[0],score,time,P,B,power,fx,shake=0,cut=null,pau
 let NAMES=[],K={},hit={},stick={x:0,y:0};
 // online play: mp is set during a friend match, my is the local team. seat1 holds the second human's input and selection.
 let mp=null,my=0,cur=0,inHuman=0,inMusic=0;
-const seat1={K:{},hit:{},stick:{x:0,y:0},ctrl:null,charge:-1,swT:0,msg:'',msgT:0},LV=()=>mp?1:min(3,floor(round*.58)),foe=t=>t&&!mp;
+const seat1={K:{},hit:{},stick:{x:0,y:0},ctrl:null,charge:-1,swT:0,msg:'',msgT:0},LV=()=>mp?1:SKILL[level-1],foe=t=>t&&!mp;
 function swap(){const s=seat1;[K,s.K]=[s.K,K];[hit,s.hit]=[s.hit,hit];[stick,s.stick]=[s.stick,stick];[ctrl,s.ctrl]=[s.ctrl,ctrl];[charge,s.charge]=[s.charge,charge];[swT,s.swT]=[s.swT,swT];[msg,s.msg]=[s.msg,msg];[msgT,s.msgT]=[s.msgT,msgT];cur^=1}
 function withSeat(t,f){inHuman=1;try{if(t&&mp){swap();try{return f()}finally{swap()}}return f()}finally{inHuman=0}}
 const isC=p=>p==ctrl||(mp&&p==seat1.ctrl),setCtrl=(t,q)=>{if(t==cur)ctrl=q;else if(mp)seat1.ctrl=q};
@@ -163,7 +166,7 @@ function ai(p,dt,order){const lv=LV(),dir=p.t?-1:1,own=B.o,base=foe(p.t)?178+lv*
   if(dg<390&&random()<dt*2.2)return shoot(p,rnd(.3,1));
   if(nd<75&&p.hold>.35&&random()<dt*(2+lv*.5))return pass(p);return}
  p.hold=0;
- const swarm=foe(p.t)?3+(lv>1?1:0):3,mine=own&&own.t==p.t;
+ const swarm=foe(p.t)?lv<-1?2:lv>1?4:3:3,mine=own&&own.t==p.t;
  if(!mine&&!B.sp&&order<swarm){const tx=B.x+(own?own.vx*.15:B.vx*.2),ty=B.y+(own?own.vy*.15:B.vy*.2);go(p,tx,ty,base+(foe(p.t)?0:12),dt);
   if(own&&!own.gk&&hypot(own.x-p.x,own.y-p.y)<62&&random()<dt*(foe(p.t)?1.1+lv*.45:own.wu>0?.7:2))tackle(p,own.x-p.x,own.y-p.y);return}
  if(!own&&!B.sp&&order==0)return go(p,B.x+B.vx*.2,B.y+B.vy*.2,base,dt);
@@ -489,7 +492,7 @@ function draw3(){V.render();g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,960,540)
  if(state=='play'&&B.sp&&B.sp.t!=my&&!B.sp.tried){const s=B.sp,go=s.left<s.win;if(!s.sv)tag(P[my*6],8,"Can't be saved!",'#c5cede',140);else{const w=go?150:120;tag(P[my*6],8,go?'K: SAVE NOW!':'Get ready...',go?'#5dff8f':'#ffe14a',w)}}
  if(mp&&performance.now()-lastRx>2000)tag(ctrl,11,'Waiting for your friend...','#ffe14a',220);
  if(msgT>0){const w=520;const gr=g.createLinearGradient(480-w/2,0,480+w/2,0);gr.addColorStop(0,'#0a0f1e00');gr.addColorStop(.5,'#0a0f1ee0');gr.addColorStop(1,'#0a0f1e00');g.fillStyle=gr;g.fillRect(480-w/2,92,w,58);t3(msg,480,133,34,'#fff','center',900)}
- if(state=='end'||paused){g.fillStyle='#060a16c0';g.fillRect(0,0,960,540);if(paused&&state!='end')return t3('Paused',480,215,30,'#fff','center',800),t3(pauseSec,480,295,76,'#ffe14a','center',900),t3(pauseText(),480,335,16,'#c5cede','center',500);const w=score[my]>score[1-my];t3(w?(round==LAST&&!mp?'Champions':'Victory'):'Defeat',480,205,54,w?'#ffe14a':'#ff7d8f','center',900);t3(me.n,400,270,20,'#fff','right');t3(op.n,560,270,20,'#fff','left');t3(score[0]+' - '+score[1],480,274,34,'#fff','center',900);t3(mp?'Press Enter for a rematch':w?(round==LAST?'Press Enter for the title screen':'Press Enter to face '+TEAMS[ladder()[round+1]].n):'Press Enter for a rematch',480,340,17,'#c5cede','center',500)}}
+ if(state=='end'||paused){g.fillStyle='#060a16c0';g.fillRect(0,0,960,540);if(paused&&state!='end')return t3('Paused',480,215,30,'#fff','center',800),t3(pauseSec,480,295,76,'#ffe14a','center',900),t3(pauseText(),480,335,16,'#c5cede','center',500);const w=score[my]>score[1-my];t3(w?(round==LAST&&!mp?'Champions':'Victory'):'Defeat',480,205,54,w?'#ffe14a':'#ff7d8f','center',900);t3(me.n,400,270,20,'#fff','right');t3(op.n,560,270,20,'#fff','left');t3(score[0]+' - '+score[1],480,274,34,'#fff','center',900);if(!mp)t3('Level '+level+': '+LEVELS[level-1],480,304,15,'#ffe14a','center',600);t3(mp?'Press Enter for a rematch':w?(round==LAST?'Press Enter for the title screen':'Press Enter to face '+TEAMS[ladder()[round+1]].n):'Press Enter for a rematch',480,340,17,'#c5cede','center',500)}}
 function title3(){const gr=g.createLinearGradient(0,0,0,540);gr.addColorStop(0,'#060a16b0');gr.addColorStop(.45,'#060a1640');gr.addColorStop(1,'#060a16f5');g.fillStyle=gr;g.fillRect(0,0,960,540);t3('Swarm Strikers',48,104,64,'#fff','left',900);t3('Eight nations. Wild shots. No referee.',51,134,18,'#ffe14a','left',600);
  Object.keys(SHOTS).forEach((k,i)=>{const x=48+i*97;pan(x,318,88,84,'#0a0f1ecc');g.fillStyle=SHOTS[k].col;g.fillRect(x,318,88,2);icon(k,x+44,348,.75);const w=SHOTS[k].n.split(' ');t3(w[0]+(w[1].length<5?' '+w[1]:''),x+44,381,9.5,'#fff','center');t3(w[1].length<5?'':w[1],x+44,392,9.5,'#fff','center');if(!SHOTS[k].save)t3('UNSTOPPABLE',x+44,414,9,SHOTS[k].col,'center')});
  [['WASD / Arrows','Move'],['J + direction','Pass / switch player'],['K','Shoot / tackle'],['Space','Special shot'],['P  M','Pause, mute']].reduce((x,a)=>{t3(a[0],x,452,14,'#ffe14a');x+=g.measureText(a[0]).width+7;t3(a[1],x,452,14,'#e6ebf5','left',500);return x+g.measureText(a[1]).width+24},48);
@@ -563,19 +566,21 @@ function netTick(now){if(!room)return;if(now-lastRx>15000)return leave('The conn
 setInterval(()=>{if(mp&&room){link(room,{t:'c',c:'hb'},1);if(performance.now()-lastRx>15000)leave('The connection to your friend was lost.')}},1000);
 addEventListener('pagehide',()=>{if(mp&&room)link(room,{t:'c',c:'bye'},1)});
 // menu
-function menu(p){document.body.classList.toggle('menu',!!p);for(const id of ['home','pick','online','hosting'])$(id).hidden=p!=id;$('bar').hidden=!!p;$('leave').hidden=!mp;if(p!='home'||!$('nstat').textContent)stat('')}
+function menu(p){document.body.classList.toggle('menu',!!p);for(const id of ['home','pick','online','hosting'])$(id).hidden=p!=id;$('bar').hidden=!!p;if(p!='home'||!$('nstat').textContent)stat('')}
 async function hostRoom(){const code=newCode();menu('hosting');$('code').textContent=code;$('copy').disabled=true;stat('Opening the room...');if(await connect(true,code)){$('copy').disabled=false;stat('Send this code to a friend. The match starts when they join.')}}
 async function joinRoom(){const code=$('jcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!=5)return stat('Room codes have 5 letters or numbers.',1);$('join').disabled=true;stat('Looking for the room...');await connect(false,code);$('join').disabled=false}
 const wake=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()};
 // nation picker: draws each shirt with the same pattern code the 3D players use
-let after=null;function pick(then){after=then;document.querySelectorAll('.nat').forEach((b,i)=>b.classList.toggle('on',i==mine));menu('pick')}
+let after=null;function setLevel(n){level=n;try{localStorage.ssLevel=n}catch(e){}[...$('lvs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==n-1))}
+LEVELS.forEach((n,i)=>{const b=document.createElement('button');b.innerHTML=(i+1)+'<small>'+n+'</small>';b.onclick=()=>setLevel(i+1);$('lvs').append(b)});setLevel(level);
+function pick(then,solo){after=then;$('lvl').hidden=!solo;document.querySelectorAll('.nat').forEach((b,i)=>b.classList.toggle('on',i==mine));menu('pick')}
 const nice=t=>t[0]+t.slice(1).toLowerCase();
 TEAMS.forEach((t,i)=>{const b=document.createElement('button'),k=document.createElement('canvas');k.width=k.height=124;b.className='nat';const q=k.getContext('2d');q.scale(2,2);
  q.beginPath();[[20,6],[25,10],[37,10],[42,6],[60,16],[54,28],[46,24],[46,58],[16,58],[16,24],[8,28],[2,16]].forEach((v,n)=>n?q.lineTo(...v):q.moveTo(...v));q.closePath();q.save();q.clip();q.fillStyle=t.a;q.fillRect(0,0,62,62);q.save();q.translate(31-46*.86,8);q.scale(.86,.86);pat(q,t.p,t.c);q.restore();q.fillStyle=t.b;q.fillRect(16,54,30,4);q.beginPath();q.arc(31,6,8,0,TAU);q.fill();q.restore();
  q.font='800 17px "Segoe UI",Arial';q.textAlign='center';q.lineWidth=4;q.strokeStyle=t.a;q.lineJoin='round';q.strokeText('10',31,39);q.fillStyle=t.b;q.fillText('10',31,39);
  const h=document.createElement('div'),f=document.createElement('span');h.innerHTML='<b>'+nice(t.n)+'</b><i>'+t.d+'</i>';f.innerHTML=[...new Set(t.s)].map(x=>SHOTS[x].save?SHOTS[x].n.split(' ').map(nice).join(' '):'<u>'+SHOTS[x].n.split(' ').map(nice).join(' ')+' \u2605</u>').join('<br>');
  b.append(k,h,f);b.onclick=()=>{mine=i;try{localStorage.ssNation=i}catch(e){}wake();after()};$('nats').append(b)});
-$('solo').onclick=()=>{closeRoom();wake();pick(()=>{menu(null);start(0)})};$('friend').onclick=()=>{wake();pick(()=>menu('online'))};$('make').onclick=()=>{wake();hostRoom()};$('join').onclick=()=>{wake();joinRoom()};$('jcode').onkeydown=e=>{if(e.key=='Enter')joinRoom()};
+$('solo').onclick=()=>{closeRoom();wake();pick(()=>{menu(null);start(0)},true)};$('friend').onclick=()=>{wake();pick(()=>menu('online'))};$('make').onclick=()=>{wake();hostRoom()};$('join').onclick=()=>{wake();joinRoom()};$('jcode').onkeydown=e=>{if(e.key=='Enter')joinRoom()};
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{closeRoom();$('nstat').textContent='';menu('home')});$('leave').onclick=()=>{$('leave').blur();leave('')};$('pz').onclick=()=>{$('pz').blur();askPause()};
 $('copy').onclick=async()=>{const u=location.origin+location.pathname+'?'+(LOCAL?'local&':'')+'room='+$('code').textContent;try{await navigator.clipboard.writeText(u);stat('Link copied. Send it to your friend.')}catch(e){stat(u)}};
 
