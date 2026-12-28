@@ -15,6 +15,8 @@ A 3D football game for the browser with wild special shots: bending bananas, fly
 | K | Shoot, tackle, or save a special shot |
 | Space | Special shot, when your power bar is full |
 | P / M | Pause (2 per player per match, up to 30 seconds each) / mute |
+| C | Commentary on / off |
+| Enter | Skip a goal celebration or replay |
 
 Touch buttons appear on phones and tablets.
 
@@ -27,6 +29,12 @@ Use Create your player to choose a name, skin tone, hair, beard and boots for yo
 Each team can hold three tackles and gets one back every five seconds. The dots above each team's name show how many are left.
 
 You can also win the ball without a tackle: stay right in front of the player who has it for half a second (computer players need three quarters of a second). It doesn't work from behind or the side, or while they wind up a special shot.
+
+## Goals and sound
+
+The scorer celebrates with a knee slide, backflips, flying kicks or an aeroplane run, then the goal is replayed in slow motion. Either can be skipped; in online matches both players have to agree.
+
+Every sound is generated in code: the crowd, the whistle, tackles and a signature sound for each special shot. Commentary uses a voice already installed on the player's device, with captions on screen.
 
 ## Difficulty
 
