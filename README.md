@@ -26,6 +26,8 @@ Use Create your player to choose a name, skin tone, hair, beard and boots for yo
 
 Each team can hold three tackles and gets one back every five seconds. The dots above each team's name show how many are left.
 
+You can also win the ball without a tackle: stay right in front of the player who has it for half a second (computer players need three quarters of a second). It doesn't work from behind or the side, or while they wind up a special shot.
+
 ## Difficulty
 
 Before a match against the computer, choose a level from 1 (Beginner) to 5 (Legend). Higher levels bring faster rivals, more tackles, more special shots and less time to save them. Online matches have no level.

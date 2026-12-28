@@ -132,7 +132,7 @@ function kickoff(team){
  for(const t of [0,1]){const td=TM(t);
   P.push({t,gk:1,hx:t?W-34:34,hy:320,hair:HAIR[4]});
   F.forEach((f,i)=>P.push({t,hx:(t?1-f[0]:f[0])*W,hy:f[1]*H,shot:td.s[i],hair:HAIR[(i+t*2)%5]}))}
- for(const p of P)Object.assign(p,{x:p.hx,y:p.hy,z:0,vx:0,vy:0,vz:0,stun:0,slide:0,wu:0,cd:0,f:p.t?-1:1,run:0,hold:0});avs.forEach((a,t)=>P[5+t*6].av=a);
+ for(const p of P)Object.assign(p,{x:p.hx,y:p.hy,z:0,vx:0,vy:0,vz:0,stun:0,slide:0,wu:0,cd:0,f:p.t?-1:1,run:0,hold:0,blk:0});avs.forEach((a,t)=>P[5+t*6].av=a);
  const s=P.find(p=>p.t==team&&p.shot&&p.hy==.35*H);s.x=W/2-(team?-20:20);s.y=320;
  B={x:W/2,y:320,z:0,vx:0,vy:0,vz:0,o:s,sp:null,lock:0,tr:[],spin:0};ctrl=P[4];swT=0;seat1.ctrl=P[10];seat1.charge=-1;seat1.swT=0;kick=.9;say('KICK OFF!',.9);snd(1200,.3,'sine',.08)}
 function say(m,t){msg=m;msgT=t;if(mp&&!inHuman){seat1.msg=m;seat1.msgT=t}}
@@ -169,6 +169,13 @@ function goal(t){if(state!='play')return;score[t]++;state='goal';pause=2.4;kick=
 function go(p,x,y,v,dt){const dx=x-p.x,dy=y-p.y,d=hypot(dx,dy);const k=min(1,dt*PITCH[TEAMS[rival].pitch].ice);
  const s=d<6?0:min(v,d*6);p.vx+=((d?dx/d:0)*s-p.vx)*k;p.vy+=((d?dy/d:0)*s-p.vy)*k;if(abs(p.vx)>12)p.f=sign(p.vx)}
 function tackle(p,dx,dy){if(p.cd>0||p.slide>0)return;const hu=isC(p)&&!demo;if(tk[p.t]<(hu||demo||foe(p.t)?1:TKMAX)){if(hu)say('NO TACKLES LEFT',.8);return}tk[p.t]--;const d=hypot(dx,dy)||1;p.slide=.32;p.cd=1.15;p.vx=dx/d*430;p.vy=dy/d*430;p.f=sign(dx)||p.f;snd(500,.12,'sawtooth',.025,200)}
+// Stay right in front of the player with the ball for half a second to take it. Doesn't use a tackle, and can't stop a special wind-up.
+// Computer-controlled players need a little longer than people do.
+const BLOCK=.5,BLOCKAI=.75;
+function block(dt){const o=B.o,ok=o&&!o.gk&&!(o.wu>0)&&!B.sp&&state=='play';let ux=0,uy=0;if(ok){const v=hypot(o.vx,o.vy);if(v>40){ux=o.vx/v;uy=o.vy/v}else ux=o.f}
+ for(const p of P){const dx=ok?p.x-o.x:0,dy=ok?p.y-o.y:0,d=hypot(dx,dy)||1;
+  if(ok&&p.t!=o.t&&!p.gk&&p.stun<=0&&p.slide<=0&&d<46&&(dx*ux+dy*uy)/d>.5)p.blk+=dt;else p.blk=p.blk<0?min(0,p.blk+dt):max(0,p.blk-dt*1.5);
+  if(p.blk>=(isC(p)&&!demo?BLOCK:BLOCKAI)){for(const q of P)q.blk=0;o.blk=-.7;B.o=B.last=p;p.hold=0;p.f=p.t?-1:1;snd(380,.09,'square',.06,620);if(!p.t||mp)withSeat(p.t,()=>say('BALL WON!',.8));return}}}
 function ai(p,dt,order){const lv=LV(),dir=p.t?-1:1,own=B.o,base=foe(p.t)?178+lv*9:195;
  if(own==p){const gx=goalX(p.t),dg=abs(gx-p.x);let near=null,nd=1e9;for(const e of P)if(e.t!=p.t&&e.stun<=0){const d=hypot(e.x-p.x,e.y-p.y);if(d<nd){nd=d;near=e}}
   p.hold+=dt;let ty=p.y+(320-p.y)*.4;if(near&&nd<130&&(near.x-p.x)*dir>-20)ty=p.y+(p.y>near.y?90:-90);
@@ -208,7 +215,7 @@ function step(dt){T+=dt;if(msgT>0)msgT-=dt;shake*=.9;
    else if(p.gk)keeper(p,dt);else if(isC(p)&&!demo)withSeat(p.t,()=>human(p,dt));else ai(p,dt,p.ord)}
   p.x=cl(p.x+p.vx*dt,8,W-8);p.y=cl(p.y+p.vy*dt,8,H-8);p.run+=hypot(p.vx,p.vy)*dt*.06}
  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,d=hypot(dx,dy);if(d<24&&d>0&&!a.gk&&!b.gk){const m=(24-d)/2/d;a.x-=dx*m;a.y-=dy*m;b.x+=dx*m;b.y+=dy*m}}
- ball(dt,pit);clearHits();
+ block(dt);ball(dt,pit);clearHits();
  cam+=(cl(B.x-480+(B.o?B.o.f*70:0),-60,W-900)-cam)*min(1,dt*5)}
 function pickCtrl(dt,t){swT-=dt;if(t&&msgT>0)msgT-=dt;if(B.o&&B.o.t==t&&!B.o.gk){ctrl=B.o;return}
  if(ctrl.stun>0||(swT<=0&&!(B.last&&B.last.t==t&&!B.o)&&!demo)){let b=ctrl,bd=ctrl.stun>0?1e9:hypot(ctrl.x-B.x,ctrl.y-B.y)-70;for(const p of P)if(p.t==t&&!p.gk&&p.stun<=0){const d=hypot(p.x-B.x,p.y-B.y);if(d<bd){bd=d;b=p}}if(b!=ctrl){ctrl=b;charge=-1}}}
