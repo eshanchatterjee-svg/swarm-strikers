@@ -18,6 +18,14 @@ A 3D football game for the browser with wild special shots: bending bananas, fly
 
 Touch buttons appear on phones and tablets.
 
+## Your player
+
+Use Create your player to choose a name, skin tone, hair, beard and boots for your team's star, the one with the unstoppable shot. Your friend sees your player in online matches.
+
+## Tackles
+
+Each team can hold three tackles and gets one back every five seconds. The dots above each team's name show how many are left.
+
 ## Difficulty
 
 Before a match against the computer, choose a level from 1 (Beginner) to 5 (Legend). Higher levels bring faster rivals, more tackles, more special shots and less time to save them. Online matches have no level.
