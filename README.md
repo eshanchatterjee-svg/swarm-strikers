@@ -15,7 +15,6 @@ A 3D football game for the browser with wild special shots: bending bananas, fly
 | K | Shoot, tackle, or save a special shot |
 | Space | Special shot, when your power bar is full |
 | P / M | Pause (2 per player per match, up to 30 seconds each) / mute |
-| C | Commentary on / off |
 | Enter | Skip a goal celebration or replay |
 
 Touch buttons appear on phones and tablets.
@@ -34,7 +33,7 @@ You can also win the ball without a tackle: stay right in front of the player wh
 
 The scorer celebrates with a knee slide, backflips, flying kicks or an aeroplane run, then the goal is replayed in slow motion. Either can be skipped; in online matches both players have to agree.
 
-Every sound is generated in code: the crowd, the whistle, tackles and a signature sound for each special shot. Commentary uses a voice already installed on the player's device, with captions on screen.
+Every sound is generated in code, including a signature sound for each special shot.
 
 ## Difficulty
 
@@ -57,7 +56,9 @@ All eight are invented, and the jerseys are original designs. Each has two speci
 
 ## Special shots
 
-There are nine. Six can be saved if you press K at the right moment. Drill Breaker, Phoenix Dive and Mega Boulder can't be saved from close range, so tackle the shooter while they wind up.
+There are nine. Six can be saved by the keeper if you press K at the right moment. Drill Breaker, Phoenix Dive and Mega Boulder are too strong for the keeper from close range.
+
+Defenders run into the path of a shot. Anyone close to the shooter gets blown away, but a player further off can block it, and you can always tackle the shooter while they wind up.
 
 ## How it works
 
