@@ -68,3 +68,7 @@ Defenders run into the path of a shot. Anyone close to the shooter gets blown aw
 - The Supabase key in the code is the publishable one, which is meant to be public. The project has no tables and stores no player data.
 
 To run it yourself, download `index.html` and open it in a browser. It needs an internet connection.
+
+## If the connection drops
+
+The match holds, reconnects by itself and carries on with the same score and clock. It ends only if a player leaves, the host closes or refreshes the page, or a player is gone for a minute. A guest who refreshes the page rejoins the match.
