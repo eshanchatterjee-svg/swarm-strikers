@@ -16,8 +16,13 @@ A 3D football game for the browser with wild special shots: bending bananas, fly
 | Space | Special shot, when your power bar is full |
 | P / M | Pause (2 per player per match, up to 30 seconds each) / mute |
 | Enter | Skip a goal celebration or replay |
+| F | Full screen on or off |
 
 Touch buttons appear on phones and tablets.
+
+## Full screen
+
+Tap Full screen at the top right, or press F. On an iPhone, use Share, then Add to Home Screen, and open the game from its icon, because iPhone browsers don't let web pages go full screen. The icon keeps its own kits and cup progress.
 
 ## Your player
 
