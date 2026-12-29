@@ -13,12 +13,23 @@ A 3D football game for the browser with wild special shots: bending bananas, fly
 | WASD / arrows | Move |
 | J | Pass, or switch player when you don't have the ball (hold a direction to choose who) |
 | K | Shoot, tackle, or save a special shot |
+| L | Jump |
 | Space | Special shot, when your power bar is full |
 | P / M | Pause (2 per player per match, up to 30 seconds each) / mute |
 | Enter | Skip a goal celebration or replay |
 | F | Full screen on or off |
 
 Touch buttons appear on phones and tablets.
+
+## Jumping
+
+Press L, or JUMP on a phone, with or without the ball. Tackles still work on a player in the air.
+
+- **Shoot in the air (K)** for a volley, or a header if a loose ball is high enough. The shot is hardest near the top of the jump.
+- **Hold away from the goal and shoot** for an overhead kick.
+- **Special shot in the air (Space)**: press it at the top of the jump, when sparks appear, for a perfect jump. It is harder for the keeper to save. Early or late, it is a normal special shot.
+
+Computer rivals jump for special shots too, more often on higher levels.
 
 ## Tutorial
 
