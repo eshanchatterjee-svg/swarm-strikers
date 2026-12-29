@@ -65,7 +65,10 @@ canvas{width:min(100vw,calc(177.78*var(--vh)));height:auto;display:block;positio
 .side{gap:9px;padding:16px 18px}#avo{gap:9px}#avo div{gap:6px;margin-top:4px}.ui #avo button{padding:0 10px}.ui #avo button.sw{width:36px;min-height:36px}#look p{font-size:14.5px;line-height:1.3}
 .ui#pick>.back,.ui #kitd,.ui #avd{box-shadow:0 4px 0 #2b2140,0 14px 0 14px #fff6e0}.ui#kits #kitd,.ui#look #avd{box-shadow:0 4px 0 #2b2140,0 14px 0 14px #fff6e0}
 #keys{width:min(860px,calc(100vw - 24px));max-height:calc(calc(100*var(--vh)) - 24px);overflow:auto;padding:20px 24px;gap:12px;touch-action:pan-y}#keyp{min-height:1.45em}#keyg{display:grid;grid-template-columns:1.15fr 1fr;gap:12px 28px}#keyg section{display:grid;gap:7px;align-content:start;min-width:0}#keyg section:first-child{grid-row:span 2}#keyg h3{margin:0;font:400 18px "Lilita One","Nunito",sans-serif;color:#e63f73}
-#keyg div{display:grid;grid-template-columns:minmax(0,1fr) 112px 112px;gap:8px;align-items:center;font-weight:700;font-size:15px;line-height:1.2}#keyg small{font-size:13px;text-align:center;color:#6a5d85}.ui #keyg button{min-height:38px;padding:0 6px;font-size:15px;line-height:1.05;border-radius:11px;background:#fff;box-shadow:0 3px 0 #2b2140}.ui #keyg button.none{background:#2b21400f;color:#6a5d85;border:3px dashed #2b214059;box-shadow:none}.ui #keyg button.on{background:#ff6f91;color:#fff;text-shadow:0 1px 0 #2b2140}.touch #keyb{display:none}
+#keyg div{display:grid;grid-template-columns:minmax(0,1fr) 112px 112px;gap:8px;align-items:center;font-weight:700;font-size:15px;line-height:1.2}#keyg small{font-size:13px;text-align:center;color:#6a5d85}.ui #keyg button{min-height:38px;padding:0 6px;font-size:15px;line-height:1.05;border-radius:11px;background:#fff;box-shadow:0 3px 0 #2b2140}.ui #keyg button.none{background:#2b21400f;color:#6a5d85;border:3px dashed #2b214059;box-shadow:none}.ui #keyg button.on{background:#ff6f91;color:#fff;text-shadow:0 1px 0 #2b2140}.touch:not(.haspad) #keyb{display:none}
+#keyt{grid-template-columns:repeat(3,auto)}.ui #keyt button{min-height:36px;padding:0 8px;font-size:15px}
+#padt{left:50%;top:max(76px,calc(50*var(--vh) - 28.1vw + 76px));transform:translateX(-50%);z-index:5;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;padding:9px 18px;border-radius:16px;background:#fff6e0;border:3px solid #2b2140;font-weight:700;pointer-events:none}
+.onpad .t{display:none!important}.onpad .ui button:focus{outline:4px solid #ff3d7f;outline-offset:3px}.onpad #bar button:focus{outline-color:#ffe14a}
 @media (max-width:800px){#keyg{grid-template-columns:minmax(0,1fr)}#keyg div{grid-template-columns:minmax(0,1fr) 100px 100px}}@media (max-height:620px){#keys{padding:12px 18px;gap:8px}#keyg section{gap:5px}.ui #keyg button{min-height:32px;font-size:14px}#keys .row button{min-height:38px}}
 @media (min-width:1001px) and (min-height:561px){#home{gap:9px}#home button{padding:0 17px}}@media (min-width:1001px) and (min-height:561px) and (max-height:700px){#home{gap:7px}#home button{padding:0 13px;font-size:16px}}
 #duo{width:min(700px,calc(100vw - 24px));max-height:calc(calc(100*var(--vh)) - 24px);overflow:auto;box-sizing:border-box}.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ui .seg button{min-height:40px;font-size:16px;background:#fff;box-shadow:none;border:3px solid #2b21402e}.ui .seg button[aria-pressed=true]{background:#ffc93c;border-color:#2b2140}
@@ -75,7 +78,7 @@ canvas{width:min(100vw,calc(177.78*var(--vh)));height:auto;display:block;positio
 <canvas id="v"></canvas><canvas id="c" width="960" height="540"></canvas>
 <div class="ui" id="home"><button id="solo">Play the computer</button><button id="tutb">Tutorial</button><button id="cupb">Swarm Cup</button><button id="friend" class="alt">Play online</button><button id="duob" class="alt">Same laptop</button><button id="mkav" class="alt">Create your player</button><button id="kitb" class="alt">Kits</button><button id="keyb" class="alt">Controls</button></div>
 <div class="ui card" id="duo" hidden><h2>2 players, same laptop</h2><div class="seg" id="duom" role="group" aria-label="Who plays who"><button data-m="0">Against each other</button><button data-m="1">Same team</button></div><div id="duok"></div><div id="duon"><button data-t="0"></button><button data-t="1"></button></div><div class="row"><button id="duogo">Start match</button><button id="duoc" class="alt">Change keys</button><button class="back">Back</button></div></div>
-<div class="ui card" id="keys" role="dialog" aria-labelledby="keyh" hidden><h2 id="keyh">Controls</h2><div class="seg" id="keyt" role="group" aria-label="Which controls"><button data-m="0">Normal</button><button data-m="1">2 players, same laptop</button></div><p id="keyp" role="status"></p><div id="keyg"></div><div class="row"><button id="keyr" class="back">Reset to default</button><button id="keyd">Done</button></div></div>
+<div class="ui card" id="keys" role="dialog" aria-labelledby="keyh" hidden><h2 id="keyh">Controls</h2><div class="seg" id="keyt" role="group" aria-label="Which controls"><button data-m="0">Keyboard and mouse</button><button data-m="1">2 players, same laptop</button><button data-m="2">Controller</button></div><p id="keyp" role="status"></p><div id="keyg"></div><div class="row"><button id="keyr" class="back">Reset to default</button><button id="keyd">Done</button></div></div>
 <div class="ui card side" id="kits" hidden><h2>Kits</h2><p id="kitp"></p><div id="kitl"></div><button id="kitd">Done</button></div>
 <div class="ui card" id="tutc" role="dialog" aria-labelledby="tuth" hidden><h2 id="tuth"></h2><div id="tutp"></div><div class="row"><button id="tutgo">Go</button><button id="tutpl" class="alt" hidden>Play the computer</button><button id="tutx" class="alt" hidden>Main menu</button></div></div>
 <div class="ui card" id="tuts" hidden><h2>Tutorial</h2><p>Three short courses. New here? Start with one on one.</p><div id="tutl"></div><button class="back">Back</button></div>
@@ -85,7 +88,7 @@ canvas{width:min(100vw,calc(177.78*var(--vh)));height:auto;display:block;positio
 <div class="ui card" id="online" hidden><h2>Play online</h2><p>Create a room and send the code to your friends, or type in a code they sent you.</p><button id="make">1 v 1 with a friend</button><button id="make4">2 v 2 with friends</button><div class="row"><input id="jcode" maxlength="5" placeholder="CODE" aria-label="Room code" autocomplete="off" spellcheck="false"><button id="join" class="alt">Join</button></div><button class="back">Back</button></div>
 <div class="ui card" id="hosting" hidden><h2>Your room code</h2><div id="code"></div><button id="copy">Copy invite link</button><button class="back">Cancel</button></div>
 <div class="ui card" id="lobby" hidden><div id="lhead"><h2>2 v 2 room</h2><b id="lcode"></b></div><div id="lteams"></div><p>Each team plays as the nation of the first person on its list. The computer fills empty places.</p><div class="row"><button id="lgo">Start match</button><button id="lcopy" class="alt">Copy invite link</button><button class="back">Leave</button></div></div>
-<div class="ui" id="nstat" role="status"></div><div class="ui" id="fsw" hidden><button class="fsb">Full screen</button></div><div class="ui card" id="ios" hidden><h2>Play full screen</h2><p>iPhone browsers don't let web pages hide the bars. Add the game to your Home Screen and it opens full screen, like an app.</p><ol><li>Tap Share (it may be inside the ... menu).</li><li>Choose Add to Home Screen, then Add.</li><li>Open Swarm Strikers from its new icon.</li></ol><p>The icon keeps its own progress, so your kits and cup start fresh there.</p><button class="back">Back</button></div><div class="ui" id="bar" hidden><button class="fsb">Full screen</button><button id="pz">Pause (2 left)</button><button id="tsk" hidden>Skip step</button><button id="leave">Leave match</button></div>
+<div class="ui" id="nstat" role="status"></div><div class="ui" id="padt" role="status" hidden></div><div class="ui" id="fsw" hidden><button class="fsb">Full screen</button></div><div class="ui card" id="ios" hidden><h2>Play full screen</h2><p>iPhone browsers don't let web pages hide the bars. Add the game to your Home Screen and it opens full screen, like an app.</p><ol><li>Tap Share (it may be inside the ... menu).</li><li>Choose Add to Home Screen, then Add.</li><li>Open Swarm Strikers from its new icon.</li></ol><p>The icon keeps its own progress, so your kits and cup start fresh there.</p><button class="back">Back</button></div><div class="ui" id="bar" hidden><button class="fsb">Full screen</button><button id="pz">Pause (2 left)</button><button id="tsk" hidden>Skip step</button><button id="leave">Leave match</button></div>
 <div class="ui" id="wait" role="status" hidden>One moment...</div><div class="ui" id="skip" hidden><button>Skip</button></div><div class="t" id="stick"><div id="knob"></div></div>
 <div class="t" data-k="KeyK" style="right:20px;bottom:90px;width:76px;height:76px">SHOOT</div>
 <div class="t" data-k="Space" style="right:24px;bottom:178px;background:#ffb300a0">SPECIAL</div>
@@ -144,10 +147,28 @@ const actOf=(k,B=BIND)=>Object.keys(B).find(a=>B[a].includes(k));
 let keyMap=null;try{navigator.keyboard.getLayoutMap().then(m=>{keyMap=m;if(view=='keys')drawKeys()}).catch(()=>{})}catch(e){}
 const KEYN={Mouse0:'left click',Mouse1:'middle click',Mouse2:'right click',Mouse3:'mouse button 4',Mouse4:'mouse button 5',ArrowUp:'Up arrow',ArrowDown:'Down arrow',ArrowLeft:'Left arrow',ArrowRight:'Right arrow',ShiftLeft:'Left Shift',ShiftRight:'Right Shift',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',BracketLeft:'[',BracketRight:']',Minus:'-',Equal:'=',Backquote:'`',PageUp:'Page Up',PageDown:'Page Down',NumpadAdd:'Num +',NumpadSubtract:'Num -',NumpadMultiply:'Num *',NumpadDivide:'Num /',NumpadDecimal:'Num .'};
 const keyName=k=>{if(!k)return'';const m=keyMap&&!/^(Numpad|Arrow|Space)/.test(k)&&keyMap.get(k);if(m&&/^[!-~\u00c0-\u024f]$/.test(m))return m=='\u00df'?m:m.toUpperCase();return KEYN[k]||k.replace(/^(Key|Digit)/,'').replace(/^Numpad/,'Num ')};
-// on a shared laptop this is the key of player i, normally the seat being played or drawn
-const actKey=(a,both,i=cur,B=BIND)=>{const l=(B==KEYSETS[1]&&!gameAct(a)?[B[a][i]]:B[a]).filter(Boolean).map(keyName);return(both?l.join(' or '):l[0])||'(no key set)'};
+// Controllers. PADS lists the connected ones: n = its place (0 for the first; a free place is reused), i = the browser's index for it.
+// Each writes into one seat, chosen by padSeat(n) (-1 = nobody). seatPad = the controller each seat used last, or null for keys, mouse or touch.
+// A binding is B0 to B31 for a button, or A0- / A0+ for one way of a stick. Every type of controller keeps its own bindings.
+const PADS=[],seatPad=[null,null,null,null],usePad=(i=cur)=>seatPad[i];let lastPad=null;
+// On a shared laptop the first controller is Player 2 and the second is Player 1, so one controller and the keyboard work straight away.
+let padSeat=n=>loc()?n<2?1-n:-1:cur;const duoPad=i=>PADS.find(p=>p.n==1-i);
+const PACTS={pass:['B0',''],shoot:['B1','B2'],jump:['B3',''],special:['B5','B7'],up:['A1-','B12'],left:['A0-','B14'],down:['A1+','B13'],right:['A0+','B15'],pause:['B9',''],mute:['','']};
+const newPadKeys=()=>Object.fromEntries(Object.keys(PACTS).map(a=>[a,[...PACTS[a]]])),isPadKey=k=>/^(B([12]?\d|3[01])|A\d[+-])$/.test(k);
+let PBIND={};try{const q=JSON.parse(store.ssPad);for(const id in q){const o={},used=new Set();for(const a in PACTS){const l=Array.isArray(q[id][a])?q[id][a]:PACTS[a];o[a]=[0,1].map(i=>{const k=isPadKey(l[i])&&!used.has(l[i])?l[i]:'';used.add(k);return k})}PBIND[id]=o}}catch(e){}
+const padBind=p=>{const id=p?p.lay:'standard';return PBIND[id]||(PBIND[id]=newPadKeys())};
+const PADN={xbox:['A','B','X','Y','LB','RB','LT','RT','View','Menu'],ps:['Cross','Circle','Square','Triangle','L1','R1','L2','R2','Create','Options'],nin:['B','A','Y','X','L','R','ZL','ZR','Minus','Plus']},PADT={xbox:'Xbox controller',ps:'PlayStation controller',nin:'Nintendo controller',other:'Controller'};
+const padKind=id=>/xbox|xinput|045e/i.test(id)?'xbox':/054c|dualshock|dualsense|playstation|^wireless controller/i.test(id)?'ps':/057e|nintendo|joy-?con|pro controller/i.test(id)?'nin':'other';
+function padName(k,p){if(!k)return'';const n=parseInt(k.slice(1)),std=!p||p.std;if(k[0]=='A')return(['left stick ','right stick '][n>>1]||'stick '+((n>>1)+1)+' ')+(n%2?k.endsWith('-')?'up':'down':k.endsWith('-')?'left':'right');
+ return std&&(PADN[p?p.kind:'xbox']||PADN.xbox)[n]||std&&['left stick click','right stick click','D-pad up','D-pad down','D-pad left','D-pad right'][n-10]||'button '+(n+1)}
+// the key or button of player i for an action, whichever they are using
+const actKey=(a,both,i=cur,B=BIND,p=usePad(i))=>{const l=(p?padBind(p)[a]||[]:B==KEYSETS[1]&&!gameAct(a)?[B[a][i]]:B[a]).filter(Boolean).map(k=>p?padName(k,p):keyName(k));return(both?l.join(' or '):l[0])||(p?'(no button set)':'(no key set)')};
 // the movement keys in as few words as possible: WASD, the arrow keys, or a list
-function moveKeys(arrows='the arrow keys',or=' or '){const mv=['up','left','down','right'],o=[];for(const i of [0,1]){const l=mv.map(a=>BIND[a][i]);if(l.some(k=>!k))continue;const n=l.map(keyName);o.push(l.join()=='ArrowUp,ArrowLeft,ArrowDown,ArrowRight'?arrows:n.join(n.every(x=>x.length==1)?'':', '))}return o.length?o.join(or):mv.map(a=>actKey(a)).join(', ')}
+const PADM={'A1-,A0-,A1+,A0+':'left stick','A3-,A2-,A3+,A2+':'right stick','B12,B14,B13,B15':'D-pad'};
+const padMove=p=>{const b=padBind(p);return[0,1].map(i=>PADM[['up','left','down','right'].map(a=>b[a][i]).join()]).filter(Boolean)};
+function moveKeys(arrows='the arrow keys',or=' or '){const mv=['up','left','down','right'],o=[],p=usePad();
+ if(p){const l=padMove(p).map(n=>arrows=='Arrows'?Cap(n):'the '+n);return l.length?l.join(or):mv.map(a=>actKey(a)).join(', ')}
+ for(const i of [0,1]){const l=mv.map(a=>BIND[a][i]);if(l.some(k=>!k))continue;const n=l.map(keyName);o.push(l.join()=='ArrowUp,ArrowLeft,ArrowDown,ArrowRight'?arrows:n.join(n.every(x=>x.length==1)?'':', '))}return o.length?o.join(or):mv.map(a=>actKey(a)).join(', ')}
 let home=0,mine=0,round=0;try{mine=home=min(7,max(0,store.ssNation|0))}catch(e){}
 const ladder=()=>TEAMS.map((_,i)=>i).filter(i=>i!=mine),LAST=TEAMS.length-2;
 const far=(a,b)=>{const h=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16)),p=h(a),q=h(b);return hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])};
@@ -440,7 +461,7 @@ function tutRing(at,rx,ry){const L=!tut.card&&!tut.over&&lesson(),m=L&&(L.ring?{
 // Each side gets 2 pauses a match, 30 seconds each. Only the side that paused can resume early. Clicking away pauses for free.
 let pauses=[2,2],pauseBy=0,pauseEnd=0,pauseSec=0;
 function togglePause(t,free=!!tut||loc()){if(state!='play'||tut&&tut.card)return;if(paused){if(t==pauseBy)paused=false;return}if(!free){if(pauses[t]<1)return;pauses[t]--}pauseBy=t;pauseEnd=loc()?Infinity:performance.now()+30000;pauseSec=loc()?'':30;paused=true}
-function askPause(){if(mp&&!mp.host)tell({t:'c',c:'pause'});else togglePause(0)}
+function askPause(t=0){if(mp&&!mp.host)tell({t:'c',c:'pause'});else togglePause(loc()?0:t)}
 function pauseTick(){if(paused&&!loc()&&(!mp||mp.host)){pauseSec=Math.ceil((pauseEnd-performance.now())/1000);if(pauseSec<=0){pauseSec=0;paused=false}}
  const go=state=='goal'||state=='replay',kb=$('skip').firstChild,kl=tw(skips[my]?(four()?'Waiting for the other team...':'Waiting for your friend...'):state=='goal'?'Skip celebration (Enter)':'Skip replay (Enter)');if($('skip').hidden==go)$('skip').hidden=!go;if(go&&kb.textContent!=kl)kb.textContent=kl;if(kb.disabled!=!!skips[my])kb.disabled=!!skips[my];
  const b=$('pz'),own=paused&&pauseBy==my,l=own?'Resume':paused?'Paused':tut||loc()?'Pause':'Pause ('+pauses[my]+' left)',d=state!='play'||(paused?!own:pauses[my]<1);if(b.textContent!=l)b.textContent=l;if(b.disabled!=d)b.disabled=d}
@@ -704,9 +725,9 @@ function ball(dt,pit){B.lock-=dt;B.tr.push([B.x,B.y,B.z]);if(B.tr.length>16)B.tr
   if(b.gk&&isShot(1-b.t))gasp();B.o=b;b.hold=0;if(b.gk)snd(600,.12,'sine',.07,400)}}
 
 // ---------- drawing ----------
-const touchy=()=>!loc()&&document.body.classList.contains('touch');
+const touchy=()=>!loc()&&!usePad()&&document.body.classList.contains('touch');
 // on a touch screen, name the on-screen buttons instead of keys
-const tw=s=>touchy()?String(s).replace('Press Enter','Tap').replace(' (Enter)',''):s;
+const tw=s=>usePad()?String(s).replace('Enter',padName('B0',usePad())):touchy()?String(s).replace('Press Enter','Tap').replace(' (Enter)',''):s;
 const endWin=()=>!mp&&(inCup?cupR==2:round==LAST),endHint=w=>mp?'Press Enter for a rematch':inCup?'Press Enter to see the bracket':w?(round==LAST?'Press Enter for the title screen':'Press Enter to face '+TEAMS[ladder()[round+1]].n):'Press Enter for a rematch';
 const kitLine=()=>{if(fresh.length)return'New '+(fresh.length>1?'kits':'kit')+' unlocked: '+fresh.join(', ')+'. Put it on under Kits.'.replace('it',fresh.length>1?'them':'it');const k=nextKit();return k?'Next kit, '+k.n+': '+k.d.toLowerCase()+' ('+min(k.g,stats[k.s])+' of '+k.g+')':''};
 function trophy(x,y){g.save();g.translate(x,y);const q=g.createLinearGradient(-34,0,34,0);q.addColorStop(0,'#a86b0a');q.addColorStop(.35,'#ffe9a0');q.addColorStop(.6,'#f2b92c');q.addColorStop(1,'#8a5406');g.strokeStyle=q;g.lineWidth=6;for(const d of [-1,1]){g.beginPath();g.ellipse(d*31,-52,14,17,0,0,TAU);g.stroke()}
@@ -788,8 +809,9 @@ let held={};
 // the live keys of seat i, whether or not it is the current one
 const seatIn=i=>i==cur?{K,hit,stick}:seats[i],seatK=(a,k)=>seatIn(loc()&&!gameAct(a)&&BIND[a][1]==k?1:cur);
 function keyDown(k){held[k]=1;const a=actOf(k);if(!a)return;const s=seatK(a,k);s.K[ACTS[a].c]=s.hit[ACTS[a].c]=1;if(a=='pause'&&state=='play')askPause();if(a=='mute')setMute(!muteU);if(a=='full')fullScreen()}
-function keyUp(k){delete held[k];const a=actOf(k);if(a&&(loc()||!BIND[a].some(q=>held[q])))delete seatK(a,k).K[ACTS[a].c]}
-addEventListener('keydown',e=>{if(/INPUT|BUTTON/.test(e.target.tagName))return;if(/^(Arrow|Space|Enter)/.test(e.code)||actOf(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)e.preventDefault();if(e.repeat)return;if(e.code=='Enter')enter();keyDown(e.code)});
+function keyUp(k){delete held[k];const a=actOf(k);if(a&&(loc()||!BIND[a].some(q=>held[q]))&&!padHolds(seatK(a,k)==seats[1]?1:cur,ACTS[a].c))delete seatK(a,k).K[ACTS[a].c]}
+// a controller leaves the pause buttons focused, and the other keys still have to work then
+addEventListener('keydown',e=>{if(/INPUT|BUTTON/.test(e.target.tagName)&&(/^(Enter|Space|Tab)/.test(e.code)||!$('bar').contains(e.target)))return;if(/^(Arrow|Space|Enter)/.test(e.code)||actOf(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)e.preventDefault();if(e.repeat)return;if(e.code=='Enter')enter();keyDown(e.code)});
 addEventListener('keyup',e=>keyUp(e.code));addEventListener('blur',()=>{held={};for(const k in K)delete K[k];if(loc())seats[1].K={};stick={x:0,y:0};if(state=='play'&&(!mp||loc())&&!paused)togglePause(0,1)});
 // Mouse buttons work on the pitch, not on the menus. A click that resumes the match or leaves the result screen does nothing else,
 // and the result screen ignores clicks for a moment, so someone still clicking to shoot doesn't skip it.
@@ -801,6 +823,60 @@ addEventListener('contextmenu',e=>{if(onPitch(e)||view=='keys')e.preventDefault(
 c.addEventListener('pointerdown',e=>{if(state=='end'){if(endAt&&performance.now()-endAt>1000)enter()}else if((!mp||loc())&&paused)paused=false});
 document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);K[b.dataset.k]=hit[b.dataset.k]=1};b.onpointerup=b.onpointercancel=()=>delete K[b.dataset.k]});
 const st=document.getElementById('stick'),kn=document.getElementById('knob');st.onpointerdown=e=>{st.setPointerCapture(e.pointerId);st.on=1;mv(e)};const mv=e=>{if(!st.on)return;const r=st.getBoundingClientRect();let x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45,m=hypot(x,y);if(m>1){x/=m;y/=m}stick={x,y};kn.style.transform=`translate(${x*36}px,${y*36}px)`};st.onpointermove=mv;st.onpointerup=st.onpointercancel=()=>{st.on=0;stick={x:0,y:0};kn.style.transform=''};
+// ---------- controllers ----------
+// Controllers write into a seat's K, hit and stick (see seatIn), so the match reads them like keys.
+const padHolds=(i,c,but)=>PADS.some(p=>p!=but&&p.seat==i&&p.codes.has(c)),keyHolds=(i,c)=>Object.keys(BIND).some(a=>ACTS[a].c==c&&(loc()&&!gameAct(a)?held[BIND[a][i]]:i==cur&&BIND[a].some(k=>held[k])));
+const PCODE={pass:'KeyJ',shoot:'KeyK',jump:'KeyL',special:'Space'},NAVD={B12:[0,-1],B13:[0,1],B14:[-1,0],B15:[1,0],'A1-':[0,-1],'A1+':[0,1],'A0-':[-1,0],'A0+':[1,0]};
+let away=false,padT0=0,goalT0=0,navAt=0,navKey='';addEventListener('blur',()=>away=true);addEventListener('focus',()=>away=false);
+// the last device used decides the names in hints, and whether the menus show a controller highlight
+function device(p,i=cur){if(i<0||i>3)i=cur;if(p)lastPad=p;const sw=seatPad[i]!=p;seatPad[i]=p;document.body.classList.toggle('onpad',!!p);if(sw&&i==cur&&tut&&tut.card)tutCard()}
+for(const n of ['keydown','pointerdown'])addEventListener(n,e=>{if(loc()){document.body.classList.remove('onpad');const a=n=='keydown'&&actOf(e.code);if(a&&!gameAct(a))seatPad[BIND[a].indexOf(e.code)]=null}else if(usePad()||document.body.classList.contains('onpad'))device(null)},true);
+function toast(t,s=6){$('padt').textContent=t;$('padt').hidden=false;clearTimeout(padT0);padT0=setTimeout(()=>$('padt').hidden=true,s*1000)}
+const padVal=(g,k)=>{const n=parseInt(k.slice(1));if(k[0]=='B'){const b=g.buttons[n];return b?max(b.value,b.pressed?1:0):0}return k?max(0,(g.axes[n]||0)*(k.endsWith('-')?-1:1)):0};
+function padDown(g){const o=new Set();g.buttons.forEach((b,i)=>{if(i!=16&&(b.pressed||b.value>.5))o.add('B'+i)});g.axes.forEach((v,i)=>{if(i<10&&abs(v)>.55&&abs(v)<1.1)o.add('A'+i+(v<0?'-':'+'))});return o}
+function padFree(p){if(p.seat<0)return;const S=seatIn(p.seat);for(const c of p.codes){if(!padHolds(p.seat,c,p)&&!keyHolds(p.seat,c))delete S.K[c]}p.codes.clear();if(p.moved){S.stick.x=S.stick.y=0;p.moved=false}}
+function padDrop(p){padFree(p);PADS.splice(PADS.indexOf(p),1);if(lastPad==p)lastPad=null;let on=false;seatPad.forEach((q,i)=>{if(q==p){on=true;if(i==cur)device(null);else seatPad[i]=null}});const st=on&&state=='play'&&(!mp||loc())&&!paused&&!(tut&&tut.card);if(st)togglePause(0,1);toast(PADT[p.kind]+' disconnected.'+(st?' The match is paused.':''));if(view=='duo')showDuo();if(view=='keys'){slot=null;drawKeys();keyTip()}}
+function padTick(now){let l=[];try{l=[...navigator.getGamepads()].filter(g=>g&&g.connected&&g.buttons.length>3)}catch(e){}
+ for(const p of [...PADS])if(!l.some(g=>g.index==p.i&&g.id==p.id))padDrop(p);
+ for(const g of l){let p=PADS.find(p=>p.i==g.index);
+  if(!p){let n=0;while(PADS.some(p=>p.n==n))n++;const std=g.mapping=='standard',kind=padKind(g.id);p={n,i:g.index,id:g.id,std,kind,name:PADT[kind],lay:std?'standard':g.id.slice(0,80),seat:-1,codes:new Set(),down:padDown(g),moved:false};PADS.push(p);PADS.sort((a,b)=>a.n-b.n);document.body.classList.add('haspad');
+   p.seat=padSeat(n);if(!away)device(p,p.seat);if(view!='keys')toast(p.name+' connected.'+(state=='title'?' '+padName('B0',p)+' chooses. Change its buttons under Controls.':''));if(view=='duo')showDuo();if(view=='keys'&&!slot){keyN=2;drawKeys();keyTip()}continue}
+  const seat=padSeat(p.n);if(seat!=p.seat){padFree(p);p.seat=seat}
+  const down=padDown(g),was=p.down;p.down=down;if(away||document.hidden){padFree(p);continue}
+  const fresh=[...down].filter(k=>!was.has(k));if(fresh.length){device(p,seat);if((mp||state!='title')&&(!ac||ac.state!='running')){wakeAudio();if(!mute)setTimeout(()=>{if(ac.state!='running')toast('For sound, click the game or press any key once.')},900)}}
+  for(const k of fresh)padPress(p,k,now);
+  const b=padBind(p),nav=navIn();
+  if(nav||busy){padFree(p);if(navKey&&p==lastPad){if(!down.has(navKey))navKey='';else if(now>navAt){navAt=now+130;navGo(nav,NAVD[navKey])}}continue}
+  if(seat<0)continue;const S=seatIn(seat);
+  for(const a in PCODE){const c=PCODE[a];if(p.codes.has(c)&&!b[a].some(k=>down.has(k))){p.codes.delete(c);if(!padHolds(seat,c)&&!keyHolds(seat,c))delete S.K[c]}}
+  // sticks: nothing below the dead zone, full speed just before the edge
+  const v=a=>max(padVal(g,b[a][0]),padVal(g,b[a][1]));let x=v('right')-v('left'),y=v('down')-v('up');const m=hypot(x,y),q=m<.22?0:min(1,(m-.22)/.7)/m;x*=q;y*=q;
+  if(q||p.moved){S.stick.x=x;S.stick.y=y;p.moved=!!q;if(q&&seatPad[seat]!=p)device(p,seat)}}
+ if(state=='goal'||state=='replay'){goalT0=goalT0||now}else goalT0=0;
+ // keep one button of the open menu highlighted
+ const nav=navIn();if(document.body.classList.contains('onpad')&&!busy){const f=document.activeElement;if(nav&&!nav.contains(f)&&state!='end')navGo(nav);else if(!nav&&navOn&&f==navOn)f.blur()}if(!nav)navKey=''}
+function padPress(p,k,now){if(busy)return;
+ if(slot&&view=='keys'&&keyN==2)return setSlot(k);
+ const b=padBind(p),a=Object.keys(b).find(a=>b[a].includes(k)),nav=navIn();
+ if(nav){const f=document.activeElement,on=nav.contains(f)&&f.tagName=='BUTTON';
+  if(NAVD[k]){navKey=k;navAt=now+380;return navGo(nav,NAVD[k])}
+  if(a=='pause'&&paused)return askPause(p.seat<0?0:seats[p.seat].t);
+  if(k=='B0'){if(on)return f.click();if(state=='end'&&endAt&&performance.now()-endAt>1000)enter();return}
+  if(k=='B1'){if(slot){slot=null;drawKeys();return keyTip()}const q=view?$({keys:'keyd',kits:'kitd',look:'avd'}[view])||[...nav.querySelectorAll('.back:not(#cupn,#keyr)')].pop():tut&&tut.card?$('tutx').hidden?null:$('tutx'):paused&&!$('pz').disabled?$('pz'):null;if(q)q.click();return}
+  if(a=='mute')setMute(!muteU);return}
+ if(a=='mute')return setMute(!muteU);
+ if(state=='goal'||state=='replay'){if(k=='B0'&&goalT0&&now-goalT0>1000)askSkip();return}
+ if(p.seat<0||state!='play')return;
+ if(a=='pause')return askPause(seats[p.seat].t);
+ if(PCODE[a]){const S=seatIn(p.seat);p.codes.add(PCODE[a]);S.K[PCODE[a]]=S.hit[PCODE[a]]=1}}
+// The part of the page a controller moves around in: an open menu, a lesson card, or the match buttons when paused or finished.
+const navIn=()=>view?$(view):tut&&tut.card?$('tutc'):paused||state=='end'?$('bar'):null;let navOn=null;
+function navGo(box,d){if(!box)return;const l=[...box.querySelectorAll('button:not(:disabled):not(.fsb)')].filter(b=>b.getClientRects().length),f=document.activeElement;let to=null;
+ if(!d||!l.includes(f))to=box==$('bar')&&!d?l.find(b=>b.id=='pz'):l.find(b=>b.matches('.nat.on,#cupgo,#duogo,.kit[aria-pressed=true],[data-a=pass]'))||l[0];
+ else{const r=f.getBoundingClientRect(),h=!!d[0],s=d[0]||d[1];let best=1e9;for(const b of l){if(b==f)continue;const q=b.getBoundingClientRect(),along=h?(q.left+q.right-r.left-r.right)/2*s:(q.top+q.bottom-r.top-r.bottom)/2*s,
+   gap=h?max(0,q.top-r.bottom,r.top-q.bottom):max(0,q.left-r.right,r.left-q.right),off=h?abs(q.top+q.bottom-r.top-r.bottom)/2:abs(q.left+q.right-r.left-r.right)/2;
+   if(along<6||h&&gap>4)continue;const w=along+gap*3+off*.3;if(w<best){best=w;to=b}}}
+ if(to){navOn=to;to.focus({preventScroll:true});to.scrollIntoView({block:'center',inline:'nearest'})}}
 // ---------- 3D renderer (falls back to the 2D one if three.js or WebGL is missing) ----------
 const SKIN=['#ffcfa3','#d9935a','#8f5436','#f0b07c','#5f3728'];
 // One look for each pitch: sky, light, ground stripes and scenery. scene picks what stands around the pitch (see "scenery").
@@ -1246,7 +1322,7 @@ function duoKeys(){for(const i of [0,1]){const x=i?496:224;pan(x,305,240,128,'#f
 function title3(){const gr=g.createLinearGradient(0,0,0,540);gr.addColorStop(0,'#2b214000');gr.addColorStop(.72,'#2b214000');gr.addColorStop(1,'#2b2140d8');g.fillStyle=gr;g.fillRect(0,0,960,540);
  g.save();g.translate(50,112);g.rotate(-.045);[['SWARM',0,0,92,'#ffd92e'],['STRIKERS',22,82,92,'#fff']].forEach(([s,x,y,z,c])=>{t3o(s,x,y+7,z,INK,'left',24);t3o(s,x,y,z,c,'left',20)});g.restore();box(66,226,316,30,'#ff6f91',15);t3('Eight nations. Wild shots. No referee.',224,246,15.5,'#fff','center');
  Object.keys(SHOTS).forEach((k,i)=>{const x=48+i*97;box(x,318,88,84,CREAM,14);icon(k,x+44,344,.7);const w=SHOTS[k].n.split(' ').map(nice);t3(w[0],x+44,380,14.5,INK,'center',800);t3(w[1],x+44,395,14.5,INK,'center',800);if(!SHOTS[k].save){pan(x+1,407,86,19,'#ff5d6e',9.5);t3('Unstoppable',x+44,421,12.5,'#fff','center')}});pan(36,435,888,26,INK+'d8',13);
- const keys=touchy()?[['Left stick','Move'],['PASS','Pass / switch player'],['SHOOT','Shoot / tackle / save'],['JUMP','Jump'],['SPECIAL','Special shot']]:[[moveKeys('Arrows',' / '),'Move'],[Cap(actKey('pass'))+' + direction','Pass / switch'],[Cap(actKey('shoot')),'Shoot / tackle'],[Cap(actKey('jump')),'Jump'],[Cap(actKey('special')),'Special shot'],[['pause','mute','full'].filter(a=>ACTS[a]).map(a=>Cap(actKey(a))).join('  '),CG?'Pause, mute':'Pause, mute, full']];
+ const keys=touchy()?[['Left stick','Move'],['PASS','Pass / switch player'],['SHOOT','Shoot / tackle / save'],['JUMP','Jump'],['SPECIAL','Special shot']]:[[moveKeys('Arrows',' / '),'Move'],[Cap(actKey('pass'))+' + direction','Pass / switch'],[Cap(actKey('shoot')),'Shoot / tackle'],[Cap(actKey('jump')),'Jump'],[Cap(actKey('special')),'Special shot'],[['pause','mute','full'].filter(a=>ACTS[a]&&(!usePad()||(padBind(usePad())[a]||[]).some(Boolean))).map(a=>Cap(actKey(a))).join('  '),usePad()?padBind(usePad()).mute.some(Boolean)?'Pause, mute':'Pause':CG?'Pause, mute':'Pause, mute, full']];
  // long key names shrink the line so it still fits
  const row=(z,draw)=>keys.reduce((x,a)=>{for(const i of [0,1]){g.font=face(z,i?500:700);if(draw)t3(a[i],x,452.5,z,i?'#fff':'#ffd35c','left',i?500:700);x+=g.measureText(a[i]).width+(i?15:6)*z/13.5}return x},48)-48;row(min(13.5,13.5*864/row(13.5)),1);
 }
@@ -1338,7 +1414,7 @@ function showLobby(r){const p=r.host?roster(r):r.p,me=r.host?0:r.me;const key=JS
 function startRoom(r){if(r!=room||r.go)return;r.go=true;r.cpu=ladder()[floor(random()*(LAST+1))];r.links=r.links.filter(L=>{if(!L.ever)shut(L);return L.ever});begin(r);sendRoster(r)}
 function begin(r){if(mp||r!=room)return;tut=null;mp={host:r.host,n:r.n};inCup=false;const now=performance.now();lastSnap=beatT0=now;for(const L of r.links){L.rx=now;L.inp=null}startPump();if(CG)CG.room({roomId:r.code,isJoinable:r.links.length<r.n-1&&r.host});snaps=[];off=null;me=null;shift={};ballAt=null;guess=null;press={J:0,K:0,S:0,L:0};menu(null);
  seats.forEach(s=>Object.assign(s,blank(),{on:mp.n==2}));paused=false;pauses=[2,2];if(r.host){my=0;return startMP()}
- state='play';score=[0,0];time=120;power=[40,40];golden=false;kick=1;home=r.hm;rival=r.rv;tk=[3,3];cur=r.me;applyRoster(r.p);my=seats[cur].t;kickoff(0)}
+ state='play';score=[0,0];time=120;power=[40,40];golden=false;kick=1;home=r.hm;rival=r.rv;tk=[3,3];cur=r.me;seatPad[cur]=seatPad[0];applyRoster(r.p);my=seats[cur].t;kickoff(0)}
 const startMP=()=>{room.links=room.links.filter(L=>!L.left);applyRoster(roster(room));const q=squad(1)[0];room.tm=q==null?room.cpu:seats[q].tm;start(0);syncSeats(1)},nat=v=>cl(v|0,0,TEAMS.length-1);
 function leave(note){inCup=false;tut=null;closeRoom();mp=null;notes=[];BIND=KEYSETS[0];document.body.classList.remove('duo');my=0;cur=0;seats.forEach(s=>Object.assign(s,blank(),{used:false,on:false}));
  home=mine;rival=ladder()[0];avs=[look,null];av2=[null,null];state='title';kickoff(0);msgT=0;paused=false;menu('home');stat(note||'')}
@@ -1443,11 +1519,11 @@ TEAMS.forEach((t,i)=>{const b=document.createElement('button'),k=shirt(t);b.clas
 $('solo').onclick=()=>{inCup=false;closeRoom();wake();pick(()=>{menu(null);start(0)},true)};$('tutb').onclick=()=>{closeRoom();wake();stat('');menu('tuts')};for(const c in COURSES){const b=document.createElement('button'),d=document.createElement('small');b.textContent=COURSES[c].n;d.textContent=COURSES[c].d;b.append(d);b.onclick=()=>{wake();startTut(c)};$('tutl').append(b)}$('tutpl').onclick=()=>{leave('');$('solo').click()};$('tutgo').onclick=()=>{wake();tutGo()};$('tutx').onclick=()=>leave('');$('tsk').onclick=()=>{$('tsk').blur();if(tut&&lesson())tutNext()};$('friend').onclick=()=>{wake();pick(()=>menu('online'))};$('make').onclick=()=>{wake();hostRoom()};$('make4').onclick=()=>{wake();hostRoom(4)};$('lgo').onclick=()=>{wake();if(room&&room.host&&room.links.some(L=>L.up))startRoom(room)};$('join').onclick=()=>{wake();joinRoom()};$('jcode').onkeydown=e=>{if(e.key=='Enter')joinRoom()};
 // two players on one laptop
 let duoTeam=0,duoRival=-1,duoPick=false;try{duoRival=store.ssNation2==null?-1:cl(store.ssNation2|0,0,TEAMS.length-1)}catch(e){}
-const duoRows=(i,B=KEYSETS[1])=>{const k=a=>keyName(B[a][i])||'none',m=['up','left','down','right'];return[['Move',m.every((a,j)=>B[a][i]==['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'][j])?['\u2191','\u2190','\u2193','\u2192']:m.map(k)],['Pass / switch',[k('pass')]],['Shoot / tackle / save',[k('shoot')]],['Jump',[k('jump')]],['Special shot',[k('special')]]]};
+const duoRows=(i,B=KEYSETS[1])=>{const p=duoPad(i),k=a=>p?actKey(a,0,i,B,p):keyName(B[a][i])||'none',m=['up','left','down','right'];return[['Move',p?[padMove(p)[0]?Cap(padMove(p)[0]):'your own buttons']:m.every((a,j)=>B[a][i]==['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'][j])?['\u2191','\u2190','\u2193','\u2192']:m.map(k)],['Pass / switch',[k('pass')]],['Shoot / tackle / save',[k('shoot')]],['Jump',[k('jump')]],['Special shot',[k('special')]]]};
 function showDuo(){duoPick=false;if(duoRival<0)duoRival=ladder()[0];stat('');menu('duo');[...$('duom').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==duoTeam));$('duok').textContent='';
- for(const i of [0,1]){const w=document.createElement('section'),h=document.createElement('h3');w.style.borderColor=i?P2COL:'#ffc93c';h.textContent='Player '+(i+1);w.append(h);for(const[n,l]of duoRows(i)){const d=document.createElement('div'),s=document.createElement('span');d.textContent=n;for(const k of l){const b=document.createElement('kbd');b.textContent=Cap(k);s.append(b)}d.append(s);w.append(d)}$('duok').append(w)}
+ for(const i of [0,1]){const w=document.createElement('section'),h=document.createElement('h3');w.style.borderColor=i?P2COL:'#ffc93c';h.textContent='Player '+(i+1)+(duoPad(i)?': '+duoPad(i).name:'');w.append(h);for(const[n,l]of duoRows(i)){const d=document.createElement('div'),s=document.createElement('span');d.textContent=n;for(const k of l){const b=document.createElement('kbd');b.textContent=Cap(k);s.append(b)}d.append(s);w.append(d)}$('duok').append(w)}
  [...$('duon').children].forEach((b,t)=>{const s=document.createElement('small');s.textContent=duoTeam?t?'Computer, level '+level:'Your nation':'Player '+(t+1)+'\u2019s nation';b.textContent=nice(TEAMS[t?duoRival:mine].n);b.prepend(s)})}
-function startDuo(){closeRoom();tut=null;inCup=false;menu(null);mp={host:true,local:true,n:duoTeam?4:2,tm:duoRival};my=0;notes=[];BIND=KEYSETS[1];held={};document.body.classList.add('duo');for(const k in K)delete K[k];stick={x:0,y:0};
+function startDuo(){closeRoom();tut=null;inCup=false;menu(null);mp={host:true,local:true,n:duoTeam?4:2,tm:duoRival};my=0;notes=[];BIND=KEYSETS[1];held={};for(const i of [0,1])seatPad[i]=duoPad(i)||null;document.body.classList.add('duo');for(const k in K)delete K[k];stick={x:0,y:0};
  seats.forEach((s,i)=>Object.assign(s,blank(),{on:i<2}));applyRoster([{i:0,t:0,tm:mine,av:look},{i:1,t:duoTeam?0:1,tm:duoTeam?mine:duoRival,av:null}]);start(0)}
 $('duob').hidden=CG?!!CG.touch:matchMedia('(pointer:coarse)').matches;$('duob').onclick=()=>{wake();showDuo()};$('duogo').onclick=()=>{wake();$('duogo').blur();startDuo()};$('duoc').onclick=()=>{wake();openKeys(1,showDuo)};
 [...$('duom').children].forEach((b,i)=>b.onclick=()=>{duoTeam=i;showDuo()});
@@ -1462,30 +1538,29 @@ function showKits(){home=mine;rival=ladder()[0];saveLook();stat('');const n=KITS
   b.setAttribute('aria-pressed',look.k==i);b.append(shirt(dress(TEAMS[mine],i)),h,d);b.onclick=()=>{look.k=i;saveLook();[...$('kitl').children].forEach((x,j)=>x.setAttribute('aria-pressed',j==i))};$('kitl').append(b)});menu('kits');$('kitl').parentNode.scrollTop=0}
 $('kitb').onclick=()=>{wake();showKits()};$('kitd').onclick=()=>menu('home');
 // controls: press a slot, then the key or mouse button to put in it
-// keyN = the set of keys on show, keysBack = where Done goes
-let keyN=0,keysBack=null;const KS=()=>KEYSETS[keyN],duoAct=a=>keyN&&!gameAct(a);
-let slot=null,eatUp='',eatPress=false;const KEYTIP='Pick a box, then press a key or mouse button.';
-const keyTip=t=>{$('keyp').textContent=t||KEYTIP},slotBtn=()=>slot&&$('keyg').querySelector('[data-a='+slot[0]+'][data-i="'+slot[1]+'"]');
-function drawKeys(){const f=document.activeElement,was=f&&f.dataset&&f.dataset.a?[f.dataset.a,f.dataset.i]:null;[...$('keyt').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==keyN));$('keyg').textContent='';
- for(const[t,l]of[['On the ball',['pass','shoot','jump','special']],['Move',['up','left','down','right']],['Game',['pause','mute','full']]]){const w=document.createElement('section'),h=document.createElement('div');h.innerHTML='<h3>'+t+'</h3>'+(keyN&&t!='Game'?'<small>Player 1</small><small>Player 2</small>':'<small>Main</small><small>Alternate</small>');w.append(h);
-  for(const a of l){if(!ACTS[a])continue;const d=document.createElement('div'),n=document.createElement('span');n.textContent=ACTS[a].n;d.append(n);
-   for(const i of [0,1]){const b=document.createElement('button'),on=slot&&slot[0]==a&&slot[1]==i,k=KS()[a][i];b.dataset.a=a;b.dataset.i=i;b.className=on?'on':k?'':'none';b.textContent=on?'Press...':k?Cap(keyName(k)):i?'Add':'None';b.setAttribute('aria-label',ACTS[a].n+(duoAct(a)?', player '+(i+1)+': ':i?', alternate: ':', main: ')+(on?'press a key':k?keyName(k):'none'));
-    b.onclick=()=>{slot=on?null:[a,i];drawKeys();keyTip(slot&&'Press a key or mouse button for '+(duoAct(a)?'player '+(i+1)+': ':'')+ACTS[a].n+'. Esc cancels'+(k&&!duoAct(a)?', Backspace clears it.':'.'))};d.append(b)}w.append(d)}$('keyg').append(w)}
+// keyN = the controls on show: 0 one player's keys, 1 two players' keys, 2 the controller used last. keysBack = where Done goes
+let keyN=0,keysBack=null,slot=null,eatUp='',eatPress=false,slotT=0;const duoAct=a=>keyN==1&&!gameAct(a);const tabPad=()=>lastPad||PADS[0]||null,KS=()=>keyN==2?padBind(tabPad()):KEYSETS[keyN],slotName=k=>keyN==2?padName(k,tabPad()):keyName(k);
+const keyTip=t=>{$('keyp').textContent=t||(keyN<2?'Pick a box, then press a key or mouse button.':tabPad()?tabPad().name+' connected. Pick a box, then press a button or push a stick. In menus, '+padName('B0',tabPad())+' chooses and '+padName('B1',tabPad())+' goes back.':'Connect a controller by cable or Bluetooth, then press any button on it.')},slotBtn=()=>slot&&$('keyg').querySelector('[data-a='+slot[0]+'][data-i="'+slot[1]+'"]');
+function drawKeys(){[...$('keyt').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==keyN));const B=KS(),f=document.activeElement,was=f&&f.dataset&&f.dataset.a?[f.dataset.a,f.dataset.i]:null;$('keyg').textContent='';
+ for(const[t,l]of[['On the ball',['pass','shoot','jump','special']],['Move',['up','left','down','right']],['Game',['pause','mute','full']]]){const w=document.createElement('section'),h=document.createElement('div');h.innerHTML='<h3>'+t+'</h3>'+(keyN==1&&t!='Game'?'<small>Player 1</small><small>Player 2</small>':'<small>Main</small><small>Alternate</small>');w.append(h);
+  for(const a of l){if(!ACTS[a]||!B[a])continue;const d=document.createElement('div'),n=document.createElement('span');n.textContent=ACTS[a].n;d.append(n);
+   for(const i of [0,1]){const b=document.createElement('button'),on=slot&&slot[0]==a&&slot[1]==i,k=B[a][i];b.dataset.a=a;b.dataset.i=i;b.className=on?'on':k?'':'none';b.textContent=on?'Press...':k?Cap(slotName(k)):i?'Add':'None';b.setAttribute('aria-label',ACTS[a].n+(duoAct(a)?', player '+(i+1)+': ':i?', alternate: ':', main: ')+(on?keyN==2?'press a button':'press a key':k?slotName(k):'none'));
+    b.onclick=()=>{clearTimeout(slotT);slot=on?null:[a,i];drawKeys();if(slot&&keyN==2){if(!tabPad()){slot=null;drawKeys();return keyTip()}const me=slot;slotT=setTimeout(()=>{if(slot==me){slot=null;drawKeys();keyTip()}},8000)}keyTip(slot&&(keyN==2?'Press a button or push a stick for '+ACTS[a].n+'. To cancel, wait a few seconds.':'Press a key or mouse button for '+(duoAct(a)?'player '+(i+1)+': ':'')+ACTS[a].n+'. Esc cancels'+(k&&!duoAct(a)?', Backspace clears it.':'.')))};d.append(b)}w.append(d)}$('keyg').append(w)}
  if(was){const b=$('keyg').querySelector('[data-a='+was[0]+'][data-i="'+was[1]+'"]');if(b)b.focus({preventScroll:true})}}
-const saveKeys=()=>{held={};for(const k in K)delete K[k];try{store[keyN?'ssKeys2':'ssKeys']=JSON.stringify(KS())}catch(e){}};
+const saveKeys=()=>{held={};for(const k in K)delete K[k];try{store[['ssKeys','ssKeys2','ssPad'][keyN]]=JSON.stringify(keyN==2?PBIND:KS())}catch(e){}};
 // k = '' clears the slot. A key that is already in use swaps places with what was here, so no key ever does two things.
-function setSlot(k){const[a,i]=slot,BIND=KS(),old=BIND[a][i];let m='';if(k&&badKey(k))return keyTip('That key is needed by the browser or the game. Try another one, or press Esc to cancel.');
- if(!k&&(duoAct(a)?1:keyN?a!='full'&&!BIND[a][1-i]:!BIND[a][1-i]))return keyTip(ACTS[a].n+' needs at least one key. Press a new one, or Esc to cancel.');
- const o=k&&actOf(k,BIND);if(o&&!old&&duoAct(o))return keyTip(Cap(keyName(k))+' is already '+ACTS[o].n+' for player '+(BIND[o].indexOf(k)+1)+'. Try another one, or press Esc to cancel.');if(o&&k!=old){const j=BIND[o].indexOf(k);BIND[o][j]=old;if(o!=a||keyN)m=Cap(keyName(k))+' was '+ACTS[o].n+'. '+(old?'That is now '+keyName(old)+'.':BIND[o][1-j]?'That still has '+keyName(BIND[o][1-j])+'.':'That has no key now, so pick a new one.')}
- BIND[a][i]=k;slot=null;saveKeys();drawKeys();keyTip(m||(k?ACTS[a].n+' is now '+actKey(a,true,i,BIND)+(duoAct(a)?' for player '+(i+1):'')+'.':'Cleared. '+ACTS[a].n+' is '+actKey(a,true,i,BIND)+'.'))}
-addEventListener('keydown',e=>{if(!slot||view!='keys')return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;eatUp=e.code;if(e.code=='Escape'){slot=null;drawKeys();return keyTip()}setSlot(/^(Backspace|Delete)$/.test(e.code)?'':e.code||'Unidentified')},true);
+function setSlot(k){const pad=keyN==2,B=KS(),[a,i]=slot,old=B[a][i],wd=pad?'button':'key',set=()=>(duoAct(a)?[B[a][i]]:B[a]).filter(Boolean).map(slotName).join(' or ');let m='';if(k&&!pad&&badKey(k))return keyTip('That key is needed by the browser or the game. Try another one, or press Esc to cancel.');
+ if(!k&&(duoAct(a)?1:!B[a][1-i]&&!(pad&&a=='mute')&&!(keyN==1&&a=='full')))return keyTip(ACTS[a].n+' needs at least one '+wd+'. Press a new one, or Esc to cancel.');
+ const o=k&&Object.keys(B).find(a=>B[a].includes(k));if(o&&!old&&duoAct(o))return keyTip(Cap(keyName(k))+' is already '+ACTS[o].n+' for player '+(B[o].indexOf(k)+1)+'. Try another one, or press Esc to cancel.');if(o&&k!=old){const j=B[o].indexOf(k);B[o][j]=old;if(o!=a||keyN==1)m=Cap(slotName(k))+' was '+ACTS[o].n+'. '+(old?'That is now '+slotName(old)+'.':B[o][1-j]?'That still has '+slotName(B[o][1-j])+'.':'That has no '+wd+' now, so pick a new one.')}
+ B[a][i]=k;slot=null;saveKeys();drawKeys();keyTip(m||(k?ACTS[a].n+' is now '+set()+(duoAct(a)?' for player '+(i+1):'')+'.':'Cleared. '+ACTS[a].n+' '+(set()?'is '+set():'has no '+wd)+'.'))}
+addEventListener('keydown',e=>{if(!slot||view!='keys')return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;eatUp=e.code;if(e.code=='Escape'){slot=null;drawKeys();return keyTip()}if(keyN==2&&!/^(Backspace|Delete)$/.test(e.code))return keyTip('That is on the keyboard. Press a button on the controller, or Esc to cancel.');setSlot(/^(Backspace|Delete)$/.test(e.code)?'':e.code||'Unidentified')},true);
 // Space and Enter also press the focused button as they come up, so that has to be stopped too
 addEventListener('keyup',e=>{if(eatUp&&e.code==eatUp){eatUp='';e.preventDefault();e.stopImmediatePropagation()}},true);
-addEventListener('mousedown',e=>{eatPress=false;if(!slot||view!='keys'||!byMouse)return;const b=e.target.closest('button');if(!e.button&&b&&b!=slotBtn())return;e.preventDefault();e.stopImmediatePropagation();eatPress=true;setSlot('Mouse'+e.button)},true);
+addEventListener('mousedown',e=>{eatPress=false;if(!slot||view!='keys'||keyN==2||!byMouse)return;const b=e.target.closest('button');if(!e.button&&b&&b!=slotBtn())return;e.preventDefault();e.stopImmediatePropagation();eatPress=true;setSlot('Mouse'+e.button)},true);
 for(const n of ['mouseup','click','auxclick'])addEventListener(n,e=>{if(!eatPress||n=='click'&&!e.detail)return;e.preventDefault();e.stopImmediatePropagation();if(n!='mouseup')eatPress=false},true);
 function openKeys(n,back){keyN=n;keysBack=back;slot=null;stat('');menu('keys');drawKeys();keyTip();$('keys').scrollTop=0}
-$('keyb').onclick=()=>{wake();openKeys(0,()=>menu('home'))};$('keyd').onclick=()=>{slot=null;keysBack()};[...$('keyt').children].forEach((b,i)=>b.onclick=()=>{slot=null;keyN=i;drawKeys();keyTip()});
-$('keyr').onclick=()=>{slot=null;const d=newKeys(keyN);for(const a in d)KS()[a]=d[a];saveKeys();drawKeys();keyTip('These controls are back to default.')};
+$('keyb').onclick=()=>{wake();openKeys(usePad()||document.body.classList.contains('touch')?2:0,()=>menu('home'))};$('keyd').onclick=()=>{slot=null;keysBack()};[...$('keyt').children].forEach((b,i)=>b.onclick=()=>{slot=null;keyN=i;drawKeys();keyTip()});
+$('keyr').onclick=()=>{slot=null;const d=keyN==2?newPadKeys():newKeys(keyN);for(const a in d)KS()[a]=d[a];saveKeys();drawKeys();keyTip('These controls are back to default.')};
 // cup
 function showCup(){const r=cup.res.length,over=r==3,me=cup.b[0],won=over&&champ()==me;let lost=-1;cup.res.forEach((x,i)=>{if(lost<0&&ties(i)[0][0]==me&&x[0][0]<x[0][1])lost=i});
  $('cupt').textContent=over?(won?'You won the cup with '+nice(TEAMS[me].n)+'! ':'You went out in the '+ROUND[lost].toLowerCase()+'. '+nice(TEAMS[champ()].n)+' won the cup. ')+'Cups won: '+stats.c+'.':'Win three knockout matches to lift the cup. Rivals get tougher each round. Cups won: '+stats.c+'.';
@@ -1520,6 +1595,7 @@ let last=0;function loop(t){requestAnimationFrame(loop);try{tick(t,true)}catch(e
 // Browsers stop drawing hidden tabs, which used to freeze an online match for both players. A worker's timer keeps it going.
 let pump=null;function startPump(){if(pump)return;try{pump=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'],{type:'text/javascript'})));pump.onmessage=()=>{const t=performance.now();if(mp&&t-last>120)try{tick(t,false)}catch(e){console.error(e)}}}catch(e){pump=null}}
 function tick(t,paint){const el=cl((t-last)/1000||.016,0,.2),dt=min(.033,el);last=t;if(state!='end')endAt=0;else if(!endAt)endAt=performance.now();
+ try{padTick(performance.now())}catch(e){console.error(e)}
  if(mp&&mp.host&&!loc())syncSeats();if(mp&&!mp.host){guestFrame(min(.1,el));if(state=='play'&&!paused)music(dt)}else if(state=='title'||state=='end')T+=dt;else if(tut&&tut.card)T+=dt;else if(!paused&&stale()<WAIT){const n=Math.ceil(el/.034);for(let i=0;i<n&&(state=='play'||state=='goal'||state=='replay');i++)step(el/n*tutSlow());if(state=='play')music(el)}
  watch();track();atmos(el);if(paint)pace(el);pauseTick();if(!mp||mp.host)clearHits();if(mp)netTick(performance.now());if(mp)keepAlive();if(paint)draw()}requestAnimationFrame(loop);
 </script></body></html>

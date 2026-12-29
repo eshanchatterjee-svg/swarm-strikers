@@ -24,6 +24,23 @@ On a computer, choose **Controls** on the first screen to change any of these ex
 
 Touch buttons appear on phones and tablets.
 
+## Game controllers
+
+Connect a controller by cable or Bluetooth and press any button on it. Xbox, PlayStation and Nintendo controllers show their own button names, and hints and the tutorial follow whatever you used last.
+
+| Xbox | Alternate | Action |
+|---|---|---|
+| Left stick | D-pad | Move (a gentle push runs slower) |
+| A | | Pass, or switch player |
+| B | X | Shoot, tackle, or save a special shot |
+| Y | | Jump |
+| RB | RT | Special shot |
+| Menu | | Pause |
+
+To change any of these, choose **Controls**, then **Controller**, pick a box and press the new button or push a stick. In menus, the stick or D-pad moves, A chooses and B goes back; those don't change. A also skips celebrations and replays. If the controller disconnects during a match against the computer, the match pauses.
+
+Browsers may keep the sound off until you click the game or press a key once, and full screen may need a click or a key too.
+
 ## Jumping
 
 Press L, or JUMP on a phone, with or without the ball. Tackles still work on a player in the air.
@@ -65,6 +82,8 @@ Choose **Same laptop** on the first screen, then play against each other, or on 
 | Special shot | T | O |
 
 P pauses for both, as often as you like. Change any of the keys under **Change keys**, or under Controls; they are kept apart from the one-player keys. Player 1's ring is yellow and Player 2's is blue. The camera steps back when the two of you are far apart.
+
+With a game controller connected, Player 2 can use it instead of the keyboard. Connect a second one and it plays as Player 1, so nobody has to share the keyboard.
 
 Some keyboards can't register many keys at once. If a press is missed, try different keys for one of the players.
 
