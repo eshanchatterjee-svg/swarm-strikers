@@ -125,6 +125,8 @@ The net stretches back when the ball hits it. Each special shot wrecks it in its
 
 It is back up for the next kick-off.
 
+You can shoot, or run the ball over the line between the posts. Walk it in and the beaten keeper falls over and gets called a BOT.
+
 The scorer celebrates with a knee slide, backflips, flying kicks or an aeroplane run, behind a scoreboard with the score and the scorer's name. Then the goal is replayed in slow motion. Either can be skipped; in online matches both teams have to agree.
 
 A goal rings like a coin, a little higher with each one your team scores, and the crowd cheers. Special-shot goals pour out a pile of coins. Tackles scrape along the turf and land with a cartoon bonk. The crowd roars louder as you carry the ball towards goal, gasps at saves and near misses, and drums at kick-off and in quiet spells. You also hear a chime when your special shot is full, a sparkle for a perfect jump, a heartbeat in the last ten seconds, and trumpets or a sad trombone at the end. Every sound is generated in code, including a signature sound for each special shot.
