@@ -209,6 +209,10 @@ const SFX={
  boom(){tn(95,.7,{to:28,v:.75,a:.003});ns(.5,{f:2400,to:180,v:.42,a:.003,w:'lowpass'});ns(.9,{f:700,to:1800,v:.13,a:.25,q:.9})},
  net(){ns(.5,{f:3400,to:1500,v:1.1,a:.01,q:.6});ns(.2,{f:500,v:.9,a:.004})},
  rip(){ns(.1,{f:2600,v:1.3,a:.001});ns(.45,{f:5200,to:900,v:.9,at:.02,a:.01,q:1.1});for(let i=0;i<5;i++)tn(rnd(500,900),.07,{to:160,v:.16,w:'triangle',at:i*.035});tn(130,.3,{to:45,v:.6,a:.002})},
+ burn(){ns(1.7,{f:300,mid:900,to:260,v:1.5,a:.12,q:.5});for(let i=0;i<16;i++)ns(.03,{f:rnd(1800,4200),v:rnd(.4,1),a:.001,at:.1+random()*1.5})},
+ pops(){for(let i=0;i<9;i++){const f=rnd(320,620);tn(f,.09,{to:f*2.4,v:.2,at:.02+i*.055+rnd(0,.02),pan:rnd(-.6,.6)})}},
+ splash(){ns(.7,{f:900,mid:2600,to:500,v:1.5,a:.01,q:.5});for(let i=0;i<8;i++){const f=rnd(400,1100);tn(f,.07,{to:f*1.9,v:.12,at:.2+i*.09,pan:rnd(-.6,.6)})}},
+ crumble(){tn(70,.8,{to:26,v:.9,a:.002});ns(.7,{f:1500,to:160,v:1.2,a:.002,w:'lowpass'});for(let i=0;i<8;i++){const at=.12+i*.1+rnd(0,.05);tn(rnd(90,170),.1,{to:45,v:.4,at});ns(.06,{f:rnd(500,1400),v:.7,at,a:.002})}},
  goal(){SFX.net();[523,659,784,1047].forEach((f,i)=>{for(const m of [1,1.005])tn(f*m,.5,{w:'triangle',v:.09,at:.1+i*.11})})},
  party(){tn(330,.3,{to:660,v:.1,w:'triangle'})},
  replay(){ns(.45,{f:400,to:5000,v:.8,a:.3,q:2});tn(300,.4,{to:1500,v:.06,w:'sawtooth',a:.2})},
@@ -363,12 +367,14 @@ function spPos(s,p){let e=sin(PI*p),y=s.y0+(s.ty-s.y0)*p,x=s.x0+(s.gx-s.x0)*p,z=
  return[x,cl(y,15,H-15),z+(s.z0||0)*Math.pow(1-p,3)]}
 function endSp(vx,vy,vz){B.sp=null;B.vx=vx;B.vy=vy;B.vz=vz;B.lock=.3}
 // ---------- the ball in the net ----------
-// A normal goal stretches the net and drops. A special shot tears the net off the goal (goal.k = scored with one). Only the ball is simulated
+// A normal goal stretches the net and drops. A special shot tears the net off the goal (goal.k = which one, or ''). Only the ball is simulated
 // here, and it is recorded and sent to guests. Each browser moves its own net from where the ball is (netRun in make3).
 // B.net: 1 = caught by the net, 2 = the net has torn off. Depths are pixels behind the goal line; the net hangs at 50, the ad board is at 120.
-const TEAR=72,TAIL=1.3,depth=()=>B.x<W/2?-B.x:B.x-W;
-function netIn(s){const d=B.x<W/2?-1:1;goal.k=s?1:0;B.sp=null;B.o=null;B.net=1;B.vx=d*(s?640:cl(abs(B.vx),260,440));B.vy=cl(B.vy,-90,90);B.vz=cl(B.vz,-120,120)}
-function rip(){shake=14;sfx('rip');puff(B.x,B.y,B.z+20,'#fff',18,300)}
+const TEAR=72,tail=()=>goal.k?2:1.3,depth=()=>B.x<W/2?-B.x:B.x-W;
+function netIn(s){const d=B.x<W/2?-1:1;goal.k=s?s.k:'';recG=recT;B.sp=null;B.o=null;B.net=1;B.vx=d*(s?640:cl(abs(B.vx),260,440));B.vy=cl(B.vy,-90,90);B.vz=cl(B.vz,-120,120)}
+// the sound of each special shot's effect on the net; how each one looks is in netRun
+const RIP={banana:'pops',fish:'splash',drill:'sp_drill',phoenix:'burn',warp:'sp_warp',giant:'crumble',clones:'sp_clones',tornado:'sp_tornado',bolt:'sp_bolt'};
+function rip(){shake=goal.k=='giant'?22:14;if(goal.k!='phoenix')sfx('rip');sfx(RIP[goal.k]);puff(B.x,B.y,B.z+20,'#fff',12,300);puff(B.x,B.y,B.z+20,SHOTS[goal.k].col,20,420)}
 function netBall(dt){const d=B.x<W/2?-1:1,n=Math.ceil(dt/.004),h=dt/n;let e=depth(),v=B.vx*d;
  for(let i=0;i<n;i++){if(B.net==2){v*=1-1.8*h;if(e>106&&v>0)v*=-.3}
   else{if(e>40)v-=((e-40)*190+v*(v>0?3:9))*h;else if(v<0)v*=1-5*h;if(e<12&&v<0)v=0;if(goal.k&&e>TEAR){B.net=2;v=min(v,260);B.vz=250;rip()}}
@@ -376,11 +382,11 @@ function netBall(dt){const d=B.x<W/2?-1:1,n=Math.ceil(dt/.004),h=dt/n;let e=dept
   if(B.net==1&&B.z>74){B.z+=(74-B.z)*min(1,h*30);B.vz=min(B.vz,0)}
   B.y+=B.vy*h;if(B.y<GY0+9&&B.vy<0||B.y>GY1-9&&B.vy>0)B.vy*=-.3}
  B.x=d>0?W+e:-e;B.vx=v*d;B.spin+=hypot(v,B.vy)*dt*.05}
-function goal(t){if(state!='play')return;if(tut)return tutGoal(t);score[t]++;state='goal';pause=5;kick=0;skips=[0,0];shake=16;const s=B.sp;say(s?s.s.n+' GOAL!':'GOOOAL!',2.4);goal.t=t;netIn(s);
+function goal(t){if(state!='play')return;if(tut)return tutGoal(t);score[t]++;state='goal';pause=B.sp?5.8:5;kick=0;skips=[0,0];shake=16;const s=B.sp;say(s?s.s.n+' GOAL!':'GOOOAL!',2.4);goal.t=t;netIn(s);
  for(let i=0;i<5;i++)puff(B.x,B.y,40,['#ffe14a','#ff3d81','#5fd8ff','#fff','#7dffb0'][i],16,380);let p=s?s.by:B.last&&B.last.t==t?B.last:B.kick;const w=!p||p.t!=t?0:p.gk?2:1;if(w!=1)p=P.filter(q=>q.t==t&&!q.gk).sort((a,b)=>hypot(a.x-B.x,a.y-B.y)-hypot(b.x-B.x,b.y-B.y))[0];party={k:floor(random()*4),p:P.indexOf(p),t:0,done:0,w,k2:s?s.s.n:''};sfx('goal')}
 // ---------- celebrations: the scorer celebrates under a scoreboard, then the goal is replayed ----------
 // 0 knee slide, 1 backflips, 2 flying kicks, 3 aeroplane run. The scorer runs to the corner first; teammates chase, rivals trudge.
-const RUN=1.25;let party=null,rec=[],recT=0,rp=null,skips=[0,0];
+const RUN=1.25;let party=null,rec=[],recT=0,recG=0,rp=null,skips=[0,0];
 let adDue=false,busy=false;function nextMatch(f){if(!CG||!adDue)return f();adDue=false;busy=true;$('wait').hidden=false;CG.ad(()=>{busy=false;$('wait').hidden=true;f()})}
 const finish=()=>{adDue=!mp;state='end';sfx('fulltime')};
 function partyStep(dt,pit){const c=party,s=P[c.p],d=goal.t?-1:1;c.t+=dt;const u=c.t-RUN;if(u>0&&!c.done){c.done=1;sfx('party')}
@@ -393,10 +399,11 @@ function partyStep(dt,pit){const c=party,s=P[c.p],d=goal.t?-1:1;c.t+=dt;const u=
    else{p.z=max(0,p.z-300*dt);if(p.t==goal.t&&!p.gk&&c.t>.35){const a=P.indexOf(p)*1.35,x=s.x-d*48+cos(a)*42-p.x,y=s.y-12+sin(a)*34-p.y,q=hypot(x,y)||1,v=min(270,q*4);vx=x/q*v;vy=y/q*v}else if(p.t!=goal.t&&!p.gk){const x=p.x-s.x;vx=p.y>s.y-40&&abs(x)<170?(x<0?-1:1)*150:-d*28}}
    p.vx+=(vx-p.vx)*k;p.vy+=(vy-p.vy)*k;if(abs(p.vx)>12)p.f=sign(p.vx)}
   p.x=cl(p.x+p.vx*dt,8,W-8);p.y=cl(p.y+p.vy*dt,8,H-8);p.run+=hypot(p.vx,p.vy)*dt*.06}
- ball(dt,pit);if(c.t<TAIL)record(dt);clearHits();cam+=(cl(s.x-480,-60,W-900)-cam)*min(1,dt*4)}
+ ball(dt,pit);if(c.t<tail())record(dt);clearHits();cam+=(cl(s.x-480,-60,W-900)-cam)*min(1,dt*4)}
 const PF=['x','y','z','vx','vy','vz','stun','slide','f','run','wu','kt','kw','ka','dv','dd','up','ju','jk'],JUMP=['f','kw','ka','dd','jk'],BF=['x','y','z','vx','vy','vz','spin','lock'];
-function record(dt){recT+=dt;rec.push({t:recT,P:P.map(p=>PF.map(k=>p[k])),B:BF.map(k=>B[k]),o:B.o,l:B.last,sp:B.sp&&{...B.sp}});while(rec.length&&recT-rec[0].t>4.6)rec.shift()}
-function startReplay(){skips=[0,0];const n=rec.length;if(n<20)return afterGoal();rp={t:rec[0].t,i:0,end:rec[n-1].t,g:rec[n-1].t-TAIL,n:0};state='replay';party=null;msgT=0;fx=[];B.tr=[];sfx('replay')}
+function record(dt){recT+=dt;rec.push({t:recT,P:P.map(p=>PF.map(k=>p[k])),B:BF.map(k=>B[k]),o:B.o,l:B.last,sp:B.sp&&{...B.sp}});while(rec.length&&recT-rec[0].t>5.2)rec.shift()}
+function startReplay(){skips=[0,0];if(party)for(party.done=1;party.t<tail();)partyStep(.016,PITCH[TEAMS[rival].pitch]); // skipped early: play out the net first
+ const n=rec.length;if(n<20)return afterGoal();rp={t:rec[0].t,i:0,end:rec[n-1].t,g:recG,n:0};state='replay';party=null;msgT=0;fx=[];B.tr=[];sfx('replay')}
 function replayStep(dt){const left=rp.g-rp.t;rp.t+=dt*(left<.7&&left>-.3?.32:.8);while(rp.i<rec.length-2&&rec[rp.i+1].t<rp.t)rp.i++;const a=rec[rp.i],b=rec[rp.i+1],k=cl((rp.t-a.t)/(b.t-a.t||1),0,1),far=abs(a.B[0]-b.B[0])>90;
  P.forEach((p,n)=>PF.forEach((f,j)=>{const x=a.P[n][j],y=b.P[n][j];p[f]=JUMP.includes(f)||y<x&&(f=='kt'||f=='dv'||f=='ju')?x:x+(y-x)*k}));BF.forEach((f,j)=>B[f]=far?a.B[j]:a.B[j]+(b.B[j]-a.B[j])*k);B.o=a.o;B.last=a.l;B.sp=a.sp&&{...a.sp,p:a.sp.p+((b.sp?b.sp.p:a.sp.p)-a.sp.p)*k};
  B.tr.push([B.x,B.y,B.z]);if(B.tr.length>16)B.tr.shift();if(B.sp&&random()<.6)puff(B.x,B.y,B.z,B.sp.s.col,2,60);if(rp.n<1&&rp.t>rp.g){rp.n=1;sfx('net')}if(rp.n==1&&goal.k&&depth()>TEAR){rp.n=2;rip()}clearHits();cam+=(cl(B.x-480,-60,W-900)-cam)*min(1,dt*5);if(rp.t>=rp.end)afterGoal()}
@@ -442,7 +449,7 @@ function keeper(p,dt){dive(p);if(B.o==p){p.vx=p.vy=0;p.hold+=dt;if(p.hold>.8&&!p
 
 // ---------- step ----------
 function clearHits(){for(const k in hit)delete hit[k];for(const s of seats)for(const k in s.hit)delete s.hit[k]}
-function fxStep(dt){if(msgT>0&&mp&&!mp.host)msgT-=dt;for(const f of fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;f.vz-=420*dt;if(f.z<0)f.z=0;f.l-=dt}fx=fx.filter(f=>f.l>0)}
+function fxStep(dt){if(msgT>0&&mp&&!mp.host)msgT-=dt;for(const f of fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;f.vz-=(f.g===undefined?420:f.g)*dt;if(f.z<0)f.z=0;f.l-=dt}fx=fx.filter(f=>f.l>0)}
 // PACE = how fast the match moves: players, ball and shots. The clock, tackles, power, kicks and steering keep real time.
 const PACE=.9;
 function step(dt){T+=dt;if(msgT>0)msgT-=dt;shake*=Math.pow(.9,dt*60);
@@ -672,28 +679,60 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
  {const E=new X.Scene(),bx=(w,h,d,c,x,y,z)=>{const m=new X.Mesh(new X.BoxGeometry(w,h,d),new X.MeshBasicMaterial({color:c,side:X.DoubleSide}));m.position.set(x,y,z);E.add(m)};bx(60,40,60,'#56627c',0,10,0);bx(58,.5,58,'#35562f',0,-6,0);for(const s of [-1,1]){const m=new X.Color('#fff').multiplyScalar(7);bx(20,1,3,m,s*14,24,-20);bx(20,1,3,m,s*14,24,20)}const pg=new X.PMREMGenerator(R);S.environment=pg.fromScene(E,.03).texture}
  // goals
  const netT=tex(64,64,q=>{q.strokeStyle='#ffffffcc';q.lineWidth=5;q.strokeRect(0,0,64,64)});netT.wrapS=netT.wrapT=X.RepeatWrapping;
- const nets=[-1,1].map(s=>{const G=new X.Group(),wm=mat('#fff',.3);G.position.x=s*85;S.add(G);const cy=(l,x,y,z,ax)=>{const m=mesh(new X.CylinderGeometry(.28,.28,l,12),wm,G,x,y,z);if(ax)m.rotation.x=PI/2};cy(8.6,0,4.3,-10);cy(8.6,0,4.3,10);cy(20.5,0,8.6,0,1);
+ // m: which look (1 burning, 2 ghostly, 3 electric, 4 drilled), a: seconds since it began, hp: where the ball hit, tc/ta: tint. rp = where each knot hangs at rest.
+ const netMat=u=>{const m=new X.MeshBasicMaterial({map:netT,transparent:true,opacity:.5,side:X.DoubleSide,depthWrite:false});m.onBeforeCompile=q=>{Object.assign(q.uniforms,{t:U,gh:{value:0},...u});q.vertexShader='attribute vec3 rp;varying vec3 vR;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvR=rp;');
+  q.fragmentShader='varying vec3 vR;uniform float t,m,a,ta,gh;uniform vec3 hp,tc;'+NOI+q.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  {float d=distance(vR,hp);diffuseColor.rgb=mix(diffuseColor.rgb,tc,ta);
+  if(m>.5&&m<1.5){float f=a*11.-d+(fb(vR.zy*.45+vR.x*.3)-.5)*7.;if(f>1.8)discard;float e=smoothstep(-2.5,.2,f);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.9,.08,.01),vec3(4.2,1.7,.25),smoothstep(-.6,.6,f)*(1.-smoothstep(1.,1.8,f))),e);diffuseColor.a*=1.+e;}
+  else if(m>1.5&&m<2.5){float w=fb(vR.zy*.35+vec2(t*.9,-t*.6));diffuseColor.rgb=mix(vec3(.5,.2,1.6),vec3(1.9,1.1,3.6),w);diffuseColor.a*=1.7*(1.-smoothstep(.5,1.9,a+(w-.5)*1.3));}
+  else if(m>2.5&&m<3.5){float k=1.-smoothstep(1.1,1.7,a),n=abs(fb(vR.zy*.5+vR.x*.4+vec2(t*3.7,t*5.3))-.47),z=smoothstep(.07,0.,n)*k*step(d,a*60.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.3,1.05,.25),k*.75)+vec3(4.,3.6,2.)*z;diffuseColor.a*=1.+z+k*.6;}
+  else if(m>3.5){float h=d-min(3.1,a*26.)-(fb(vR.zy*1.3)-.5)*1.3;if(h<0.)discard;float e=(1.-smoothstep(0.,2.2,h))*(1.-smoothstep(.7,2.2,a));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(4.,1.1,.12),e);diffuseColor.a*=1.+e;}
+  if(gh>.5)diffuseColor.a*=1.5*(1.-smoothstep(.6,1.8,a));}`)};return m};
+ let decoN=null;const nets=[-1,1].map(s=>{const G=new X.Group(),wm=mat('#fff',.3);G.position.x=s*85;S.add(G);const cy=(l,x,y,z,ax)=>{const m=mesh(new X.CylinderGeometry(.28,.28,l,12),wm,G,x,y,z);if(ax)m.rotation.x=PI/2};cy(8.6,0,4.3,-10);cy(8.6,0,4.3,10);cy(20.5,0,8.6,0,1);
   // One sheet of knots (back, roof, two sides) hung from the posts and bar. n: knots, r: where they hang, p/o: position now and one step ago.
   const r=[],id={},V=[],uv=[],ix=[],L=[],DN=6,HN=10,ZN=24,at=(i,j,k)=>{const q=i+','+j+','+k;if(!(q in id)){id[q]=r.length/3;r.push(s*5*i/DN,8.6*j/HN,20*k/ZN-10)}return id[q]};
   const sheet=(A,B,f,w,h)=>{const b=V.length;for(let i=0;i<=A;i++)for(let j=0;j<=B;j++){const n=f(i,j);V.push(n);uv.push(i/A*w*1.3,j/B*h*1.3);if(i)L.push([f(i-1,j),n]);if(j)L.push([f(i,j-1),n]);if(i&&j){const c=b+i*(B+1)+j;ix.push(c,c-1,c-B-1,c-1,c-B-2,c-B-1)}}};
   sheet(ZN,HN,(i,j)=>at(DN,j,i),20,8.6);sheet(DN,ZN,(i,j)=>at(i,HN,j),5,20);for(const k of [0,ZN])sheet(DN,HN,(i,j)=>at(i,j,k),5,8.6);
-  const n=r.length/3,p=Float32Array.from(r),o=Float32Array.from(r),len=L.map(([a,b])=>hypot(r[a*3]-r[b*3],r[a*3+1]-r[b*3+1],r[a*3+2]-r[b*3+2])),g=new X.BufferGeometry(),pa=new X.Float32BufferAttribute(V.flatMap(i=>[r[i*3],r[i*3+1],r[i*3+2]]),3);
-  g.setAttribute('position',pa);g.setAttribute('uv',new X.Float32BufferAttribute(uv,2));g.setIndex(ix);const m=new X.Mesh(g,new X.MeshBasicMaterial({map:netT,transparent:true,opacity:.5,side:X.DoubleSide,depthWrite:false}));m.frustumCulled=false;G.add(m);
-  return{s,G,r,p,o,L,len,n,V,pa,hit:0,t:0,acc:0,torn:false,armed:false}});
- const netShow=N=>{N.V.forEach((i,j)=>N.pa.setXYZ(j,N.p[i*3],N.p[i*3+1],N.p[i*3+2]));N.pa.needsUpdate=true};
- const netReset=N=>{if(N.hit){N.p.set(N.r);N.o.set(N.r);netShow(N);N.G.rotation.z=0}N.hit=N.t=N.acc=0;N.torn=N.armed=false};
+  const u={m:{value:0},a:{value:0},hp:{value:new X.Vector3()},tc:{value:new X.Color()},ta:{value:0}},cloth=(r,V,uv,ix,L,mt)=>{const n=r.length/3,g=new X.BufferGeometry(),f=k=>new X.Float32BufferAttribute(V.flatMap(i=>[r[i*3]*k,r[i*3+1],r[i*3+2]]),3),pa=f(1);
+   g.setAttribute('position',pa);g.setAttribute('rp',f(s));g.setAttribute('uv',new X.Float32BufferAttribute(uv,2));g.setIndex(ix);const m=new X.Mesh(g,mt);m.frustumCulled=false;G.add(m);
+   return{r,V,L,n,pa,m,p:Float32Array.from(r),o:Float32Array.from(r),len:L.map(([a,b])=>hypot(r[a*3]-r[b*3],r[a*3+1]-r[b*3+1],r[a*3+2]-r[b*3+2]))}};
+  const mt=netMat(u),whole=cloth(r,V,uv,ix,L,mt);
+  // the same net already cut into pieces, for the boulder. src: the knot of the whole net that each knot came from, ch: its piece
+  const R2=[],V2=[],U2=[],I2=[],L2=[],src=[],ch=[],ids={},seed=[...Array(26)].map(()=>{const i=floor(random()*r.length/3)*3;return[r[i],r[i+1],r[i+2]]});
+  for(let i=0;i<ix.length;i+=6){const q=[ix[i],ix[i+1],ix[i+4],ix[i+2]],c=[0,1,2].map(k=>q.reduce((t,v)=>t+r[V[v]*3+k]/4,0));let w=0,bd=1e9;seed.forEach((e,j)=>{const d=hypot(e[0]-c[0],e[1]-c[1],e[2]-c[2]);if(d<bd){bd=d;w=j}});
+   const b=V2.length,k=q.map(v=>{const id=w+','+V[v];if(!(id in ids)){ids[id]=src.length;src.push(V[v]);ch.push(w);R2.push(r[V[v]*3],r[V[v]*3+1],r[V[v]*3+2])}V2.push(ids[id]);U2.push(uv[v*2],uv[v*2+1]);return ids[id]});I2.push(b,b+1,b+3,b+1,b+2,b+3);L2.push([k[0],k[1]],[k[1],k[2]],[k[2],k[3]],[k[3],k[0]],[k[0],k[2]],[k[1],k[3]])}
+  const bits=cloth(R2,V2,U2,I2,L2,mt);Object.assign(bits,{src,ch});bits.m.visible=false;
+  // two see-through copies for the triple mirage
+  const gu={...u,a:{value:0},gh:{value:1}},ghosts=[-1,1].map(()=>{const m=new X.Mesh(whole.m.geometry,netMat(gu));m.frustumCulled=false;m.visible=false;G.add(m);return m});
+  return{s,G,u,gu,whole,bits,ghosts,c:whole,hit:0,t:0,acc:0,m:'',torn:false,armed:false}});
+ const netShow=({c})=>{c.V.forEach((i,j)=>c.pa.setXYZ(j,c.p[i*3],c.p[i*3+1],c.p[i*3+2]));c.pa.needsUpdate=true};
+ const netReset=N=>{if(N.hit){const c=N.whole;c.p.set(c.r);c.o.set(c.r);N.c=c;netShow(N);N.G.rotation.z=0;c.m.visible=true;N.bits.m.visible=false;N.ghosts.forEach(m=>m.visible=false);N.u.m.value=N.u.ta.value=0;if(decoN==N)decoHide()}N.hit=N.t=N.acc=0;N.m='';N.torn=N.armed=false};
  // one 1/120 s step. b: the ball as [depth, height, across]
- const netStep=(N,b)=>{const{s,p,o,r,L,len,n,torn}=N,h=1/120,dm=torn?.992:.975;
-  for(let i=0;i<n;i++){const a=i*3;if(!torn&&!r[a])continue;for(let c=0;c<3;c++){const v=(p[a+c]-o[a+c])*dm;o[a+c]=p[a+c];p[a+c]+=v+(torn?(c==1?-32*h*h:0):(r[a+c]-p[a+c])*(r[a+1]?90:320)*h*h)}}
-  for(let q=0;q<5;q++){const k=torn?.5:.3;for(let i=0;i<L.length;i++){const a=L[i][0]*3,b=L[i][1]*3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],d=hypot(x,y,z);if(d<=len[i])continue;const f=(d-len[i])/d*k,A=torn||r[a]?f:0,B=torn||r[b]?f:0;p[a]+=x*A;p[a+1]+=y*A;p[a+2]+=z*A;p[b]-=x*B;p[b+1]-=y*B;p[b+2]-=z*B}
-   for(let i=0;i<n;i++){const a=i*3;if(abs(r[a])>4.9&&hypot(p[a+1]-b[1],p[a+2]-b[2])<1.3){const e=p[a]*s;if(e<b[0]+.7&&e>b[0]-3)p[a]=s*(b[0]+.7)}}}
+ const netStep=(N,b)=>{const{s,m}=N,{p,o,r,L,len,n}=N.c,h=1/120,age=N.t-N.rip,torn=N.torn&&age>=(HOLD[m]||0),dm=torn?(m=='warp'?.965:.992):.975,fixed=a=>!torn&&!r[a],gy=m=='warp'?5:m=='tornado'&&age<1.7?0:-32;
+  for(let i=0;i<n;i++){const a=i*3;if(fixed(a))continue;for(let c=0;c<3;c++){const v=(p[a+c]-o[a+c])*dm;o[a+c]=p[a+c];p[a+c]+=v+(torn?(c==1?gy*h*h:0):(r[a+c]-p[a+c])*(r[a+1]?90:320)*h*h)}
+   if(!N.torn)continue;const x=p[a]*s-6,y=p[a+1],z=p[a+2]-N.z;
+   if(m=='tornado'&&age<1.7){const q=hypot(x,z)||1,w=20,e=(1.2+y*.3-q)*5;p[a]+=((( -z/q*w+x/q*e)*s*h)-(p[a]-o[a]))*.07;p[a+2]+=((x/q*w+z/q*e)*h-(p[a+2]-o[a+2]))*.07;p[a+1]+=((r[a+1]*.75+2.5+sin(N.t*5+r[a+2])*.8-y)*4*h-(p[a+1]-o[a+1]))*.07}
+   else if(m=='drill'&&age<.8){const dy=y-N.y,w=19/(1+.03*(dy*dy+z*z));p[a+1]+=(z*w*h-(p[a+1]-o[a+1]))*.12;p[a+2]+=(-dy*w*h-(p[a+2]-o[a+2]))*.12}
+   else if(m=='warp'){p[a+2]+=sin(N.t*3+r[a+1]*.7+r[a+2]*.3)*.004;p[a]+=cos(N.t*2.3+r[a+2]*.5)*.004}
+   else if(m=='bolt'&&age<1.1&&random()<.12){p[a]+=rnd(-.13,.13);p[a+1]+=rnd(-.13,.13);p[a+2]+=rnd(-.13,.13)}}
+  const push=!m||m=='banana'||m=='fish'||m=='bolt'||m=='clones';
+  for(let q=0;q<5;q++){const k=torn?.5:.3;for(let i=0;i<L.length;i++){const a=L[i][0]*3,b=L[i][1]*3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],d=hypot(x,y,z);if(d<=len[i])continue;const f=(d-len[i])/d*k,A=fixed(a)?0:f,B=fixed(b)?0:f;p[a]+=x*A;p[a+1]+=y*A;p[a+2]+=z*A;p[b]-=x*B;p[b+1]-=y*B;p[b+2]-=z*B}
+   if(push)for(let i=0;i<n;i++){const a=i*3;if(abs(r[a])>4.9&&hypot(p[a+1]-b[1],p[a+2]-b[2])<1.3){const e=p[a]*s;if(e<b[0]+.7&&e>b[0]-3)p[a]=s*(b[0]+.7)}}}
   if(torn)for(let i=0;i<n;i++){const a=i*3;if(p[a+1]<.05){p[a+1]=.05;o[a]+=(p[a]-o[a])*.3;o[a+2]+=(p[a+2]-o[a+2])*.3}if(p[a]*s>11.7)p[a]=s*11.7}};
+ // What each special shot does to the net. HOLD: seconds that the net stays up before it falls.
+ const HOLD={banana:1,fish:1,bolt:.75,drill:.9},LOOKS={phoenix:1,warp:2,bolt:3,drill:4},TINT={banana:['#ffe14a',.35],fish:['#4fb8ff',.55],clones:['#7dffb0',.7],tornado:['#a8f0ff',.35]};
+ function netRip(N,b){const m=N.m=goal.k,u=N.u;N.rip=N.t;N.y=b[1];N.z=b[2];decoN=N;u.hp.value.set(5,b[1],b[2]);u.a.value=0;u.m.value=LOOKS[m]||0;if(TINT[m]){u.tc.value.set(TINT[m][0]);u.ta.value=TINT[m][1]}
+  if(m=='phoenix')return; // it burns where it hangs
+  N.torn=true;if(m=='giant'){const w=N.whole,c=N.c=N.bits;c.src.forEach((q,i)=>{for(let k=0;k<3;k++){c.p[i*3+k]=w.p[q*3+k];c.o[i*3+k]=w.o[q*3+k]}});w.m.visible=false;c.m.visible=true}
+  const c=N.c,far={},soft=m=='tornado'||m=='warp'?.25:1;if(HOLD[m])return;
+  for(let i=0;i<c.n;i++){const a=i*3,dy=c.r[a+1]-b[1],dz=c.r[a+2]-b[2],f=1/(1+.03*(dy*dy+dz*dz));if(m=='giant'){const g=far[c.ch[i]]=far[c.ch[i]]||[rnd(1,9),rnd(6,17),rnd(-5,5)+dz*1.2,rnd(-9,9),rnd(-9,9),c.r[a+1],c.r[a+2]],y=c.r[a+1]-g[5],z=c.r[a+2]-g[6];c.o[a]=c.p[a]-N.s*(g[0]+y*g[3]*.4+z*g[4]*.4)/120;c.o[a+1]=c.p[a+1]-(g[1]+z*g[3]*.4)/120;c.o[a+2]=c.p[a+2]-(g[2]-y*g[3]*.4)/120}
+   else{c.o[a]=c.p[a]-N.s*(3+f*11)*soft/120;c.o[a+1]=c.p[a+1]-(5+f*9+c.r[a+1]*.8+rnd(-2,2))*soft/120;c.o[a+2]=c.p[a+2]-rnd(-3,3)*soft/120}}}
  function netRun(dt){const fresh=state=='title'||state=='play'&&!(tut&&tut.over)||state=='replay'&&netWas!='replay';netWas=state;
   for(const N of nets){if(fresh)netReset(N);const b=[(wx(B.x)-N.s*85)*N.s,B.z/10+.52,wz(B.y)];if(b[0]<0)N.armed=true;if(!N.hit){if(!N.armed||b[0]<=0||!(state=='goal'||state=='replay'||tut&&tut.over)||abs(b[2])>10)continue;N.hit=1}
    if(N.t>7)continue;N.hit+=dt;const k=dt*(state=='replay'?(N.hit<1.94?.32:.8):1);N.t+=k; // the same slow motion as replayStep
-   if(!N.torn&&goal.k&&b[0]>TEAR/10){N.torn=true;N.rip=N.t;for(let i=0;i<N.n;i++){const a=i*3,f=1/(1+.03*((N.r[a+1]-b[1])**2+(N.r[a+2]-b[2])**2));N.o[a]=N.p[a]-N.s*(3+f*11)/120;N.o[a+1]=N.p[a+1]-(5+f*9+N.r[a+1]*.8+rnd(-2,2))/120;N.o[a+2]=N.p[a+2]-rnd(-3,3)/120}}
-   N.G.rotation.z=N.torn?-N.s*.05*Math.exp(-5*(N.t-N.rip))*sin((N.t-N.rip)*38):0;
-   for(N.acc=min(.1,N.acc+k);N.acc>=1/120;N.acc-=1/120)netStep(N,b);netShow(N)}}
+   if(!N.m&&goal.k&&b[0]>TEAR/10)netRip(N,b);const age=N.m?N.t-N.rip:0;N.u.a.value=N.gu.a.value=age;
+   N.G.rotation.z=N.m?-N.s*(N.m=='giant'?.09:.05)*Math.exp(-5*age)*sin(age*38):0;
+   for(N.acc=min(.1,N.acc+k);N.acc>=1/120;N.acc-=1/120)netStep(N,b);netShow(N);if(N.m)deco(N,age,k)}}
  let netWas='';
  // players
  // ----- sculpted humans: signed distance fields turned into smooth skinned meshes -----
@@ -869,6 +908,29 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
    G.w=[];for(let a=0;a<12;a++){const L=[];for(let i=0;i<7;i++)L.push(mesh(new X.CylinderGeometry(.045,.06,1,5).rotateZ(PI/2),i<3?hot:arc,I,0,0,0,false));G.w.push(L)}
    G.zap=()=>{const up=new X.Vector3(1,0,0),A=new X.Vector3(),E=new X.Vector3(),q=new X.Vector3();G.w.forEach((L,n)=>{const tail=n<5,th=random()*TAU,el=rnd(-1,1);A.set(0,0,0);if(n>8){const M=G.w[n-9][2];A.copy(M.position)}const d=tail||n>8?new X.Vector3(-1,rnd(-.35,.35),rnd(-.4,.4)):new X.Vector3(cos(th)*.7,el,sin(th)).normalize(),st=tail?1.05:n>8?.6:.4;L.forEach((o,i)=>{E.copy(A).addScaledVector(d,st*rnd(.6,1.3));E.y+=rnd(-.5,.5)*(tail?1:.6);E.z+=rnd(-.5,.5)*(tail?1:.6);q.subVectors(E,A);const l=q.length(),w=(tail?1.5:.9)*(1-i*.12);o.position.copy(A).add(E).multiplyScalar(.5);o.scale.set(l*1.06,w,w);o.quaternion.setFromUnitVectors(up,q.normalize());A.copy(E)})})};G.zap()}
   if(k!='giant')G.scale.setScalar(1.35);SM[k]={G,I}}
+ // Bananas, little fish and rocks, flames and embers around the net that was hit (only one net at a time)
+ const stick={},M4=new X.Matrix4(),M5=new X.Matrix4(),E1=new X.Euler(),Q1=new X.Quaternion(),P1=new X.Vector3(),S1=new X.Vector3();for(const k of ['banana','fish']){SM[k].I.updateMatrixWorld();stick[k]=SM[k].I.children.filter(o=>o.isMesh).map(o=>{const m=new X.InstancedMesh(o.geometry,o.material,34);o.updateMatrix();m.b=o.matrix.clone();return m})}
+ stick.giant=[new X.InstancedMesh(new X.DodecahedronGeometry(1),mat('#6f685c',.95,{flatShading:true}),22)];stick.giant[0].b=new X.Matrix4();for(const k in stick)for(const m of stick[k]){m.visible=false;m.frustumCulled=false;m.castShadow=true;S.add(m)}
+ const bitsAt=[...Array(34)].map((_,i)=>({k:i<26?[1,.06+.88*((i*7%26)+random())/26,(i+random())/26]:[random(),1,random()],e:[random()*TAU,random()*TAU,random()*TAU],s:rnd(.8,1.25),v:[rnd(-2,9),rnd(7,17),rnd(-12,12)]}));
+ const FN=170,flg=new X.BufferGeometry(),fp=new Float32Array(FN*3),fe=new Float32Array(FN*2),fH={value:1};flg.setAttribute('position',new X.BufferAttribute(fp,3));flg.setAttribute('e2',new X.BufferAttribute(fe,2));flg.setAttribute('uv',new X.BufferAttribute(new Float32Array(FN*2),2));flg.setAttribute('normal',new X.BufferAttribute(new Float32Array(FN*3),3));
+ const flames=new X.Points(flg,fxm('float sz=(1.9+e2.x*1.9)*e2.y;p.y+=sz*.36;ps=sz*fh;vS=e2;','vec2 c=gl_PointCoord;float v=1.-c.y,u=(c.x-.5)*2.;float n=fb(vec2(c.x*2.6+vS.x*19.,v*2.1-t*2.6+vS.x*7.));float e=(1.-v)*.62*smoothstep(0.,.16,v)-abs(u+(n-.5)*v*1.5)+(n-.5)*.55;float a=smoothstep(0.,.3,e)*smoothstep(0.,.25,vS.y);if(a<.01)discard;gl_FragColor=vec4(mix(vec3(.55,.035,.004),vec3(1.5,.5,.05),smoothstep(.08,.6,e)),a*.6);',ADD,{},'attribute vec2 e2;uniform float fh;'));flames.material.uniforms.fh=fH;flames.frustumCulled=false;flames.visible=false;flames.renderOrder=2;S.add(flames);
+ const spark=(x,y,z,col,sp,up,g,l)=>{if(fx.length<450)fx.push({x:x*10+W/2,y:z*10+H/2,z:y*10,vx:rnd(-sp,sp),vy:rnd(-sp,sp),vz:up*rnd(.4,1),l,col,r:3,g})};
+ let blaze=0,twist=null;function decoHide(){for(const k in stick)for(const m of stick[k])m.visible=false;flames.visible=false;blaze=0;twist=null}
+ function deco(N,age,dt){const m=N.m,c=N.c,p=c.p,ox=N.s*85,any=()=>floor(random()*c.n)*3;blaze=0;twist=null;
+  if(stick[m]){const L=stick[m],rock=m=='giant';for(let i=0;i<L[0].count;i++){const q=bitsAt[i];let k;
+    if(rock){const v=q.v,y0=N.y+q.k[0]*3-1.5,u=min(age,(v[1]+Math.sqrt(v[1]**2+64*max(0,y0-.3)))/32),x=5+v[0]*u*.75;P1.set(ox+N.s*min(x,11.4),max(.3,y0+v[1]*u-16*u*u),N.z+v[2]*u);E1.set(q.e[0]+u*v[2]*.6,q.e[1]+u*4,q.e[2]+u*v[0]);k=q.s*(i%4?.45:.85)}
+    else{const a=N.at(q.k)*3,d=hypot(N.whole.r[a+1]-N.y,N.whole.r[a+2]-N.z),g=cl((age-d*.035)*5,0,1);k=q.s*(m=='fish'?.36:.38)*g*(1+sin(g*PI)*.7);P1.set(ox+p[a]-N.s*.25,max(.35,p[a+1]-.1),p[a+2]);const w=m=='fish'?sin(U.value*21+i*2)*.7*Math.exp(-age*.35):sin(U.value*7+i)*.25*Math.exp(-age);E1.set(m=='fish'?w:q.e[0]*.12,q.e[1],(m=='fish'?.9:q.e[2])+w)}
+    M4.compose(P1,Q1.setFromEuler(E1),S1.setScalar(max(k,1e-4)));for(const o of L)o.setMatrixAt(i,M5.multiplyMatrices(M4,o.b))}
+   for(const o of L){o.visible=true;o.instanceMatrix.needsUpdate=true}}
+  if(m=='tornado')twist={x:ox+N.s*6,z:N.z,k:ss(0,.25,age)*ss(2,1.6,age)};
+  const rate=n=>dt?floor(n*dt+random()):0;
+  if(m=='phoenix'){const r=c.r,far=[];let sum=0;for(let i=0;i<FN;i++){const a=floor(i*c.n/FN)*3,d=hypot(r[a]*N.s-5,r[a+1]-N.y,r[a+2]-N.z)/11,q=ss(-.15,.12,age-d)*ss(.75,.3,age-d);fp.set([ox+p[a],p[a+1],p[a+2]],i*3);fe[i*2]=(i*.618)%1;fe[i*2+1]=q;sum+=q;if(q>.4)far.push(a)}
+   flg.attributes.position.needsUpdate=flg.attributes.e2.needsUpdate=true;R.getDrawingBufferSize(S2);fH.value=S2.y*1.866;flames.visible=sum>.05;blaze=min(1,sum/30);if(far.length)for(let j=rate(90);j--;){const a=far[floor(random()*far.length)];spark(ox+p[a],p[a+1],p[a+2],random()<.5?'#ff8a20':'#ff3a08',30,110,-50,rnd(.5,1.3))}}
+  if(m=='bolt'&&age<1.2)for(let j=rate(90);j--;){const a=any();spark(ox+p[a],p[a+1],p[a+2],random()<.5?'#fff36b':'#9db4ff',150,120,420,.35)}
+  if(m=='fish'&&age<1.6)for(let j=rate(80);j--;){const a=any();spark(ox+p[a],p[a+1],p[a+2],'#5fc8ff',25,20,420,.6)}
+  if(m=='warp'&&age<1.5)for(let j=rate(50);j--;){const a=any();spark(ox+p[a],p[a+1],p[a+2],'#b06aff',18,60,-30,.9)}
+  if(m=='clones')N.ghosts.forEach((g,i)=>{g.visible=age<1.8;g.position.set(N.s*.4,0,(i?1:-1)*9*(1-Math.exp(-age*2.4)))})}
+ const S2=new X.Vector2();for(const N of nets)N.at=([d,y,z])=>{const id=N.s*Math.round(d*6)*5/6,yy=8.6*Math.round(y*10)/10,zz=20*Math.round(z*24)/24-10,r=N.whole.r;let b=0,bd=1e9;for(let i=0;i<r.length;i+=3){const e=hypot(r[i]-id,r[i+1]-yy,r[i+2]-zz);if(e<bd){bd=e;b=i/3}}return b};for(const N of nets){const f=N.at,L=new Map(bitsAt.map(q=>[q.k,f(q.k)]));N.at=k=>L.get(k)}
  const aura=glow(S,9,'#fff',.15),_=(aura.material.depthTest=false),pl=new X.PointLight('#fff',0,70,1.4);S.add(pl);
  const tails=[0,1,2,3].map(()=>glow(S,6,'#fff',.3)),wave=new X.Mesh(new X.RingGeometry(.82,1,48),new X.MeshBasicMaterial({transparent:true,blending:X.AdditiveBlending,depthWrite:false}));wave.rotation.x=-PI/2;wave.visible=false;S.add(wave);let waveT=9,wasCut=false;
  const N=700,pg=new X.BufferGeometry(),pa=new Float32Array(N*3),ca=new Float32Array(N*3);pg.setAttribute('position',new X.BufferAttribute(pa,3));pg.setAttribute('color',new X.BufferAttribute(ca,3));const pts=new X.Points(pg,new X.PointsMaterial({size:1.1,map:glowT,vertexColors:true,transparent:true,depthWrite:false,blending:X.AdditiveBlending}));pts.frustumCulled=false;pts.material.color.setScalar(1.25);S.add(pts);
@@ -885,7 +947,8 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
   ball3.scale.setScalar(cut?.45:.66);ball3.position.set(cut?wx(cut.p.x)+(cut.p.t?-1:1)*.9:bx,cut?.36+cut.p.z/10:by,bz);{const q=ball3.position,dx=q.x-(bl0.x),dz=q.z-(bl0.z),d=hypot(dx,dz);if(d>1e-4&&d<8)ball3.rotateOnWorldAxis(rollAx.set(dz/d,0,-dx/d),min(.6,d*.8));bl0.copy(q)}ball3.visible=!live||s.k=='clones';cl3.forEach((q,i)=>{q.scale.setScalar(.8);q.visible=!!live&&s.k=='clones';if(q.visible){q.position.set(bx-(s.gx>s.x0?1.3:-1.3),by,bz+(i?1:-1)*4.5*sin(PI*min(1,s.p+.1)));q.rotation.z=-B.spin}});
   for(const k in SM){const m=SM[k],on=!!live&&s.k==k&&!ghost;m.G.visible=on;if(!on)continue;m.G.position.set(bx,by+.8,bz);m.G.scale.setScalar((k=='giant'?1:1.35)*(.3+.7*ss(0,.14,s.p)));if(hypot(B.vx,B.vy)>1)m.G.rotation.y=atan2(-B.vy,B.vx);
    if(k=='banana')m.I.rotation.set(-.35,0,B.spin*.55);if(k=='fish'){m.I.rotation.y=sin(T*9)*.1;m.I.rotation.z=cl(cos(s.p*PI*5)*.5,-.5,.5)}if(k=='drill')m.I.rotation.x=T*13;if(k=='phoenix'){m.G.w.forEach((q,i)=>q.rotation.x=(i?1:-1)*-(sin(T*8)*.46+.42));m.I.rotation.z=.4*cos(PI*s.p);m.I.rotation.x=(B.vx<0?-1:1)*(.72+sin(T*3)*.08)}if(k=='bolt'&&dt&&now-(m.G.z||0)>55){m.G.z=now;m.G.zap()}if(k=='giant'){const r=2+4*min(1,s.p*3);m.I.scale.setScalar(r);m.G.position.y=r;m.I.rotation.z=-T*4}if(k=='tornado')m.G.w.forEach((o,n)=>{o.rotation.y=-T*(7+n*2.5);const a=o.geometry.attributes.position,b=o.b,c0=cos(-o.rotation.y),s0=sin(-o.rotation.y);for(let i=0;i<b.length;i+=3){const h=b[i+1]+1.5,wx0=sin(T*3+h*.55)*h*.1,wz0=cos(T*2.6+h*.5)*h*.08;a.array[i]=b[i]+wx0*c0+wz0*s0;a.array[i+2]=b[i+2]-wx0*s0+wz0*c0}a.needsUpdate=true})}
-  const wo=B.o&&B.o.wu>0?B.o:null,hot=s||wo,hc=s?s.s.col:wo?SHOTS[wo.shot].col:'#fff';aura.visible=!!hot&&!ghost;const k9=s&&s.k;shells.forEach((o,i)=>{o.visible=i?!!live&&k9=='clones':!!(cut||wo)||(!!live&&k9=='clones');if(o.visible){o.material.uniforms.c.value.set(cut?cut.s.col:hc)}});pl.intensity=hot&&!ghost?(cut?.35:k9==='phoenix'?1.8:1.2):0;if(hot){aura.material.color.set(hc);aura.scale.setScalar((cut?2+7*ss(.1,.8,1-cut.t/CUT):s&&s.k=='giant'?17:9.5)+sin(T*13)*.6);aura.position.set(bx,by+.5,bz);pl.color.set(hc);pl.position.set(bx,by+3,bz+1)}
+  if(twist){const m=SM.tornado;m.G.visible=twist.k>.01;m.G.position.set(twist.x,1.6,twist.z);m.G.scale.setScalar(1.35*max(.01,twist.k));m.G.w.forEach((o,n)=>o.rotation.y=-U.value*(7+n*2.5))}
+  const wo=B.o&&B.o.wu>0?B.o:null,hot=s||wo,hc=s?s.s.col:wo?SHOTS[wo.shot].col:'#fff';aura.visible=!!hot&&!ghost;const k9=s&&s.k;shells.forEach((o,i)=>{o.visible=i?!!live&&k9=='clones':!!(cut||wo)||(!!live&&k9=='clones');if(o.visible){o.material.uniforms.c.value.set(cut?cut.s.col:hc)}});pl.intensity=hot&&!ghost?(cut?.35:k9==='phoenix'?1.8:1.2):0;if(hot){aura.material.color.set(hc);aura.scale.setScalar((cut?2+7*ss(.1,.8,1-cut.t/CUT):s&&s.k=='giant'?17:9.5)+sin(T*13)*.6);aura.position.set(bx,by+.5,bz);pl.color.set(hc);pl.position.set(bx,by+3,bz+1)}else if(blaze){pl.intensity=blaze*2.2*(.8+.2*sin(U.value*31));pl.color.set('#ff7a20');pl.position.set(decoN.s*86,5,decoN.z)}
   let n=0;const put=(x,y,z,cc,f)=>{if(n>=N)return;col.set(cc);pa.set([wx(x),z/10+.5,wz(y)],n*3);ca.set([col.r*f,col.g*f,col.b*f],n*3);n++};
   for(const f of fx)put(f.x,f.y,f.z,f.col,min(1,f.l*2.2));// glowing tail behind the shot, and a shock ring where it was struck
   tails.forEach((q,i)=>{const h=B.tr[B.tr.length-4-i*3];q.visible=!!(live&&!ghost&&h);if(q.visible){q.position.set(wx(h[0]),h[2]/10+1.2,wz(h[1]));q.material.color.set(s.s.col);q.scale.setScalar((s.k=='giant'?12:7.5)-i*1.5);q.material.opacity=.15-i*.035}});
@@ -895,8 +958,8 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
   let md='play';C.fov=30;if(lk){md='look';const p=P[5],o=innerWidth>innerHeight?3.1:0;tp.set(wx(p.x)+o,3.6,wz(p.y)+13.5);tl.set(wx(p.x)+o,2.95,wz(p.y))}else if(state=='title'){md='title';tp.set(sin(T*.12)*45,15,48);tl.set(0,6,-14)}
   else if(cut){md='cut';const p=cut.p,d=p.t?-1:1,x=wx(p.x),z=wz(p.y),u=CUT-cut.t,h=p.z/10;tp.set(x+d*(6.5-u*1.6),2.9+h*.75,z+13-u*2);tl.set(x+d*.9,2.7+h,z)}
   else if(state=='replay'){md='replay';const d=goal.t?-1:1,hi=min(4,max(0,by-3)),x=cl(bx,-86,86);tp.set(x-d*(15+hi*.7),7.5+hi*.45,bz+17+hi*.7);tl.set(x+d*5,2.4+hi*.72,bz)}
-  else if(state=='goal'&&party&&party.t>1.15){const d=goal.t?-1:1,p=P[party.p],x=wx(p.x),z=wz(p.y);md='party';tp.set(x-d*3,6.5,z+24);tl.set(x-d*1.5,5.2,z)}
-  else if(state=='goal'){const d=goal.t?-1:1;md='goal';tp.set(d*62,8.5,25);tl.set(d*85,5.2,bz*.3)}
+  else if(state=='goal'&&party&&party.t>(goal.k?1.95:1.15)){const d=goal.t?-1:1,p=P[party.p],x=wx(p.x),z=wz(p.y);md='party';tp.set(x-d*3,6.5,z+24);tl.set(x-d*1.5,5.2,z)}
+  else if(state=='goal'){const d=goal.t?-1:1;md='goal';tp.set(d*61,8.5,26.5);tl.set(d*85,6.3,bz*.3)}
   else{const e=52-20*(ZOOM-1),x=cl(bx+(B.o?B.o.f*5:cl(B.vx*.012,-8,8)),-e,e);if(drill()&&!tut.card&&lesson().k=='block'){tp.set(wx(440),30,66);tl.set(wx(440),.5,-4)}else if(live){const q=cl(x+sign(s.gx-s.x0)*6,-58,58);const hi=max(0,by-3);tp.set(q,22+hi*.6,54+hi*.9);tl.set(q,1.4+hi*.62,bz*.35-1.5)}else{tp.set(x,30,66);tl.set(x,.5+max(0,by-6)*.35,-4)}tp.sub(tl).multiplyScalar(ZOOM).add(tl)}
   if(md!=mode&&!(md=='party'&&mode=='goal')){camP.copy(tp);camL.copy(tl);mode=md}else{mode=md;const k=1-Math.exp(-dt*(md=='cut'?12:s?9:5));camP.lerp(tp,k);camL.lerp(tl,k)}
   C.position.copy(camP);if(shake>.5&&!cut&&!paused){const q=shake*.022,a=now*.001;C.position.x+=sin(a*31)*q;C.position.y+=sin(a*37+1)*q}C.lookAt(camL);C.updateProjectionMatrix();
@@ -1047,7 +1110,7 @@ function snapshot(){const s=B.sp;seats[0].msg=msg;seats[0].msgT=msgT;seats[0].ch
   sp:s?[s.k,s.t,ix(s.by),q1(s.x0),q1(s.y0),q1(s.gx),q1(s.ty),q3(s.p),q1(s.d),s.side,q3(s.sv),s.tried|0,q3(s.left||9),q3(s.win||0),q1(s.z0||0)]:0}}
 const LP=(a,b,t)=>a+(b-a)*t;
 function applySnap(a,b,t,ex){const n=t<.5?a:b;if(rival!=nat(b.r)||home!=nat(b.hm)||!P||P.length!=12){rival=nat(b.r);home=nat(b.hm);kickoff(0)}
- state=['play','goal','replay','end'].includes(n.st)?n.st:'play';score=[num(n.sc[0]),num(n.sc[1])];time=num(n.tm);power=[num(n.pw[0],0,100),num(n.pw[1],0,100)];golden=!!n.g;kick=n.k?.1:0;paused=!!n.ps;if(Array.isArray(n.tk))tk=[num(n.tk[0],0,TKMAX),num(n.tk[1],0,TKMAX)];if(Array.isArray(n.pz)){pauses=[num(n.pz[0],0,2),num(n.pz[1],0,2)];pauseBy=n.pz[2]?1:0;pauseSec=num(n.pz[3],0,30)}const v=n.u[cur]||[];msg=String(v[2]||'').slice(0,40);msgT=num(v[3]);seats.forEach((s,i)=>{const q=n.u[i];s.on=!!(q&&q[4]);if(i!=cur)s.ctrl=q&&P[q[0]]||null});shake=num(n.sh,0,20);goal.t=n.gt?1:0;party=n.cl&&P[n.cl[1]]?{k:cl(n.cl[0]|0,0,3),p:n.cl[1],t:num(n.cl[2],0,9),w:cl(n.cl[3]|0,0,2),k2:String(n.cl[4]||'').slice(0,20)}:null;if(party)goal.k=party.k2?1:0;skips=n.sk?[n.sk[0]?1:0,n.sk[1]?1:0]:[0,0];ctrl=P[v[0]]||P[10];charge=num(v[1],-1,9);
+ state=['play','goal','replay','end'].includes(n.st)?n.st:'play';score=[num(n.sc[0]),num(n.sc[1])];time=num(n.tm);power=[num(n.pw[0],0,100),num(n.pw[1],0,100)];golden=!!n.g;kick=n.k?.1:0;paused=!!n.ps;if(Array.isArray(n.tk))tk=[num(n.tk[0],0,TKMAX),num(n.tk[1],0,TKMAX)];if(Array.isArray(n.pz)){pauses=[num(n.pz[0],0,2),num(n.pz[1],0,2)];pauseBy=n.pz[2]?1:0;pauseSec=num(n.pz[3],0,30)}const v=n.u[cur]||[];msg=String(v[2]||'').slice(0,40);msgT=num(v[3]);seats.forEach((s,i)=>{const q=n.u[i];s.on=!!(q&&q[4]);if(i!=cur)s.ctrl=q&&P[q[0]]||null});shake=num(n.sh,0,20);goal.t=n.gt?1:0;party=n.cl&&P[n.cl[1]]?{k:cl(n.cl[0]|0,0,3),p:n.cl[1],t:num(n.cl[2],0,9),w:cl(n.cl[3]|0,0,2),k2:String(n.cl[4]||'').slice(0,20)}:null;if(party)goal.k=Object.keys(SHOTS).find(k=>SHOTS[k].n==party.k2)||'';skips=n.sk?[n.sk[0]?1:0,n.sk[1]?1:0]:[0,0];ctrl=P[v[0]]||P[10];charge=num(v[1],-1,9);
  P.forEach((p,i)=>{const u=a.P[i],w=b.P[i],far=abs(u[0]-w[0])+abs(u[1]-w[1])>260,f=far?1:t;p.x=LP(num(u[0]),num(w[0]),f)+num(w[3])*ex;p.y=LP(num(u[1]),num(w[1]),f)+num(w[4])*ex;p.z=max(0,LP(num(u[2]),num(w[2]),f));p.run=LP(num(u[9]),num(w[9]),t);const y=n.P[i];p.vx=num(y[3]);p.vy=num(y[4]);p.vz=num(y[5]);p.stun=num(y[6]);p.slide=num(y[7]);p.f=y[8]<0?-1:1;p.wu=num(y[10]);p.kt=num(y[11]);p.kw=num(y[12]);p.ka=num(y[13]);p.dv=num(y[14]);p.dd=num(y[15]);p.up=num(y[16]);p.ju=num(y[17]);p.jk=num(y[18])|0});
  const u=a.B,w=b.B,far=abs(u[0]-w[0])+abs(u[1]-w[1])>330,f=far?1:t;B.x=LP(num(u[0]),num(w[0]),f)+num(w[3])*ex;B.y=LP(num(u[1]),num(w[1]),f)+num(w[4])*ex;B.z=max(0,LP(num(u[2]),num(w[2]),f));B.spin=LP(num(u[9]),num(w[9]),t);const y=n.B;B.vx=num(y[3]);B.vy=num(y[4]);B.vz=num(y[5]);B.o=P[y[6]]||null;B.last=P[y[7]]||null;B.lock=num(y[8]);
  const s=n.sp;if(s&&SHOTS[s[0]]){const p=a.sp&&b.sp?LP(num(a.sp[7]),num(b.sp[7]),t):num(s[7]);B.sp={k:s[0],s:SHOTS[s[0]],t:s[1]?1:0,by:P[s[2]],x0:num(s[3]),y0:num(s[4]),gx:num(s[5]),ty:num(s[6]),p,d:num(s[8],1),side:s[9],sv:num(s[10]),tried:num(s[11],0,15),left:num(s[12]),win:num(s[13]),z0:num(s[14],0,99)}}else B.sp=null;

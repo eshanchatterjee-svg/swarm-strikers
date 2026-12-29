@@ -61,7 +61,21 @@ You can also win the ball without a tackle: stay right in front of the player wh
 
 ## Goals and sound
 
-The net stretches back when the ball hits it, and a special shot tears it right off the goal. It is back up for the next kick-off.
+The net stretches back when the ball hits it. Each special shot wrecks it in its own way:
+
+| Shot | What happens to the net |
+|---|---|
+| Phoenix Dive | It catches fire and burns away |
+| Banana Bender | Bananas pop up all over it and drag it down |
+| Mega Boulder | It breaks into pieces, with rocks flying |
+| Flying Fish | It fills with flopping fish, then falls |
+| Drill Breaker | A glowing hole is drilled through it as it twists |
+| Tornado Spin | A tornado rips it off and spins it round |
+| Zigzag Bolt | It lights up with electricity, then drops |
+| Ghost Warp | It turns purple, floats up and fades away |
+| Triple Mirage | It splits into three green ghost nets |
+
+It is back up for the next kick-off.
 
 The scorer celebrates with a knee slide, backflips, flying kicks or an aeroplane run, behind a scoreboard with the score and the scorer's name. Then the goal is replayed in slow motion. Either can be skipped; in online matches both teams have to agree.
 
