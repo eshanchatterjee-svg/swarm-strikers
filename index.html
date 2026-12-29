@@ -74,6 +74,8 @@ canvas{width:min(100vw,calc(177.78*var(--vh)));height:auto;display:block;positio
 #duo{width:min(700px,calc(100vw - 24px));max-height:calc(calc(100*var(--vh)) - 24px);overflow:auto;box-sizing:border-box}.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ui .seg button{min-height:40px;font-size:16px;background:#fff;box-shadow:none;border:3px solid #2b21402e}.ui .seg button[aria-pressed=true]{background:#ffc93c;border-color:#2b2140}
 #duok,#duon{display:grid;grid-template-columns:1fr 1fr;gap:12px}#duok section{display:grid;gap:6px;padding:12px 14px;border-radius:12px;background:#2b21400f;border-top:6px solid}#duok h3{margin:0;font:400 19px "Lilita One","Nunito",sans-serif}#duok div{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:15px}#duok span{display:flex;gap:4px}#duok kbd{font:800 14px "Nunito",sans-serif;background:#fff;border:2px solid #2b2140;border-radius:7px;min-width:15px;padding:2px 6px;text-align:center;white-space:nowrap}.ui #duon button{background:#fff;font-size:15px;line-height:1.25;padding:6px 10px}#duon small{display:block;font:700 12.5px "Nunito",sans-serif;color:#6a5d85}
 .duo .t{display:none!important}@media (max-height:620px){#duo{padding:12px 18px;gap:8px}#duok section{padding:8px 12px;gap:3px}}
+/* asking before leaving a cup match, and asking phones to turn sideways */
+.hold .t,.hold #bar{display:none!important}#turn{text-align:center;justify-items:center}#turn button{width:100%}#turn i{width:44px;height:78px;margin:12px 0 8px;border:5px solid #2b2140;border-radius:12px;background:linear-gradient(#8fd14f 0 0) center/100% 100%;box-shadow:inset 0 0 0 3px #fff6e0;animation:turn 2.4s ease-in-out infinite}@keyframes turn{0%,25%{transform:none}55%,90%{transform:rotate(-90deg)}}@media (prefers-reduced-motion:reduce){#turn i{animation:none;transform:rotate(-90deg)}}
 </style></head><body>
 <canvas id="v"></canvas><canvas id="c" width="960" height="540"></canvas>
 <div class="ui" id="home"><button id="solo">Play the computer</button><button id="tutb">Tutorial</button><button id="cupb">Swarm Cup</button><button id="friend" class="alt">Play online</button><button id="duob" class="alt">Same laptop</button><button id="mkav" class="alt">Create your player</button><button id="kitb" class="alt">Kits</button><button id="keyb" class="alt">Controls</button></div>
@@ -94,6 +96,8 @@ canvas{width:min(100vw,calc(177.78*var(--vh)));height:auto;display:block;positio
 <div class="t" data-k="Space" style="right:24px;bottom:178px;background:#ffb300a0">SPECIAL</div>
 <div class="t" data-k="KeyJ" style="right:104px;bottom:30px">PASS</div>
 <div class="t" data-k="KeyL" style="right:108px;bottom:112px">JUMP</div>
+<div class="ui card" id="quit" role="alertdialog" aria-labelledby="quith" aria-describedby="quitp" hidden><h2 id="quith">Leave this cup match?</h2><p id="quitp">It counts as a loss, and you go out of the cup.</p><div class="row"><button id="quitn">Keep playing</button><button id="quity" class="alt">Leave</button></div></div>
+<div class="ui card" id="turn" role="dialog" aria-labelledby="turnh" hidden><i aria-hidden="true"></i><h2 id="turnh">Turn your phone sideways</h2><p>The pitch is much bigger that way.</p><button id="turnf">Turn it for me</button><button id="turnn" class="alt">Play upright</button></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script>
 const c=document.getElementById('c'),g=c.getContext('2d');
@@ -197,11 +201,12 @@ let seenM=null;function watch(){if(state=='title'||tut){seenM=null;fresh=[];retu
   if(o.sp>=0){if(o.sp==my&&us>o.us)count('sg');else if(o.sp!=my&&state=='play'&&!B.sp&&them==o.them)count('st')}
   if(state=='end'&&o.st!='end'){count('pl');if(us)count('g',us);if(us>them){count('w');if((!mp||loc())&&lvNow()>3)count('hw')}if(inCup)cupResult()}
   else if(state!='end'&&o.st=='end')fresh=[]}
+ if(inCup&&(!o||us+them!=o.us+o.them||performance.now()-liveT>3000)){liveT=performance.now();saveLive()}
  seenM={sp:state=='play'&&B.sp?B.sp.t:-1,us,them,st:state}}
 // ---------- Swarm Cup: eight nations, three knockout rounds, saved after every match ----------
 // b = the draw (you are always first), res = one list of scores per round played
 const ROUND=['Quarter-final','Semi-final','Final'];let cup=null,inCup=false;
-try{const q=JSON.parse(store.ssCup);if(q&&q.b.length==8&&new Set(q.b).size==8&&q.b.every(n=>TEAMS[n])&&Array.isArray(q.res)&&q.res.length<=3&&q.res.every((r,i)=>r.length==4>>i&&r.every(x=>x[0]!=x[1])))cup={b:q.b,lv:cl(q.lv|0,1,5),res:q.res}}catch(e){}
+try{const q=JSON.parse(store.ssCup);if(q&&q.b.length==8&&new Set(q.b).size==8&&q.b.every(n=>TEAMS[n])&&Array.isArray(q.res)&&q.res.length<=3&&q.res.every((r,i)=>r.length==4>>i&&r.every(x=>x[0]!=x[1]))){cup={b:q.b,lv:cl(q.lv|0,1,5),res:q.res};const v=q.live;if(v&&v.r===q.res.length&&Array.isArray(v.s)&&v.s.length==2&&v.s.every(x=>Number.isInteger(x)&&x>=0)&&v.t>=0&&v.t<=120)cup.live={r:v.r,s:v.s,t:+v.t,g:!!v.g&&v.s[0]==v.s[1]}}}catch(e){}
 const ties=r=>{let l=cup.b;for(let i=0;i<r;i++)l=cup.res[i].map((x,j)=>x[0]>x[1]?l[j*2]:l[j*2+1]);const o=[];for(let i=0;i<l.length;i+=2)o.push([l[i],l[i+1]]);return o};
 const champ=()=>{const x=cup.res[2];return x?ties(2)[0][x[0][0]>x[0][1]?0:1]:-1};
 const saveCup=()=>{try{store.ssCup=JSON.stringify(cup)}catch(e){}};
@@ -209,9 +214,14 @@ function newCup(){const o=TEAMS.map((_,i)=>i).filter(i=>i!=mine);for(let i=6;i>0
 // one level easier in the quarter-final, one harder in the final
 const cupLv=r=>cl(cup.lv+r-1,1,5),lvNow=()=>tut?1:inCup?cupLv(cupR):level;let cupR=0;
 const simTie=()=>{const w=1+floor(random()*4),l=floor(random()*w);return random()<.5?[w,l]:[l,w]};
-function cupResult(){const n=4>>cupR;if(cup.res.length!=cupR)return;cup.res.push([[...score],...Array.from({length:n-1},simTie)]);
+function cupResult(){const n=4>>cupR;if(cup.res.length!=cupR)return;delete cup.live;cup.res.push([[...score],...Array.from({length:n-1},simTie)]);
  if(score[0]>score[1]){if(cupR==2){count('c');if(CG)CG.happy();if(cup.lv>3)count('hc')}}else while(cup.res.length<3)cup.res.push(Array.from({length:4>>cup.res.length},simTie));saveCup()}
-function playCup(){inCup=true;cupR=cup.res.length;mine=cup.b[0];menu(null);start(0)}
+// The match being played is saved as it goes, so closing the page can't undo a bad score: it carries on from there.
+let liveT=0;function saveLive(){if(!inCup||mp||tut||state=='title'||state=='end'||cup.res.length!=cupR)return;cup.live={r:cupR,s:[...score],t:max(0,time),g:golden};saveCup()}
+addEventListener('pagehide',saveLive);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveLive()});
+function playCup(){inCup=true;cupR=cup.res.length;mine=cup.b[0];const v=cup.live;menu(null);start(0);if(v){score=[...v.s];time=v.t;golden=v.g}saveLive()}
+// Leaving a cup match gives it away, unless the golden goal is already in.
+function quitCup(){if(golden&&score[0]!=score[1]){finish();watch()}else{if(score[0]>=score[1])score=[0,3];cupResult()}leave('');showCup()}
 // if two shirts look alike, the second side takes the first of its other colours that stands apart
 function TM(t){const h=dress(TEAMS[home],avs[0]&&avs[0].k);if(!t)return h;const n=TEAMS[rival],v=dress(n,avs[1]&&avs[1].k),l=[v,{...v,a:v.b,b:v.a},n,{...n,a:n.b,b:n.a}];return l.find(q=>far(h.a,q.a)>95)||l.sort((x,y)=>far(h.a,y.a)-far(h.a,x.a))[0]}
 const GKC=['#22a565','#e8b923','#ff7a1f','#27c4d6','#b45cff'],gkc=t=>{const a=TM(0).a,b=TM(1).a,l=GKC.map(c=>[min(far(c,a),far(c,b)),c]).sort((x,y)=>y[0]-x[0]);return l[t][1]};
@@ -574,6 +584,11 @@ function goal(t,o){if(state!='play')return;if(tut)return tutGoal(t,o);const bot=
 // ---------- celebrations: the scorer celebrates under a scoreboard, then the goal is replayed ----------
 // 0 knee slide, 1 backflips, 2 flying kicks, 3 aeroplane run. The scorer runs to the corner first; teammates chase, rivals trudge.
 const RUN=1.25;let party=null,rec=[],recT=0,recG=0,rp=null,skips=[0,0];
+// hold = the card that has stopped the match ('quit' or 'turn'), or ''. An online match can't stop, so there the turn card only covers it.
+let hold='',upright=false;function setHold(h){hold=h;for(const id of ['quit','turn'])$(id).hidden=id!=h;document.body.classList.toggle('hold',!!h)}
+function askQuit(){setHold('quit');$('quitn').focus()}
+// Phones held upright show the whole pitch in a small strip. CrazyGames turns the phone itself.
+function checkTurn(){const need=!CG&&!view&&!upright&&state!='title'&&document.body.classList.contains('touch')&&innerWidth<600&&innerHeight>innerWidth*1.2;if(need&&!hold)setHold('turn');else if(!need&&hold=='turn')setHold('')}
 let adDue=false,busy=false;function nextMatch(f){if(!CG||!adDue)return f();adDue=false;busy=true;$('wait').hidden=false;CG.ad(()=>{busy=false;$('wait').hidden=true;f()})}
 const finish=()=>{adDue=!mp;state='end';sfx('fulltime')};
 function partyStep(dt,pit){const c=party,s=P[c.p],d=goal.t?-1:1;c.t+=dt;const u=c.t-RUN;if(u>0&&!c.done){c.done=1;sfx('party')}
@@ -827,7 +842,7 @@ function title(){const gr=g.createLinearGradient(0,0,960,540);gr.addColorStop(0,
 const docEl=document.documentElement,goFs=docEl.requestFullscreen||docEl.webkitRequestFullscreen,canFs=!!goFs,asApp=!!navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches,noFs=()=>!!CG||(!canFs&&asApp),fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 async function fullScreen(){if(CG)return;if(!canFs){if(!mp&&state=='title')menu('ios');return}try{if(fsOn())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{await goFs.call(docEl,{navigationUI:'hide'});if(touchy()&&screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}}catch(e){}}
 if(CG?CG.touch:matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');addEventListener('pointerdown',e=>{if(!CG&&e.pointerType=='touch')document.body.classList.add('touch')},true);
-function enter(){if(busy)return;wakeAudio();if(tut){if(tut.card)tutGo();return}if(state=='title'){if(!$('home').hidden)$('solo').click()}else if(state=='goal'||state=='replay')askSkip();else if(state=='end'){if(mp){if(loc())start(0);else if(mp.host)startMP();else tell({t:'c',c:'again'});return}if(inCup){leave('');return showCup()}if(score[0]>score[1]){if(round==LAST){state='title';menu('home')}else nextMatch(()=>start(round+1))}else nextMatch(()=>start(round))}}
+function enter(){if(busy||hold)return;wakeAudio();if(tut){if(tut.card)tutGo();return}if(state=='title'){if(!$('home').hidden)$('solo').click()}else if(state=='goal'||state=='replay')askSkip();else if(state=='end'){if(mp){if(loc())start(0);else if(mp.host)startMP();else tell({t:'c',c:'again'});return}if(inCup){leave('');return showCup()}if(score[0]>score[1]){if(round==LAST){state='title';menu('home')}else nextMatch(()=>start(round+1))}else nextMatch(()=>start(round))}}
 // held = the real keys and mouse buttons that are down. An action stays down until every key for it is up.
 let held={};
 // the live keys of seat i, whether or not it is the current one
@@ -886,7 +901,7 @@ function padPress(p,k,now){if(busy)return;
   if(NAVD[k]){navKey=k;navAt=now+380;return navGo(nav,NAVD[k])}
   if(a=='pause'&&paused)return askPause(p.seat<0?0:seats[p.seat].t);
   if(k=='B0'){if(on)return f.click();if(state=='end'&&endAt&&performance.now()-endAt>1000)enter();return}
-  if(k=='B1'){if(slot){slot=null;drawKeys();return keyTip()}const q=view?$({keys:'keyd',kits:'kitd',look:'avd'}[view])||[...nav.querySelectorAll('.back:not(#cupn,#keyr)')].pop():tut&&tut.card?$('tutx').hidden?null:$('tutx'):paused&&!$('pz').disabled?$('pz'):null;if(q)q.click();return}
+  if(k=='B1'){if(slot){slot=null;drawKeys();return keyTip()}const q=hold?$(hold=='quit'?'quitn':'turnn'):view?$({keys:'keyd',kits:'kitd',look:'avd'}[view])||[...nav.querySelectorAll('.back:not(#cupn,#keyr)')].pop():tut&&tut.card?$('tutx').hidden?null:$('tutx'):paused&&!$('pz').disabled?$('pz'):null;if(q)q.click();return}
   if(a=='mute')setMute(!muteU);return}
  if(a=='mute')return setMute(!muteU);
  if(state=='goal'||state=='replay'){if(k=='B0'&&goalT0&&now-goalT0>1000)askSkip();return}
@@ -894,7 +909,7 @@ function padPress(p,k,now){if(busy)return;
  if(a=='pause')return askPause(seats[p.seat].t);
  if(PCODE[a]){const S=seatIn(p.seat);p.codes.add(PCODE[a]);S.K[PCODE[a]]=S.hit[PCODE[a]]=1}}
 // The part of the page a controller moves around in: an open menu, a lesson card, or the match buttons when paused or finished.
-const navIn=()=>view?$(view):tut&&tut.card?$('tutc'):paused||state=='end'?$('bar'):null;let navOn=null;
+const navIn=()=>hold?$(hold):view?$(view):tut&&tut.card?$('tutc'):paused||state=='end'?$('bar'):null;let navOn=null;
 function navGo(box,d){if(!box)return;const l=[...box.querySelectorAll('button:not(:disabled):not(.fsb)')].filter(b=>b.getClientRects().length),f=document.activeElement;let to=null;
  if(!d||!l.includes(f))to=box==$('bar')&&!d?l.find(b=>b.id=='pz'):l.find(b=>b.matches('.nat.on,#cupgo,#duogo,.kit[aria-pressed=true],[data-a=pass]'))||l[0];
  else{const r=f.getBoundingClientRect(),h=!!d[0],s=d[0]||d[1];let best=1e9;for(const b of l){if(b==f)continue;const q=b.getBoundingClientRect(),along=h?(q.left+q.right-r.left-r.right)/2*s:(q.top+q.bottom-r.top-r.bottom)/2*s,
@@ -914,7 +929,7 @@ const ZOOM=1.4;
 function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
  const v=document.getElementById('v'),R=new X.WebGLRenderer({canvas:v,antialias:true});R.outputEncoding=X.sRGBEncoding;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=X.PCFSoftShadowMap;
  v.addEventListener('webglcontextlost',e=>e.preventDefault());const S=new X.Scene(),C=new X.PerspectiveCamera(36,16/9,2,600);
- let low=0;const U={value:0},size=()=>{const r=c.getBoundingClientRect();if(r.width){R.setPixelRatio(min([1.5,1,1,.75,.75][low],devicePixelRatio||1));R.setSize(r.width,r.height,false);v.style.width=r.width+'px'}};addEventListener('resize',size);if(window.ResizeObserver)new ResizeObserver(size).observe(c);size();
+ let low=0,rims=()=>{};const U={value:0},size=()=>{const r=c.getBoundingClientRect();if(r.width){R.setPixelRatio(min([1.5,1,1,.75,.75][low],devicePixelRatio||1));R.setSize(r.width,r.height,false);v.style.width=r.width+'px'}};addEventListener('resize',size);if(window.ResizeObserver)new ResizeObserver(size).observe(c);size();
  const wx=x=>(x-W/2)/10,wz=y=>(y-H/2)/10;
  const mat=(col,ro=.75,o={})=>new X.MeshStandardMaterial({color:col,roughness:ro,...o});
  const mesh=(geo,m,par,x=0,y=0,z=0,sh=true)=>{const o=new X.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=sh;par.add(o);return o};
@@ -996,13 +1011,17 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
    L.push([cyl(.6,.9,54,8),'#8d8fa8',s*96,27,-52],[bx(11,7,1),'#4a3d66',s*96,55,-51.5]);for(let i=0;i<8;i++)L.push([bx(2.1,2.5,.5),'#fffbe0',s*96+(i%4-1.5)*2.6,56.6-(i>>2)*3.2,-50.8])}
   prop(L,S,true,false)}
  // the crowd: the same round-headed people as the players, drawn in three groups that bounce in turn
- const headG=new X.SphereGeometry(1,11,8),dotG=new X.SphereGeometry(1,5,4);
- const crowd=[0,1,2].map(n=>{const L=seats.filter((_,i)=>i%3==n),G=new X.Group(),up=n==0,M=new X.Matrix4(),e=new X.Euler(),cap=(r,l,x,y,z,rx,rz)=>[new X.CapsuleGeometry(r,l,1,5).rotateX(rx).rotateZ(rz),'#fff',x,y,z];
-  const parts=[bake([[new X.CapsuleGeometry(.62,.55,2,7),'#fff',0,.95,0,0,[1,1,.8]],[bx(1,.55,1.1),'#fff',0,.3,.35]]),
+ // Each fan is under 400 triangles: there are about 1,900 of them, so every extra one costs a lot on phones.
+ const headG=new X.SphereGeometry(1,9,6),dotG=new X.SphereGeometry(1,4,2);
+ // Nearest rows first, so the dark outlines can stop part of the way up on phones and slow computers.
+ seats.sort((a,b)=>a[1]-b[1]);const crowd=[0,1,2].map(n=>{const L=seats.filter((_,i)=>i%3==n),G=new X.Group(),up=n==0,M=new X.Matrix4(),e=new X.Euler(),cap=(r,l,x,y,z,rx,rz)=>[new X.CylinderGeometry(r,r,l+r*1.4,4,1,true).rotateX(rx).rotateZ(rz),'#fff',x,y,z];
+  const parts=[bake([[new X.CapsuleGeometry(.62,.55,1,7),'#fff',0,.95,0,0,[1,1,.8]],[bx(1,.55,1.1),'#fff',0,.3,.35]]),
    bake([[headG,'#fff',0,2.45,0,0,[1.02,.98,.98]],...[-1,1].map(s=>[dotG,'#fff',s*1.02,2.35,0,0,[.14,.22,.18]]),...[-1,1].map(s=>up?cap(.17,.8,s*1.05,1.95,.15,0,-s*.5):cap(.17,.6,s*.66,.95,.3,-.6,s*.25))]),
-   bake([[new X.SphereGeometry(1.1,10,4,0,TAU,0,PI*.44),'#fff',0,2.48,-.12]]),bake([-1,1].map(s=>[dotG,'#fff',s*.36,2.42,.9,0,[.13,.18,.1]]))];
+   bake([[new X.SphereGeometry(1.13,9,3,0,TAU,0,PI*.4),'#fff',0,2.48,-.12]]),bake([-1,1].map(s=>[new X.CircleGeometry(1,7),'#fff',s*.36,2.42,.98,s*.36,[.13,.18,1]]))];
   const I=[...parts.map((g,i)=>[g,i==3?new X.MeshBasicMaterial({color:INK}):ton('#fff')]),[bake(parts.slice(0,3).map(g=>[g,'#fff'])),inkP]].map(([g,m0])=>{const m=new X.InstancedMesh(g,m0,L.length);m.frustumCulled=false;G.add(m);return m});
-  L.forEach((s,i)=>{e.set(0,s[3]+rnd(-.35,.35),0);M.makeRotationFromEuler(e);const k=rnd(.9,1.02);M.scale(new X.Vector3(k,k,k));M.setPosition(s[0],s[1],s[2]);I.forEach(m=>m.setMatrixAt(i,M));I[1].setColorAt(i,new X.Color(SKIN[floor(random()*5)]));I[2].setColorAt(i,new X.Color(['#2a2130','#5a3322','#e0a444','#3a2a44','#b5502e','#f0d48a','#8b8fa6'][floor(random()*7)]));I[0].setColorAt(i,new X.Color('#fff'))});S.add(G);return{G,b:I[0],L}});
+  L.forEach((s,i)=>{e.set(0,s[3]+rnd(-.35,.35),0);M.makeRotationFromEuler(e);const k=rnd(.9,1.02);M.scale(new X.Vector3(k,k,k));M.setPosition(s[0],s[1],s[2]);I.forEach(m=>m.setMatrixAt(i,M));I[1].setColorAt(i,new X.Color(SKIN[floor(random()*5)]));I[2].setColorAt(i,new X.Color(['#2a2130','#5a3322','#e0a444','#3a2a44','#b5502e','#f0d48a','#8b8fa6'][floor(random()*7)]));I[0].setColorAt(i,new X.Color('#fff'))});S.add(G);return{G,b:I[0],L,rim:I[4],near:L.filter(s=>s[1]<14).length}});
+ // outlines are half of the crowd's triangles: the lower stand only on phones, and none once a computer is struggling
+ const small=matchMedia('(pointer:coarse)').matches;rims=()=>{for(const q of crowd){q.rim.count=low>2?0:small||low>1?q.near:q.L.length;q.rim.visible=q.rim.count>0}};rims();
  // ----- scenery: hills and trees that change with the pitch -----
  const puffTree=(L,x,z,k,c1,c2)=>{const a=random()*TAU;L.push([cyl(.5,.8,6,8),'#a9764a',x,3*k,z,0,k],[blobG,c1,x,8.2*k,z,a,[4.4*k,3.9*k,4.2*k]],[blobG,c2,x+cos(a)*2.6*k,6.6*k,z+sin(a)*2.2*k,0,2.7*k],[blobG,c2,x-cos(a)*2.7*k,7.2*k,z+1.2*k,0,2.5*k])};
  const palm=(L,x,z,k)=>{const b=rnd(-.8,.8);for(let i=0;i<5;i++)L.push([cyl(.42,.55,2.4,8),i%2?'#b98152':'#c99463',x+b*i*i*.16*k,(1.1+i*2.1)*k,z,[0,0,-b*i*.09],k]);const X0=x+b*3.1*k,Y0=10.4*k;for(let i=0;i<7;i++){const a=i/7*TAU+b;for(let j=0;j<3;j++){const r=(1.2+j*1.6)*k;L.push([blobG,j%2?'#3f9a6a':'#348a5e',X0+cos(a)*r,Y0-j*j*.55*k,z-sin(a)*r,[0,a,-.12-j*.38],[1.35*k,.22*k,(.95-j*.2)*k]])}}for(let i=0;i<3;i++)L.push([blobG,'#8a5a3a',X0+cos(i*2.1)*.6*k,Y0-.6*k,z+sin(i*2.1)*.6*k,0,.5*k])};
@@ -1088,7 +1107,8 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
  const ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,k)=>{const h=max(k-abs(a-b),0)/k;return min(a,b)-h*h*k/4},sub=(a,b,k)=>-sm(-a,b,k);
  const el=(x,y,z,cx,cy,cz,a,b,q)=>{x-=cx;y-=cy;z-=cz;const k0=Math.sqrt(x*x/a/a+y*y/b/b+z*z/q/q),k1=Math.sqrt(x*x/a**4+y*y/b**4+z*z/q**4);return k1?k0*(k0-1)/k1:-min(a,b,q)};
  const rc=(x,y,z,A,B,r,s)=>{const dx=B[0]-A[0],dy=B[1]-A[1],dz=B[2]-A[2],t=cl(((x-A[0])*dx+(y-A[1])*dy+(z-A[2])*dz)/(dx*dx+dy*dy+dz*dz),0,1);return hypot(x-A[0]-dx*t,y-A[1]-dy*t,z-A[2]-dz*t)-mix(r,s,t)};
- function net3(f,lo,hi,h){const n=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/h)+1),sy=n[0],sz=n[0]*n[1],V=new Float32Array(sz*n[2]),st=[1,sy,sz],id=new Int32Array(V.length).fill(-1),pos=[],ix=[];let q=0;
+ function net3(f,lo,hi,h){h*=1.4;// the sculpts are drawn at 1/1.4 of the detail they were designed at: half the triangles, and no visible change in a match
+  const n=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/h)+1),sy=n[0],sz=n[0]*n[1],V=new Float32Array(sz*n[2]),st=[1,sy,sz],id=new Int32Array(V.length).fill(-1),pos=[],ix=[];let q=0;
   for(let k=0;k<n[2];k++)for(let j=0;j<n[1];j++)for(let i=0;i<n[0];i++)V[q++]=f(lo[0]+i*h,lo[1]+j*h,lo[2]+k*h);
   for(let k=0;k<n[2]-1;k++)for(let j=0;j<n[1]-1;j++)for(let i=0;i<n[0]-1;i++){const o=i+j*sy+k*sz;let c=0,px=0,py=0,pz=0;
    for(let e=0;e<8;e++)for(let a=0;a<3;a++){if(e>>a&1)continue;const g=e|1<<a,v0=V[o+(e&1)+(e>>1&1)*sy+(e>>2)*sz],v1=V[o+(g&1)+(g>>1&1)*sy+(g>>2)*sz];if(v0<0==v1<0)continue;const t=v0/(v0-v1);c++;px+=(e&1)+(a==0?t:0);py+=(e>>1&1)+(a==1?t:0);pz+=(e>>2)+(a==2?t:0)}
@@ -1336,7 +1356,7 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
   if(md!=mode&&!(md=='party'&&mode=='goal')){camP.copy(tp);camL.copy(tl);mode=md}else{mode=md;const k=1-Math.exp(-dt*(md=='cut'?12:s?9:5));camP.lerp(tp,k);camL.lerp(tl,k)}
   C.position.copy(camP);if(shake>.5&&!cut&&!paused){const q=shake*.022,a=now*.001;C.position.x+=sin(a*31)*q;C.position.y+=sin(a*37+1)*q}C.lookAt(camL);C.updateProjectionMatrix();
   const sc=cl(camL.x,-60,60);sun.position.set(sc-28,70,38);sun.target.position.set(sc,0,0);if(post)post();else{R.setRenderTarget(null);R.render(S,C)}}
- return{render,pops,word:()=>netWord,redo(){drawAds(adT.image.getContext('2d'));adT.needsUpdate=true},slow(){if(low>3)return;low++;if(low==1&&(devicePixelRatio||1)<=1)low=2;if(low==2&&post){post=null;tone();S.traverse(o=>{for(const m of[].concat(o.material||[]))m.needsUpdate=true})}if(low==4)sun.castShadow=false;size()},scr(p,h){tp.set(wx(p.x),p.z/10+h,wz(p.y)).project(C);return[(tp.x+1)*480,(1-tp.y)*270]}}}
+ return{render,pops,word:()=>netWord,redo(){drawAds(adT.image.getContext('2d'));adT.needsUpdate=true},slow(){if(low>3)return;low++;if(low==1&&(devicePixelRatio||1)<=1)low=2;if(low==2&&post){post=null;tone();S.traverse(o=>{for(const m of[].concat(o.material||[]))m.needsUpdate=true})}if(low==4)sun.castShadow=false;rims();size()},scr(p,h){tp.set(wx(p.x),p.z/10+h,wz(p.y)).project(C);return[(tp.x+1)*480,(1-tp.y)*270]}}}
 const POPS=['WHOMP!','OOF!','THUD!','BOP!','SPLAT!'],lum=h=>{const n=parseInt(h.slice(1),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11},onC=h=>lum(h)>140?INK:'#fff';
 let V=null,fontOK=0;const atan2=Math.atan2;kickoff(0);
 const abb=t=>t.n.split(' ')[0].slice(0,3);
@@ -1600,7 +1620,7 @@ function reopen(r){try{r.sig.close()}catch(e){}r.sig={send(){},close(){}};openSi
 setInterval(keepAlive,1000);
 addEventListener('pagehide',()=>{if(room)tell({t:'c',c:room.host?'bye':'gone'})});document.addEventListener('visibilitychange',()=>{if(room){if(room.host)sendRoster(room);else tell({t:'c',c:'hb',h:document.hidden?1:0});if(mp&&!document.hidden&&ac)ac.resume()}});
 // menu
-function menu(p){view=p;document.body.classList.toggle('menu',!!p);document.body.classList.toggle('looking',side());for(const id of ['home','duo','look','kits','cup','ios','pick','online','hosting','lobby','keys','tuts'])$(id).hidden=p!=id;$('bar').hidden=!!p;$('tutc').hidden=true;$('tsk').hidden=!tut;$('leave').textContent=tut?'Leave tutorial':'Leave match';document.body.classList.toggle('tut',!!tut);if(p=='home'){$('tutb').className=store.ssTut||stats.pl?'alt':'';$('tutb').parentNode.prepend($(store.ssTut||stats.pl?'solo':'tutb'))}$('fsw').hidden=p!='home'||noFs();if(p!='home'||!$('nstat').textContent)stat('')}
+function menu(p){view=p;document.body.classList.toggle('menu',!!p);document.body.classList.toggle('looking',side());for(const id of ['home','duo','look','kits','cup','ios','pick','online','hosting','lobby','keys','tuts'])$(id).hidden=p!=id;$('bar').hidden=!!p;$('tutc').hidden=true;$('tsk').hidden=!tut;$('leave').textContent=tut?'Leave tutorial':'Leave match';document.body.classList.toggle('tut',!!tut);if(hold&&p)setHold('');if(p=='home'){$('tutb').className=store.ssTut||stats.pl?'alt':'';$('tutb').parentNode.prepend($(store.ssTut||stats.pl?'solo':'tutb'))}$('fsw').hidden=p!='home'||noFs();if(p!='home'||!$('nstat').textContent)stat('')}
 async function hostRoom(n=2){const code=newCode();if(n==4){stat('Opening the room...');$('make4').disabled=true;const ok=await connect(true,code,4);$('make4').disabled=false;if(ok){if(CG)CG.room({roomId:code,isJoinable:true,inviteParams:{room:code}});showLobby(room)}return}menu('hosting');$('code').textContent=code;$('copy').disabled=true;stat('Opening the room...');if(await connect(true,code)){if(CG)CG.room({roomId:code,isJoinable:true,inviteParams:{room:code}});$('copy').disabled=false;stat('Send this code to a friend. The match starts when they join.')}}
 async function joinRoom(){const code=$('jcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!=5)return stat('Room codes have 5 letters or numbers.',1);$('join').disabled=true;stat('Looking for the room...');await connect(false,code);$('join').disabled=false}
 const wake=()=>{wakeAudio()};
@@ -1666,7 +1686,7 @@ function showCup(){const r=cup.res.length,over=r==3,me=cup.b[0],won=over&&champ(
  $('cupt').textContent=over?(won?'You won the cup with '+nice(TEAMS[me].n)+'! ':'You went out in the '+ROUND[lost].toLowerCase()+'. '+nice(TEAMS[champ()].n)+' won the cup. ')+'Cups won: '+stats.c+'.':'Win three knockout matches to lift the cup. Rivals get tougher each round. Cups won: '+stats.c+'.';
  $('cupg').textContent='';ROUND.forEach((n,i)=>{const w=document.createElement('section'),h=document.createElement('h3'),col=document.createElement('div');h.textContent=i<2?n+'s':n;w.append(h,col);const known=i<=r&&(i<3)?ties(i):null;
   for(let j=0;j<4>>i;j++){const d=document.createElement('div'),p=known&&known[j],x=cup.res[i]&&cup.res[i][j];d.className='tie'+(p&&p[0]==me&&!(lost>=0&&i>lost)?' me':'');for(const k of [0,1]){const q=document.createElement('div'),s=document.createElement('span'),m=document.createElement('em'),z=document.createElement('b');s.textContent=p?nice(TEAMS[p[k]].n):'To be decided';m.style.background=p?TEAMS[p[k]].a:'#2b214022';z.textContent=x?x[k]:'';if(x)q.className=x[k]>x[1-k]?'won':'out';q.append(m,s,z);d.append(q)}col.append(d)}$('cupg').append(w)});
- $('cupgo').hidden=over;$('cupn').className=over?'':'back';if(!over)$('cupgo').textContent='Play '+nice(TEAMS[ties(r)[0][1]].n)+' (level '+cupLv(r)+')';menu('cup')}
+ $('cupgo').hidden=over;$('cupn').className=over?'':'back';if(!over)$('cupgo').textContent=cup.live?'Carry on at '+cup.live.s.join('\u2013')+' against '+nice(TEAMS[ties(r)[0][1]].n):'Play '+nice(TEAMS[ties(r)[0][1]].n)+' (level '+cupLv(r)+')';menu('cup')}
 const pickCup=()=>pick(()=>{newCup();showCup()},true);
 $('cupb').onclick=()=>{closeRoom();wake();cup?showCup():pickCup()};$('cupn').onclick=()=>{wake();pickCup()};$('cupgo').onclick=()=>{wake();closeRoom();nextMatch(playCup)};
 // avatar maker: the live 3D player behind the card is the preview
@@ -1675,7 +1695,7 @@ for(const[k,t,names]of[['s','Skin',0],['h','Hair',AV.h],['c','Hair colour',['Bla
  AV[k].forEach((v,i)=>{const q=document.createElement('button'),sw=v[0]=='#';if(sw){q.className='sw';q.style.background=v;q.setAttribute('aria-label',names?names[i]:'Skin tone '+(i+1))}else q.textContent=v;q.setAttribute('aria-pressed',look[k]==i);q.onclick=()=>{look[k]=i;[...d.children].forEach((x,j)=>x.setAttribute('aria-pressed',j==i));saveLook()};d.append(q)});w.append(b,d);$('avo').append(w)}
 $('avn').value=look.n;if(CG)$('avn').parentNode.hidden=true;$('avn').oninput=()=>{look.n=avOK({n:$('avn').value.trim()}).n;saveLook()};
 $('avn').onkeydown=e=>{if(e.key=='Enter')$('avd').click()};$('mkav').onclick=()=>{wake();home=mine;rival=ladder()[0];saveLook();stat('');menu('look')};$('avd').onclick=()=>{$('avn').blur();menu('home')};
-document.querySelectorAll('.back:not(#cupn,#keyr)').forEach(b=>b.onclick=()=>{if(view=='pick'&&duoPick)return showDuo();closeRoom();$('nstat').textContent='';menu('home')});$('leave').onclick=()=>{$('leave').blur();leave('')};$('skip').onclick=()=>{$('skip').firstChild.blur();askSkip()};$('pz').onclick=()=>{$('pz').blur();askPause()};
+document.querySelectorAll('.back:not(#cupn,#keyr)').forEach(b=>b.onclick=()=>{if(view=='pick'&&duoPick)return showDuo();closeRoom();$('nstat').textContent='';menu('home')});$('leave').onclick=()=>{$('leave').blur();if(inCup&&state!='end')return askQuit();leave('')};$('quitn').onclick=()=>setHold('');$('quity').onclick=()=>{setHold('');quitCup()};$('turnn').onclick=()=>{upright=true;checkTurn()};$('turnf').hidden=!canFs;$('turnf').onclick=async()=>{wake();if(!fsOn())await fullScreen();checkTurn();if(hold=='turn')$('turnf').hidden=true};addEventListener('resize',checkTurn);addEventListener('keydown',e=>{if(e.code=='Escape'&&hold=='quit')setHold('')});$('skip').onclick=()=>{$('skip').firstChild.blur();askSkip()};$('pz').onclick=()=>{$('pz').blur();askPause()};
 const copyLink=async k=>{const u=CG&&CG.link(k)||location.origin+location.pathname+'?'+(LOCAL?'local&':'')+'room='+k;try{await navigator.clipboard.writeText(u);stat('Link copied. Send it to '+(room&&room.n==4?'your friends.':'your friend.'))}catch(e){stat(u)}};
 $('copy').onclick=()=>copyLink($('code').textContent);$('lcopy').onclick=()=>copyLink($('lcode').textContent);
 
@@ -1689,13 +1709,13 @@ function joinCode(k){k=String(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slic
 if(CG){CG.onMute(m=>{muteF=m;setMute()});CG.onJoin(joinCode);CG.done(progress());if(CG.offline)$('friend').hidden=true;
  if(CG.invite)joinCode(CG.invite);else if(CG.instant&&!CG.offline)hostRoom();else if(!mp&&!room&&!stats.pl&&store.ssNation==null){setLevelOnce();mine=home=floor(random()*TEAMS.length);menu(null);start(0)}}
 function setLevelOnce(){level=1;[...$('lvs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==0))}
-let wasOn=false,slowN=0,slowT=0;function track(){const on=state!='title'&&state!='end'&&!paused&&!busy&&stale()<WAIT;if(on!=wasOn){wasOn=on;if(CG)CG.play(on)}if(CG&&CG.stale&&state=='title'&&!room){CG.stale=false;location.reload()}}
+let wasOn=false,slowN=0,slowT=0;function track(){const on=state!='title'&&state!='end'&&!paused&&!hold&&!busy&&stale()<WAIT;if(on!=wasOn){wasOn=on;if(CG)CG.play(on)}if(CG&&CG.stale&&state=='title'&&!room){CG.stale=false;location.reload()}}
 function pace(el){if(!V||state!='play'||el>.15)return;slowN++;slowT+=el;if(slowN>=120){if(slowT/slowN>.027)V.slow();slowN=slowT=0}}
 let last=0;function loop(t){requestAnimationFrame(loop);try{tick(t,true)}catch(e){console.error(e)}}
 // Browsers stop drawing hidden tabs, which used to freeze an online match for both players. A worker's timer keeps it going.
 let pump=null;function startPump(){if(pump)return;try{pump=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'],{type:'text/javascript'})));pump.onmessage=()=>{const t=performance.now();if(mp&&t-last>120)try{tick(t,false)}catch(e){console.error(e)}}}catch(e){pump=null}}
 function tick(t,paint){const el=cl((t-last)/1000||.016,0,.2),dt=min(.033,el);last=t;if(state!='end')endAt=0;else if(!endAt)endAt=performance.now();
  try{padTick(performance.now())}catch(e){console.error(e)}
- if(mp&&mp.host&&!loc())syncSeats();if(mp&&!mp.host){guestFrame(min(.1,el));if(state=='play'&&!paused)music(dt)}else if(state=='title'||state=='end')T+=dt;else if(tut&&tut.card)T+=dt;else if(!paused&&stale()<WAIT){const n=Math.ceil(el/.034);for(let i=0;i<n&&(state=='play'||state=='goal'||state=='replay');i++)step(el/n*tutSlow());if(state=='play')music(el)}
- watch();track();atmos(el);if(paint)pace(el);pauseTick();if(!mp||mp.host)clearHits();if(mp)netTick(performance.now());if(mp)keepAlive();if(paint)draw()}requestAnimationFrame(loop);
+ if(mp&&mp.host&&!loc())syncSeats();if(mp&&!mp.host){guestFrame(min(.1,el));if(state=='play'&&!paused)music(dt)}else if(state=='title'||state=='end')T+=dt;else if(tut&&tut.card)T+=dt;else if(!paused&&(!hold||mp)&&stale()<WAIT){const n=Math.ceil(el/.034);for(let i=0;i<n&&(state=='play'||state=='goal'||state=='replay');i++)step(el/n*tutSlow());if(state=='play')music(el)}
+ watch();checkTurn();track();atmos(el);if(paint)pace(el);pauseTick();if(!mp||mp.host)clearHits();if(mp)netTick(performance.now());if(mp)keepAlive();if(paint)draw()}requestAnimationFrame(loop);
 </script></body></html>
