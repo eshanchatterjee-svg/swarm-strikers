@@ -555,14 +555,14 @@ function endSp(vx,vy,vz){B.sp=null;B.vx=vx;B.vy=vy;B.vz=vz;B.lock=.3}
 // A normal goal stretches the net and drops. A special shot tears the net off the goal (goal.k = which one, or ''). Only the ball is simulated
 // here, and it is recorded and sent to guests. Each browser moves its own net from where the ball is (netRun in make3).
 // B.net: 1 = caught by the net, 2 = the net has torn off. Depths are pixels behind the goal line; the net hangs at 50, the ad board is at 120.
-const TEAR=72,tail=()=>goal.k?2:1.3,depth=()=>B.x<W/2?-B.x:B.x-W;
+const TEAR=49,tail=()=>goal.k?2:1.3,depth=()=>B.x<W/2?-B.x:B.x-W;
 function netIn(s){const d=B.x<W/2?-1:1;goal.k=s?s.k:'';recG=recT;B.sp=null;B.o=null;B.net=1;B.vx=d*(s?640:cl(abs(B.vx),260,440));B.vy=cl(B.vy,-90,90);B.vz=cl(B.vz,-120,120)}
 // the sound of each special shot's effect on the net; how each one looks is in netRun
 const RIP={banana:'pops',fish:'splash',drill:'sp_drill',phoenix:'burn',warp:'sp_warp',giant:'crumble',clones:'sp_clones',tornado:'sp_tornado',bolt:'sp_bolt'};
 function rip(){shake=goal.k=='giant'?22:14;if(goal.k!='phoenix')sfx('rip');sfx(RIP[goal.k]);puff(B.x,B.y,B.z+20,'#fff',12,300);puff(B.x,B.y,B.z+20,SHOTS[goal.k].col,20,420)}
 function netBall(dt){const d=B.x<W/2?-1:1,n=Math.ceil(dt/.004),h=dt/n;let e=depth(),v=B.vx*d;
- for(let i=0;i<n;i++){if(B.net==2){v*=1-1.8*h;if(e>106&&v>0)v*=-.3}
-  else{if(e>40)v-=((e-40)*190+v*(v>0?3:9))*h;else if(v<0)v*=1-5*h;if(e<12&&v<0)v=0;if(goal.k&&e>TEAR){B.net=2;v=min(v,260);B.vz=250;rip()}}
+ for(let i=0;i<n;i++){if(B.net==2){v*=1-8.5*h;if(e>108)v=min(v,0)} // the net rides along and slows the ball; it never springs back
+  else{if(e>40)v-=((e-40)*190+v*(v>0?3:9))*h;else if(v<0)v*=1-5*h;if(e<12&&v<0)v=0;if(goal.k&&e>TEAR){B.net=2;v=min(v,480);B.vz=170;rip()}}
   e+=v*h;B.vz-=560*h;B.z+=B.vz*h;if(B.z<0){B.z=0;B.vz=B.vz<-60?B.vz*-.5:0}if(!B.vz){v*=1-1.5*h;B.vy*=1-1.5*h}
   if(B.net==1&&B.z>74){B.z+=(74-B.z)*min(1,h*30);B.vz=min(B.vz,0)}
   B.y+=B.vy*h;if(B.y<GY0+9&&B.vy<0||B.y>GY1-9&&B.vy>0)B.vy*=-.3}
@@ -1013,7 +1013,7 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
  const netMat=u=>{const m=new X.MeshBasicMaterial({map:netT,transparent:true,opacity:.92,side:X.DoubleSide,depthWrite:false});m.onBeforeCompile=q=>{Object.assign(q.uniforms,{t:U,gh:{value:0},...u});q.vertexShader='attribute vec3 rp;varying vec3 vR;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvR=rp;');
   q.fragmentShader='varying vec3 vR;uniform float t,m,a,ta,gh;uniform vec3 hp,tc;'+NOI+q.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
   {float d=distance(vR,hp),w=smoothstep(.25,.6,diffuseColor.g);vec3 k0=diffuseColor.rgb,c=mix(vec3(1.),tc,ta);
-  if(m>.5&&m<1.5){float f=a*11.-d+(fb(vR.zy*.45+vR.x*.3)-.5)*7.;if(f>1.8)discard;c=f>.9?vec3(.09,.03,.05):f>-.1?vec3(1.,.72,.08):f>-1.2?vec3(1.,.27,.03):c;}
+  if(m>.5&&m<1.5){float f=a*11.+2.6-d+(fb(vR.zy*.45+vR.x*.3)-.5)*7.;if(f>1.8)discard;c=f>.9?vec3(.09,.03,.05):f>-.1?vec3(1.,.72,.08):f>-1.2?vec3(1.,.27,.03):c;}
   else if(m>1.5&&m<2.5){float n=fb(vR.zy*.35+vec2(t*.9,-t*.6));c=n>.5?vec3(.62,.36,.95):vec3(.36,.16,.75);diffuseColor.a*=1.-smoothstep(.7,2.,a+(n-.5)*1.3);}
   else if(m>2.5&&m<3.5){float on=step(a,1.5)*step(d,a*60.),n=abs(fb(vR.zy*.5+vR.x*.4+vec2(t*3.7,t*5.3))-.47);if(on>.5)c=n<.035?vec3(1.):n<.1?vec3(1.,.9,.2):vec3(.95,.6,.03);}
   else if(m>3.5){float h=d-min(3.1,a*26.)-(fb(vR.zy*1.3)-.5)*1.3;if(h<0.)discard;float e=h/(1.-smoothstep(.8,2.4,a)+.01);c=e<.7?vec3(1.,.8,.15):e<1.7?vec3(1.,.33,.03):c;}
@@ -1038,7 +1038,7 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
  const netShow=({c})=>{c.V.forEach((i,j)=>c.pa.setXYZ(j,c.p[i*3],c.p[i*3+1],c.p[i*3+2]));c.pa.needsUpdate=true};
  const netReset=N=>{if(N.hit){const c=N.whole;c.p.set(c.r);c.o.set(c.r);N.c=c;netShow(N);N.G.rotation.z=0;c.m.visible=true;N.bits.m.visible=false;N.ghosts.forEach(m=>m.visible=false);N.u.m.value=N.u.ta.value=0;if(decoN==N)decoHide()}N.hit=N.t=N.acc=0;N.m='';N.torn=N.armed=false};
  // one 1/120 s step. b: the ball as [depth, height, across]
- const netStep=(N,b)=>{const{s,m}=N,{p,o,r,L,len,n}=N.c,h=1/120,age=N.t-N.rip,torn=N.torn&&age>=(HOLD[m]||0),dm=torn?(m=='warp'?.965:.992):.975,fixed=a=>!torn&&!r[a],gy=m=='warp'?5:m=='tornado'&&age<1.7?0:-32;
+ const netStep=(N,b)=>{const{s,m}=N,{p,o,r,L,len,n}=N.c,h=1/120,age=N.t-N.rip,torn=N.torn,dm=torn?(m=='warp'?.965:.992):.975,fixed=a=>!torn&&!r[a],gy=m=='warp'?5:m=='tornado'&&age<1.7?0:-32;
   for(let i=0;i<n;i++){const a=i*3;if(fixed(a))continue;for(let c=0;c<3;c++){const v=(p[a+c]-o[a+c])*dm;o[a+c]=p[a+c];p[a+c]+=v+(torn?(c==1?gy*h*h:0):(r[a+c]-p[a+c])*(r[a+1]?90:320)*h*h)}
    if(!N.torn)continue;const x=p[a]*s-6,y=p[a+1],z=p[a+2]-N.z;
    if(m=='tornado'&&age<1.7){const q=hypot(x,z)||1,w=20,e=(1.2+y*.3-q)*5;p[a]+=((( -z/q*w+x/q*e)*s*h)-(p[a]-o[a]))*.07;p[a+2]+=((x/q*w+z/q*e)*h-(p[a+2]-o[a+2]))*.07;p[a+1]+=((r[a+1]*.75+2.5+sin(N.t*5+r[a+2])*.8-y)*4*h-(p[a+1]-o[a+1]))*.07}
@@ -1049,14 +1049,14 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
   for(let q=0;q<5;q++){const k=torn?.5:.3;for(let i=0;i<L.length;i++){const a=L[i][0]*3,b=L[i][1]*3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],d=hypot(x,y,z);if(d<=len[i])continue;const f=(d-len[i])/d*k,A=fixed(a)?0:f,B=fixed(b)?0:f;p[a]+=x*A;p[a+1]+=y*A;p[a+2]+=z*A;p[b]-=x*B;p[b+1]-=y*B;p[b+2]-=z*B}
    if(push)for(let i=0;i<n;i++){const a=i*3;if(abs(r[a])>4.9&&hypot(p[a+1]-b[1],p[a+2]-b[2])<1.3){const e=p[a]*s;if(e<b[0]+.7&&e>b[0]-3)p[a]=s*(b[0]+.7)}}}
   if(torn)for(let i=0;i<n;i++){const a=i*3;if(p[a+1]<.05){p[a+1]=.05;o[a]+=(p[a]-o[a])*.3;o[a+2]+=(p[a+2]-o[a+2])*.3}if(p[a]*s>11.7)p[a]=s*11.7}};
- // What each special shot does to the net. HOLD: seconds that the net stays up before it falls.
- const HOLD={banana:1,fish:1,bolt:.75,drill:.9},LOOKS={phoenix:1,warp:2,bolt:3,drill:4},TINT={banana:['#fff4c8',.6],fish:['#4fb8ff',.8],clones:['#4be08a',1],tornado:['#a8f0ff',.6]};
+ // What each special shot does to the net. It comes away the moment the ball touches it: first around the ball, then the rest is dragged after it.
+ const LOOKS={phoenix:1,warp:2,bolt:3,drill:4},TINT={banana:['#fff4c8',.6],fish:['#4fb8ff',.8],clones:['#4be08a',1],tornado:['#a8f0ff',.6]};
  function netRip(N,b){const m=N.m=goal.k,u=N.u;netWord={t:0,w:WORDS[m],x:N.s*850+W/2,y:b[2]*10+H/2-55,z:0};N.rip=N.t;N.y=b[1];N.z=b[2];decoN=N;u.hp.value.set(5,b[1],b[2]);u.a.value=0;u.m.value=LOOKS[m]||0;if(TINT[m]){u.tc.value.set(TINT[m][0]);u.ta.value=TINT[m][1]}
   if(m=='phoenix')return; // it burns where it hangs
   N.torn=true;if(m=='giant'){const w=N.whole,c=N.c=N.bits;c.src.forEach((q,i)=>{for(let k=0;k<3;k++){c.p[i*3+k]=w.p[q*3+k];c.o[i*3+k]=w.o[q*3+k]}});w.m.visible=false;c.m.visible=true}
-  const c=N.c,far={},soft=m=='tornado'||m=='warp'?.25:1;if(HOLD[m])return;
+  const c=N.c,far={},soft=m=='tornado'||m=='warp'?.25:1;
   for(let i=0;i<c.n;i++){const a=i*3,dy=c.r[a+1]-b[1],dz=c.r[a+2]-b[2],f=1/(1+.03*(dy*dy+dz*dz));if(m=='giant'){const g=far[c.ch[i]]=far[c.ch[i]]||[rnd(1,9),rnd(6,17),rnd(-5,5)+dz*1.2,rnd(-9,9),rnd(-9,9),c.r[a+1],c.r[a+2]],y=c.r[a+1]-g[5],z=c.r[a+2]-g[6];c.o[a]=c.p[a]-N.s*(g[0]+y*g[3]*.4+z*g[4]*.4)/120;c.o[a+1]=c.p[a+1]-(g[1]+z*g[3]*.4)/120;c.o[a+2]=c.p[a+2]-(g[2]-y*g[3]*.4)/120}
-   else{c.o[a]=c.p[a]-N.s*(3+f*11)*soft/120;c.o[a+1]=c.p[a+1]-(5+f*9+c.r[a+1]*.8+rnd(-2,2))*soft/120;c.o[a+2]=c.p[a+2]-rnd(-3,3)*soft/120}}}
+   else{c.o[a]=c.p[a]-N.s*(3+f*f*34)*soft/120;c.o[a+1]=c.p[a+1]-(2+f*7+c.r[a+1]*.45+rnd(-1,1))*soft/120;c.o[a+2]=c.p[a+2]-rnd(-3,3)*soft/120}}}
  function netRun(dt){if(netWord&&(netWord.t+=dt*(state=='replay'?.7:1))>1)netWord=null;const fresh=state=='title'||state=='play'&&!(tut&&tut.over)||state=='replay'&&netWas!='replay';netWas=state;
   for(const N of nets){if(fresh)netReset(N);const b=[(wx(B.x)-N.s*85)*N.s,B.z/10+.52,wz(B.y)];if(b[0]<0)N.armed=true;if(!N.hit){if(!N.armed||b[0]<=0||!(state=='goal'||state=='replay'||tut&&tut.over)||abs(b[2])>10)continue;N.hit=1}
    if(N.t>7)continue;N.hit+=dt;const k=dt*(state=='replay'?(N.hit<1.94?.32:.8):1);N.t+=k; // the same slow motion as replayStep
@@ -1242,12 +1242,12 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
  function deco(N,age,dt){const m=N.m,c=N.c,p=c.p,ox=N.s*85,any=()=>floor(random()*c.n)*3;blaze=0;twist=null;
   if(stick[m]){const L=stick[m],rock=m=='giant';for(let i=0;i<L[0].count;i++){const q=bitsAt[i];let k;
     if(rock){const v=q.v,y0=N.y+q.k[0]*3-1.5,u=min(age,(v[1]+Math.sqrt(v[1]**2+64*max(0,y0-.3)))/32),x=5+v[0]*u*.75;P1.set(ox+N.s*min(x,11.4),max(.3,y0+v[1]*u-16*u*u),N.z+v[2]*u);E1.set(q.e[0]+u*v[2]*.6,q.e[1]+u*4,q.e[2]+u*v[0]);k=q.s*(i%4?.45:.85)}
-    else{const a=N.at(q.k)*3,d=hypot(N.whole.r[a+1]-N.y,N.whole.r[a+2]-N.z),g=cl((age-d*.035)*5,0,1);k=q.s*(m=='fish'?.4:.46)*g*(1+sin(g*PI)*.7);P1.set(ox+p[a]-N.s*.25,max(.35,p[a+1]-.1),p[a+2]);const w=m=='fish'?sin(U.value*21+i*2)*.7*Math.exp(-age*.35):sin(U.value*7+i)*.25*Math.exp(-age);E1.set(m=='fish'?w:q.e[0]*.12,q.e[1],(m=='fish'?.9:q.e[2])+w)}
+    else{const a=N.at(q.k)*3,d=hypot(N.whole.r[a+1]-N.y,N.whole.r[a+2]-N.z),g=cl((age-d*.014)*8,0,1);k=q.s*(m=='fish'?.4:.46)*g*(1+sin(g*PI)*.7);P1.set(ox+p[a]-N.s*.25,max(.35,p[a+1]-.1),p[a+2]);const w=m=='fish'?sin(U.value*21+i*2)*.7*Math.exp(-age*.35):sin(U.value*7+i)*.25*Math.exp(-age);E1.set(m=='fish'?w:q.e[0]*.12,q.e[1],(m=='fish'?.9:q.e[2])+w)}
     M4.compose(P1,Q1.setFromEuler(E1),S1.setScalar(max(k,1e-4)));for(const o of L)o.setMatrixAt(i,M5.multiplyMatrices(M4,o.b))}
    for(const o of L){o.visible=true;o.instanceMatrix.needsUpdate=true}}
   if(m=='tornado')twist={x:ox+N.s*6,z:N.z,k:ss(0,.25,age)*ss(2,1.6,age)};
   const rate=n=>dt?floor(n*dt+random()):0;
-  if(m=='phoenix'){const r=c.r,far=[];let sum=0;for(let i=0;i<FN;i++){const a=floor(i*c.n/FN)*3,d=hypot(r[a]*N.s-5,r[a+1]-N.y,r[a+2]-N.z)/11,q=ss(-.15,.12,age-d)*ss(.75,.3,age-d);fp.set([ox+p[a],p[a+1],p[a+2]],i*3);fe[i*2]=(i*.618)%1;fe[i*2+1]=q;sum+=q;if(q>.4)far.push(a)}
+  if(m=='phoenix'){const r=c.r,far=[];let sum=0;for(let i=0;i<FN;i++){const a=floor(i*c.n/FN)*3,d=hypot(r[a]*N.s-5,r[a+1]-N.y,r[a+2]-N.z)/11-.24,q=ss(-.15,.12,age-d)*ss(.75,.3,age-d);fp.set([ox+p[a],p[a+1],p[a+2]],i*3);fe[i*2]=(i*.618)%1;fe[i*2+1]=q;sum+=q;if(q>.4)far.push(a)}
    flg.attributes.position.needsUpdate=flg.attributes.e2.needsUpdate=true;R.getDrawingBufferSize(S2);fH.value=S2.y*1.866;flames.visible=sum>.05;blaze=min(1,sum/30);if(far.length)for(let j=rate(90);j--;){const a=far[floor(random()*far.length)];spark(ox+p[a],p[a+1],p[a+2],random()<.5?'#ff8a20':'#ff3a08',30,110,-50,rnd(.5,1.3))}}
   if(m=='bolt'&&age<1.2)for(let j=rate(90);j--;){const a=any();spark(ox+p[a],p[a+1],p[a+2],random()<.5?'#fff36b':'#9db4ff',150,120,420,.35)}
   if(m=='fish'&&age<1.6)for(let j=rate(80);j--;){const a=any();spark(ox+p[a],p[a+1],p[a+2],'#5fc8ff',25,20,420,.6)}
