@@ -41,7 +41,7 @@ canvas{width:min(100vw,calc(177.78*var(--vh)));height:auto;display:block;positio
 .nat canvas{width:62px;height:62px;grid-row:span 2}.nat b{font-size:15px}.nat i{display:block;font:500 12px "Segoe UI",system-ui;color:#c5cede}.nat span{font:600 12px/1.45 "Segoe UI",system-ui;color:#e6ebf5}.nat u{text-decoration:none;color:#ff9d5c}
 #pick>.back,#kitd,#avd{position:sticky;bottom:0;z-index:1}.ui#pick>.back{background:#2b3348}.card{scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}
 @media (max-height:620px){#pick,.side{padding:14px 16px;gap:8px}#pick h2,.side h2{font-size:19px}#pick p,.side p{font-size:13px;line-height:1.3}#nats{gap:6px}.ui button.nat{padding:5px 8px;grid-template-columns:44px 1fr;gap:0 8px}.nat canvas{width:44px;height:44px}.ui #lvs button{font-size:15px;min-height:40px;padding:3px 2px}#pick>.back,#kitd,#avd{min-height:40px}#avo{gap:7px}#avo div{gap:6px;margin-top:3px}.ui #avo button{min-height:32px;font-size:13px;padding:0 9px}.ui #avo button.sw{width:32px}#kitl{gap:6px}.ui button.kit{padding:4px 10px}.kit canvas{width:44px;height:44px}}
-#tutp{display:grid;gap:10px}#tutc{width:min(460px,calc(100vw - 32px));max-height:calc(calc(100*var(--vh)) - 24px);overflow:auto;box-sizing:border-box;touch-action:pan-y}.tut .t[data-k=KeyJ],.tut .t[data-k=KeyL],#tutc:not([hidden])~.t{display:none}@media (max-height:480px){#tutc{padding:14px 18px;gap:10px;width:min(560px,calc(100vw - 32px))}#tutc h2{font-size:19px}#tutc p{font-size:14px;line-height:1.35}#tutp{gap:6px}}
+#tutp{display:grid;gap:10px}#tutc{width:min(460px,calc(100vw - 32px));max-height:calc(calc(100*var(--vh)) - 24px);overflow:auto;box-sizing:border-box;touch-action:pan-y}.tut .t[data-k=KeyJ],.tut:not(.tutj) .t[data-k=KeyL],#tutc:not([hidden])~.t{display:none}@media (max-height:480px){#tutc{padding:14px 18px;gap:10px;width:min(560px,calc(100vw - 32px))}#tutc h2{font-size:19px}#tutc p{font-size:14px;line-height:1.35}#tutp{gap:6px}}
 </style></head><body>
 <canvas id="v"></canvas><canvas id="c" width="960" height="540"></canvas>
 <div class="ui" id="home"><button id="solo">Play the computer</button><button id="tutb">Tutorial</button><button id="cupb">Swarm Cup</button><button id="friend" class="alt">Play a friend online</button><button id="mkav" class="alt">Create your player</button><button id="kitb" class="alt">Kits</button></div>
@@ -221,11 +221,13 @@ function tune(dt){beatT-=dt;if(beatT>0)return;beatT=.17;const b=BASS[floor(beat/
 // tut is null outside the tutorial. i = lesson, card = the game is held while the instructions show, over = result being shown,
 // fails = failed tries at this lesson, wins = saves made in the save lesson. Everyone else is benched with off.
 // In the lessons luck is taken out: a good block or save always works. The last lesson (live) is a real one-on-one with the match rules.
-const kn2=k=>touchy()?{K:'SHOOT',Space:'SPECIAL',move:'the stick'}[k]:{K:'K',Space:'Space',move:'WASD or the arrow keys'}[k],prs=k=>(touchy()?'tap ':'press ')+kn2(k),Cap=s=>s[0].toUpperCase()+s.slice(1);
+const kn2=k=>touchy()?{K:'SHOOT',L:'JUMP',Space:'SPECIAL',move:'the stick'}[k]:{K:'K',L:'L',Space:'Space',move:'WASD or the arrow keys'}[k],prs=k=>(touchy()?'tap ':'press ')+kn2(k),Cap=s=>s[0].toUpperCase()+s.slice(1);
 const LESSONS=[
  {k:'move',h:'Move',me:[500,430],ball:0,ring:[800,250],p:()=>['Use '+kn2('move')+' to run. The ball stays at your feet.','Run to the yellow ring.'],s:()=>'Run to the ring with '+kn2('move')},
  {k:'shoot',h:'Attack: shoot',me:[1380,330],ball:0,keys:'K',p:()=>['Hold '+kn2('K')+', then let go. The longer you hold, the harder the shot.','Hold up or down as you let go to aim for that side of the goal. You attack the goal on the right.'],s:()=>'Hold '+kn2('K')+', then let go to shoot'},
  {k:'special',h:'Attack: special shot',me:[1010,300],foe:[1290,360],ball:0,gk:1,keys:'S',p:()=>['When your power bar is full, '+prs('Space')+' for a special shot.','Winding up takes over half a second, and a tackle stops it. Get clear of your opponent first.'],s:()=>'Get clear, then '+prs('Space')},
+ {k:'volley',h:'Attack: jump and shoot',me:[1380,330],ball:0,keys:'LK',p:()=>[Cap(prs('L'))+' to jump, then '+prs('K')+' while you are in the air. The shot is hardest near the top of the jump.','Hold away from the goal as you shoot for an overhead kick. You can also jump without the ball and head or volley a loose one.'],s:()=>P[5].ju>0?Cap(prs('K'))+' now!':Cap(prs('L'))+' to jump'},
+ {k:'air',h:'Attack: perfect jump',me:[1010,300],ball:0,gk:1,keys:'LS',p:()=>['A special shot at the top of a jump is a perfect jump, and harder to save. '+Cap(prs('L'))+', then '+prs('Space')+' when sparks fly.','The top of the jump is in slow motion here. In a match it goes by quickly. Rivals jump too, and you can tackle them in the air.'],s:()=>{const p=P[5];return B.sp||p.wu>0?'':p.ju>0?onTop(p)?Cap(prs('Space'))+' NOW!':'Wait for the top...':Cap(prs('L'))+' to jump'}},
  {k:'tackle',h:'Defend: win the ball',me:[640,320],foe:[1000,300],ball:1,keys:'K',p:()=>['Get close to your opponent and '+prs('K')+' to slide in. You hold 3 tackles and get one back every 5 seconds.','You can also stay right in front of them for half a second. That takes the ball without using a tackle.'],s:()=>'Get close and '+prs('K')+' to tackle'},
  {k:'wind',h:'Stop a special shot: tackle early',me:[720,330],foe:[890,320],ball:1,wait:1,keys:'K',p:()=>['Your opponent glows while winding up a special shot. Run in and tackle with '+kn2('K')+' before they let go.','This stops every special shot, even the strongest ones.'],s:()=>'They are winding up. Run right and '+prs('K')+' now!'},
  {k:'save',h:'Stop a special shot: keeper save',me:[1400,480],foe:[860,320],ball:1,mygk:1,wait:.8,keys:'V',p:()=>['Once the shot is in the air you can\u2019t tackle it, but your keeper can save it. Wait for the green SAVE NOW sign, then '+prs('K')+'.','You get one try, so don\u2019t press early. The first shot is in slow motion and the second is at full speed.'],s:()=>{const s=B.sp;return!s?(tut.wins?'Now at full speed. ':'')+'Wait for the shot...':s.tried?'':s.left<s.win?Cap(prs('K'))+' NOW!':'Wait for green...'}},
@@ -234,10 +236,10 @@ const LESSONS=[
   s:()=>{const o=B.o,s=B.sp;return s?s.t?s.sv?'':'Get in its path!':'':o==ctrl?power[0]>=100?'':'Attack! Hold '+kn2('K')+', then let go to shoot':o&&o.t&&!o.gk?o.wu>0?'':'Defend! Get close and '+prs('K'):''}}];
 const drill=()=>tut&&!tut.live,lesson=()=>LESSONS[tut.i];
 function startTut(){inCup=false;tut={i:0,fails:0,wins:0};my=0;home=mine;rival=ladder()[0];avs=[look,null];pauses=[2,2];paused=false;golden=false;score=[0,0];time=120;menu(null);tutSet();tutCard()}
-function tutSet(){const L=lesson(),bench=p=>Object.assign(p,{off:1,stun:1e9,x:-4000,y:-4000});state='title';kickoff(0);state='play';kick=L.wait||0;msgT=0;shake=0;tk=[3,3];power=tut.live?[60,50]:[L.k=='special'?100:0,L.wait?100:0];
+function tutSet(){const L=lesson(),bench=p=>Object.assign(p,{off:1,stun:1e9,x:-4000,y:-4000});state='title';kickoff(0);state='play';kick=L.wait||0;msgT=0;shake=0;tk=[3,3];power=tut.live?[60,50]:[L.k=='special'||L.k=='air'?100:0,L.wait?100:0];
  Object.assign(tut,{live:L.k=='live',t:0,loose:0,over:null,sp:0,shot:0});if(tut.live)power=[60,50];
  P.forEach((p,i)=>{if(i==5)[p.x,p.y]=L.me;else if(i==11&&L.foe){[p.x,p.y]=L.foe;if(!L.star&&!tut.live)p.shot=TEAMS[rival].s[1]}else if(!(i==0&&L.mygk||i==6&&L.gk))bench(p)});
- const o=P[L.ball?11:5];ctrl=P[5];ctrl.f=L.foe&&L.foe[0]<L.me[0]?-1:1;B.o=B.last=o;B.x=o.x+o.f*17;B.y=o.y;clearHits()}
+ const o=P[L.ball?11:5];ctrl=P[5];document.body.classList.toggle('tutj',tut.live||(L.keys||'').includes('L'));ctrl.f=L.foe&&L.foe[0]<L.me[0]?-1:1;B.o=B.last=o;B.x=o.x+o.f*17;B.y=o.y;clearHits()}
 function tutCard(){const L=lesson(),end=!L;tut.card=1;$('tuth').textContent=end?'You\u2019re ready':(tut.i+1)+' of '+LESSONS.length+'. '+L.h;$('tutp').textContent='';
  const T=end?[tut.res||'You have practised attacking and defending.','To stop a special shot:','1. Tackle the shooter while they wind up. It works on every shot.','2. Save it: '+prs('K')+' when the sign over your keeper turns green.','3. Block it: stand in its path, well back from the shooter. Use this for \u2605 shots.','In a full match you also have teammates. '+(touchy()?'PASS':'J')+' passes, or switches player when you don\u2019t have the ball.']:L.p();
  T.forEach(x=>{const e=document.createElement('p');e.textContent=x;$('tutp').append(e)});$('tutgo').textContent=end?'Play the computer':'Go';$('tutx').hidden=!end;$('tsk').hidden=end;$('tutc').hidden=false;$('tutc').scrollTop=0;$('tutgo').focus({preventScroll:true});if(end)try{store.ssTut=1}catch(e){}}
@@ -246,11 +248,12 @@ function tutNext(){tut.i++;tut.fails=tut.wins=0;paused=false;if(lesson())tutSet(
 function tutEnd(ok,why,m){if(tut.over)return;tut.over={ok,why,t:ok?1.7:2.4};if(!ok)tut.fails++;if(m)say(m,1.6)}
 function tutGoal(t){if(tut.over)return;const s=B.sp,L=lesson();shake=12;for(let i=0;i<4;i++)puff(B.x,B.y,40,['#ffe14a','#ff3d81','#5fd8ff','#fff'][i],16,380);B.sp=null;B.o=null;B.vx=B.vy=0;score[t]+=tut.live?1:0;sfx('goal');
  if(tut.live){tut.res=t?'They scored first this time, but you know every move now.':'You scored first and won the one on one!';return tutEnd(1,'',t?'THEY SCORED':'YOU WIN!')}
- if(!t)return tutEnd(1,'',s?s.s.n+' GOAL!':'GOOOAL!');
+ if(L.k=='air'&&!(s&&s.top))return tutEnd(0,'Good shot, but not at the top. Wait for the sparks, then '+prs('Space'),'TRY AGAIN');
+ if(!t)return tutEnd(1,'',L.k=='air'?'PERFECT JUMP!':s?s.s.n+' GOAL!':'GOOOAL!');
  if(L.k=='save')return tutEnd(0,s&&s.tried?'Too early. Wait until the sign turns green':'Too late. '+Cap(prs('K'))+' as soon as the sign turns green','TRY AGAIN');
  tutEnd(0,s&&s.hits.has(P[5])?'Too close to the shooter. Drop back to the ring':'It went past you. Stand right inside the ring','TRY AGAIN')}
-// slow motion for the first save, and again for anyone who has missed twice
-const tutSlow=()=>tut&&!tut.live&&!cut&&!tut.over&&B.sp&&lesson().k=='save'&&(!tut.wins||tut.fails>1)&&B.sp.left<1.1?.4:1;
+// slow motion at the top of the perfect jump, for the first save, and again for anyone who has missed twice
+const tutSlow=()=>drill()&&!cut&&!tut.over&&lesson().k=='air'&&B.o==P[5]&&P[5].ju>0&&!(P[5].wu>0)&&abs(P[5].vz)<JG*.2?.4:tut&&!tut.live&&!cut&&!tut.over&&B.sp&&lesson().k=='save'&&(!tut.wins||tut.fails>1)&&B.sp.left<1.1?.4:1;
 function tutFoe(p,dt){const L=lesson(),m=P[5],d=hypot(m.x-p.x,m.y-p.y);p.hold+=dt;
  if(L.k=='special'){if(B.o==p||B.sp)return go(p,p.x,p.y,0,dt);go(p,m.x,m.y,110,dt);if(B.o==m&&d<55&&random()<dt*1.5)tackle(p,m.x-p.x,m.y-p.y);return}
  if(L.k=='tackle')return go(p,p.x-120,cl(320+sin(tut.t*1.3)*110,60,H-60),B.o==p?105:0,dt);
@@ -258,7 +261,7 @@ function tutFoe(p,dt){const L=lesson(),m=P[5],d=hypot(m.x-p.x,m.y-p.y);p.hold+=d
 function tutTick(dt){const L=lesson(),m=P[5],f=P[11];tut.t+=dt;if(tut.over){if((tut.over.t-=dt)>0)return;if(!tut.over.ok||L.k=='save'&&!tut.wins){if(tut.over.ok){tut.wins=1;tut.fails=0}return tutSet()}return tutNext()}
  tut.loose=B.o||B.sp?0:tut.loose+dt;
  if(L.k=='move'){if(hypot(m.x-L.ring[0],m.y-L.ring[1])<38)tutEnd(1,'','NICE!')}
- else if(L.k=='shoot'){if(tut.loose>1.5)tutEnd(0,'Just missed. Run closer to the goal and shoot again','TRY AGAIN')}
+ else if(L.k=='shoot'||L.k=='volley'){if(tut.loose>1.5)tutEnd(0,'Just missed. Run closer to the goal and shoot again','TRY AGAIN')}
  else if(L.k=='special'){if(B.o==f||m.stun>0||tut.loose>1.5)tutEnd(0,'They got to you. Move away first, then '+prs('Space'),'TRY AGAIN')}
  else if(L.k=='tackle'){if(B.o==m||f.stun>0)tutEnd(1,'','BALL WON!');else if(f.x<130)tutEnd(0,'They got through. Get close, then '+prs('K'),'TRY AGAIN')}
  else if(L.k=='wind'){if(f.stun>0||B.o==m)tutEnd(1);else if(B.sp){B.sp=null;cut=null;tutEnd(0,'Too slow. Start running as soon as they glow','TOO LATE')}}
@@ -443,7 +446,7 @@ function hint(){if(tut)return paused?'':tutLine();if(mp||stats.pl||state!='play'
 function human(p,dt){let ix=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0)+stick.x,iy=(K.ArrowDown||K.KeyS?1:0)-(K.ArrowUp||K.KeyW?1:0)+stick.y;const m=hypot(ix,iy);if(m>1){ix/=m;iy/=m}if(m>.3)LEARN.m+=dt;
  const v=232*(charge>=0?.65:1);
  const k=min(1,dt*PITCH[TEAMS[rival].pitch].ice)*(p.ju>0?.3:1);p.vx+=(ix*v-p.vx)*k;p.vy+=(iy*v-p.vy)*k;if(abs(ix)>.1&&!p.ju)p.f=sign(ix);
- if(drill()){const k=lesson().keys||'';if(k!='S')hit.Space=0;if(k!='K'&&!(k=='V'&&B.sp))hit.KeyK=0}if(tut)hit.KeyJ=hit.KeyL=0;
+ if(drill()){const k=lesson().keys||'';if(!k.includes('S'))hit.Space=0;if(!k.includes('K')&&!(k=='V'&&B.sp))hit.KeyK=0;if(!k.includes('L'))hit.KeyL=0;else if(!p.ju&&(hit.KeyK||hit.Space)){hit.KeyK=hit.Space=0;say('JUMP FIRST',.8)}}if(tut)hit.KeyJ=0;
  if(p.kf)return;
  if(hit.KeyL)jump(p);const ay=sign(abs(iy)>.3?iy:0);
  if(p.ju>0&&B.o==p&&power[p.t]>=100&&!p.gl&&p.vz<JG*PERF){p.gl=1;puff(p.x,p.y,p.z+20,SHOTS[p.shot].col,14,200)}if(!p.ju)p.gl=0;
@@ -863,7 +866,7 @@ function draw3(){V.render();g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,960,540)
  if(state=='play')avs.forEach((a,t)=>{const p=P[5+t*6];if(a&&p!=ctrl){const[x,y]=V.scr(p,0),n='\u2605 '+NAMES[5+t*6];t3(n,x+.7,y+19.7,13.5,'#000c','center');t3(n,x,y+19,13.5,'#ffe14a','center')}});
  if(state!='goal'){const rx=390,ry=456,k=180/W;pan(rx-6,ry-4,192,H*k+8,'#0a0f1e99');g.strokeStyle='#ffffff70';g.lineWidth=1;g.strokeRect(rx,ry,180,H*k);g.beginPath();g.moveTo(rx+90,ry);g.lineTo(rx+90,ry+H*k);g.stroke();for(const p of P){if(p.off)continue;g.fillStyle=p==ctrl?'#fff':p.t?c1:c0;g.beginPath();g.arc(rx+p.x*k,ry+p.y*k,p==ctrl?3.6:2.8,0,TAU);g.fill()}g.fillStyle='#ff8c1a';g.beginPath();g.arc(rx+B.x*k,ry+B.y*k,2.2,0,TAU);g.fill();}
  if(state=='play'){const[x,y]=V.scr(ctrl,0);t3(NAMES[P.indexOf(ctrl)]||'',x+.7,y+19.7,13.5,'#000c','center'),t3(NAMES[P.indexOf(ctrl)]||'',x,y+19,13.5,'#fff','center');if(charge>=0){pan(x-25,y+24,50,6,'#0a0f1ecc',3);pan(x-24,y+25,48*min(1,charge/.55),4,charge>.55&&power[my]>=100?sh.col:'#fff',2)}}
- if(state=='play'&&kick<=0&&B.o==ctrl&&!(ctrl.wu>0)&&power[my]>=100){const[x,y]=V.scr(ctrl,8.6),yy=max(80,y),w=138+sin(T*8)*4;pan(x-w/2,yy-20,w,28,sh.col,6);t3('SPACE: special!',x,yy,15,'#0a0f1e','center',800)}
+ if(state=='play'&&kick<=0&&B.o==ctrl&&!(ctrl.wu>0)&&power[my]>=100&&!(drill()&&lesson().k=='air'&&!(ctrl.ju>0&&onTop(ctrl)))){const[x,y]=V.scr(ctrl,8.6),yy=max(80,y),w=138+sin(T*8)*4;pan(x-w/2,yy-20,w,28,sh.col,6);t3('SPACE: special!',x,yy,15,'#0a0f1e','center',800)}
  const tag=(o,hh,t,bg,w)=>{const[x,y]=V.scr(o,hh),xx=cl(x,w/2+8,952-w/2),yy=cl(y,84,440);pan(xx-w/2,yy-20,w,28,bg,6);t3(t,xx,yy,15,'#0a0f1e','center',800)};
  if(tut)tutRing(p=>V.scr(p,0),30,13);
  if(state=='play'&&B.o&&B.o.t!=my&&B.o.wu>0&&!(drill()&&lesson().k!='wind'))tag(B.o,8.6,tk[my]<1?'No tackles left!':'K: tackle to stop it!',sin(T*20)>0?'#ff5a4a':'#ffb0a6',184);
