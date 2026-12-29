@@ -557,7 +557,7 @@ function step(dt){T+=dt;if(msgT>0)msgT-=dt;shake*=Math.pow(.9,dt*60);
  for(const t of [0,1]){const L=P.filter(p=>p.t==t&&!p.gk&&(demo||!isC(p))).sort((a,b)=>hypot(a.x-B.x,a.y-B.y)-hypot(b.x-B.x,b.y-B.y));L.forEach((p,i)=>p.ord=i)}
  for(const p of P){if(p.off)continue;p.cd-=rt;moves(p,rt);
   if(p.stun>0){p.stun-=dt;p.z+=p.vz*dt;p.vz-=700*dt;if(p.z<=0){p.z=0;p.vz=0;p.vx*=1-min(1,5*dt);p.vy*=1-min(1,5*dt)}}
-  else{if(p.ju>0)airborne(p,dt);else p.z=max(0,p.z-300*dt);if(p.slide>0){p.slide-=dt;if(p.slide<=0)p.up=UP;if(random()<.5)puff(p.x,p.y,0,pit.c2,1,40);
+  else{if(p.ju>0)airborne(p,dt);else p.z=max(0,p.z-300*dt);if(p.slide>0){if(isC(p)&&!demo)withSeat(who(p),()=>{const[x,y]=aim();change(p,x,y)});p.slide-=dt;if(p.slide<=0)p.up=UP;if(random()<.5)puff(p.x,p.y,0,pit.c2,1,40);
     if(B.o&&B.o.t!=p.t&&!B.o.gk&&hypot(B.o.x-p.x,B.o.y-p.y)<34){const o=B.o;knock(o,sign(p.vx),0,.45);sfx('bonk');o.stun=DOWN*PACE;o.dn=1;B.vx=p.vx*.5;B.vy=rnd(-150,150);B.vz=120;B.last=p;power[p.t]=min(100,power[p.t]+12);shake=5}}
    else if(p.wu>0){if(B.o!=p)p.wu=0;else{{const k=Math.pow(.88,dt*60);p.vx*=k;p.vy*=k}p.f=p.t?-1:1;puff(p.x,p.y,p.z+10,SHOTS[p.shot].col,2,130);p.wu-=rt;if(p.wu<=0)special(p,p.ay)}}
    else if(p.gk)keeper(p,dt);else if(isC(p)&&!demo)withSeat(who(p),()=>human(p,rt));else if(p.t&&drill())tutFoe(p,dt);else ai(p,dt,p.ord)}
@@ -575,21 +575,28 @@ const LEARN={m:0,s:0,p:0,t:0};
 function hint(){if(tut)return paused?'':tutLine();if(mp||stats.pl||state!='play'||paused||kick>0||cut||B.sp)return'';const tc=touchy(),o=B.o;if(LEARN.m<.8)return tc?'Drag the stick to move':'Move with '+moveKeys();
  if(o==ctrl&&power[0]<100){if(!LEARN.s)return'Hold '+kn2('K')+', then let go to shoot';if(!LEARN.p)return Cap(prs('J'))+' to pass'}
  else if(o&&o.t==1&&!o.gk&&LEARN.t<2)return'Get close and '+prs('K')+' to tackle';return''}
-function human(p,dt){let ix=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0)+stick.x,iy=(K.ArrowDown||K.KeyS?1:0)-(K.ArrowUp||K.KeyW?1:0)+stick.y;const m=hypot(ix,iy);if(m>1){ix/=m;iy/=m}if(m>.3)LEARN.m+=dt;
+// which way this person is holding: x, y (at most 1 long) and how far
+function aim(){let ix=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0)+stick.x,iy=(K.ArrowDown||K.KeyS?1:0)-(K.ArrowUp||K.KeyW?1:0)+stick.y;const m=hypot(ix,iy);if(m>1){ix/=m;iy/=m}return[ix,iy,m]}
+// Change player: the one nearest the ball, or the best placed in the direction held. It also works while the current player slides or jumps.
+// The press is used up here, because the new player may still have their turn in this same step and would change again.
+function change(p,ix,iy){if(!hit.KeyJ||tut||B.o==p)return;hit.KeyJ=0;const L=P.filter(q=>q.t==p.t&&!q.gk&&!isC(q)&&q.stun<=0).sort((a,b)=>hypot(a.x-B.x,a.y-B.y)-hypot(b.x-B.x,b.y-B.y));let b=L[0];
+ if(hypot(ix,iy)>.3){let bs=-1e9;b=null;for(const q of L){const dx=q.x-p.x,dy=q.y-p.y,d=hypot(dx,dy)||1,c=(dx*ix+dy*iy)/d;if(c>.1&&c*500-d*.6>bs){bs=c*500-d*.6;b=q}}}
+ if(b){ctrl=b;charge=-1;swT=1.6;snd(700,.05,'sine',.05)}}
+function human(p,dt){const[ix,iy,m]=aim();if(m>.3)LEARN.m+=dt;
  const v=232*(charge>=0?.65:1);
  const k=min(1,dt*PITCH[TEAMS[rival].pitch].ice)*(p.ju>0?.3:1);p.vx+=(ix*v-p.vx)*k;p.vy+=(iy*v-p.vy)*k;if(abs(ix)>.1&&!p.ju)p.f=sign(ix);
  if(drill()){const k=lesson().keys||'';if(!k.includes('S'))hit.Space=0;if(!k.includes('K')&&!(k=='V'&&B.sp))hit.KeyK=0;if(!k.includes('L'))hit.KeyL=0;else if(!p.ju&&(hit.KeyK||hit.Space)){hit.KeyK=hit.Space=0;say('JUMP FIRST',.8)}}if(tut)hit.KeyJ=0;
  if(p.kf)return;
  if(hit.KeyL)jump(p);const ay=sign(abs(iy)>.3?iy:0);
  if(p.ju>0&&B.o==p&&power[p.t]>=100&&!p.gl&&p.vz<JG*PERF){p.gl=1;puff(p.x,p.y,p.z+20,SHOTS[p.shot].col,14,200)}if(!p.ju)p.gl=0;
- if(p.ju>0&&B.o!=p){charge=-1;if(hit.KeyK)p.hk=.35;if(p.hk>0){p.hk-=dt;airTouch(p,ix,ay)}return}
+ if(p.ju>0&&B.o!=p){charge=-1;if(hit.KeyK)p.hk=.35;if(p.hk>0){p.hk-=dt;airTouch(p,ix,ay)}change(p,ix,iy);return}
  if(hit.Space){if(B.o!=p)say('GET THE BALL FIRST',.8);else if(power[p.t]<100)say('POWER NOT READY',.8);else return windUp(p,sign(abs(iy)>.3?iy:0))}
  if(B.o==p){if(hit.KeyJ){LEARN.p++;charge=-1;return pass(p,ix,iy)}
   if(p.ju>0&&(hit.KeyK||charge>=0&&!K.KeyK)){charge=-1;LEARN.s++;return airShot(p,ix,ay)}
   if(hit.KeyK)charge=0;if(charge>=0){charge+=dt;
    if(!K.KeyK){const q=charge;charge=-1;LEARN.s++;shoot(p,min(1,q/.6),sign(abs(iy)>.3?iy:0))}}}
  else{charge=-1;if(hit.KeyK&&!B.sp){let dx=ix,dy=iy;if(hypot(B.x-p.x,B.y-p.y)<110||!m){const m=mark();dx=m.x-p.x;dy=m.y-p.y}LEARN.t++;tackle(p,dx,dy)}
-  if(hit.KeyJ){const L=P.filter(q=>q.t==p.t&&!q.gk&&!isC(q)&&q.stun<=0).sort((a,b)=>hypot(a.x-B.x,a.y-B.y)-hypot(b.x-B.x,b.y-B.y));let b=L[0];if(m>.3){let bs=-1e9;b=null;for(const q of L){const dx=q.x-p.x,dy=q.y-p.y,d=hypot(dx,dy)||1,c=(dx*ix+dy*iy)/d;if(c>.1&&c*500-d*.6>bs){bs=c*500-d*.6;b=q}}}if(b){ctrl=b;swT=1.6;snd(700,.05,'sine',.05)}}}}
+  change(p,ix,iy)}}
 // the crowd gasps when a shot is saved or just misses, at most once every 2.5 seconds
 let gaspT=-9;function gasp(){if(T-gaspT<2.5&&T>=gaspT)return;gaspT=T;sfx('ooh')}
 // is the loose ball a shot by team t (not a pass) that is still moving fast?
