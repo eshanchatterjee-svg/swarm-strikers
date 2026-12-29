@@ -36,7 +36,13 @@ Computer rivals jump for special shots too, more often on higher levels.
 
 ## Tutorial
 
-Tap Tutorial on the first screen for ten short lessons against one opponent: move, shoot, use a special shot, jump and shoot, time a perfect jump, win the ball, stop a special shot in all three ways, then a one-on-one where the first goal wins. The lessons repeat until you get them right, and any step can be skipped.
+Tap Tutorial on the first screen and pick a course:
+
+- **One on one:** ten short lessons against one opponent. Move, shoot, use a special shot, jump and shoot, time a perfect jump, win the ball, stop a special shot in all three ways, then a one-on-one where the first goal wins.
+- **Team defence:** six lessons. Change to the player nearest the ball, choose who you change to, make a sliding tackle, change then tackle, follow a pass, then win the ball twice from three attackers.
+- **Team offence:** six lessons. Pass, choose who you pass to, place a normal shot past the keeper, pass then shoot, get free for a special shot, then score against two defenders and a keeper.
+
+Lessons repeat until you get them right, and any step can be skipped.
 
 ## Full screen
 
