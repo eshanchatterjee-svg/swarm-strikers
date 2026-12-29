@@ -1,6 +1,6 @@
 # Swarm Strikers
 
-A 3D football game for the browser with wild special shots: bending bananas, flying fish, giant boulders. Play the computer, or send your friends a room code and play online, 1 v 1 or 2 v 2.
+A 3D football game for the browser with wild special shots: bending bananas, flying fish, giant boulders. Play the computer, share one laptop with a friend, or send your friends a room code and play online, 1 v 1 or 2 v 2.
 
 **Play it: https://eshanchatterjee-svg.github.io/swarm-strikers/**
 
@@ -51,6 +51,24 @@ Tap Full screen at the top right, or press F. On an iPhone, use Share, then Add 
 ## Your player
 
 Use Create your player to choose a name, skin tone, hair, beard and boots for your team's star, the one with the unstoppable shot. Your friend sees your player in online matches.
+
+## Two players on one laptop
+
+Choose **Same laptop** on the first screen, then play against each other, or on the same team against the computer. It needs a keyboard, so it isn't offered on phones.
+
+| Action | Player 1 | Player 2 |
+|---|---|---|
+| Move | WASD | Arrows |
+| Pass, or switch player | F | K |
+| Shoot, tackle, or save a special shot | G | L |
+| Jump | R | I |
+| Special shot | T | O |
+
+P pauses for both, as often as you like. Change any of the keys under **Change keys**, or under Controls; they are kept apart from the one-player keys. Player 1's ring is yellow and Player 2's is blue. The camera steps back when the two of you are far apart.
+
+Some keyboards can't register many keys at once. If a press is missed, try different keys for one of the players.
+
+On the same team, you share the power bar and tackles. Matches against each other count as finished matches towards kits, but not as wins or goals.
 
 ## 2 v 2 online
 
