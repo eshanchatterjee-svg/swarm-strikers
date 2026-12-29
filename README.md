@@ -1,6 +1,6 @@
 # Swarm Strikers
 
-A 3D football game for the browser with wild special shots: bending bananas, flying fish, giant boulders. Play the computer, or send a friend a room code and play online.
+A 3D football game for the browser with wild special shots: bending bananas, flying fish, giant boulders. Play the computer, or send your friends a room code and play online, 1 v 1 or 2 v 2.
 
 **Play it: https://eshanchatterjee-svg.github.io/swarm-strikers/**
 
@@ -43,6 +43,16 @@ Tap Full screen at the top right, or press F. On an iPhone, use Share, then Add 
 
 Use Create your player to choose a name, skin tone, hair, beard and boots for your team's star, the one with the unstoppable shot. Your friend sees your player in online matches.
 
+## 2 v 2 online
+
+Choose Play online, then **2 v 2 with friends**, and send the code to up to three friends. They join with the same code box as a 1 v 1 match. In the room, anyone who joined can switch team, and the person who made the room can move people and starts the match.
+
+- Each person controls one player. Your ring is yellow and your teammate's is blue, with everyone's name under their player.
+- Pass to your teammate and they have the ball; you keep your own player. Pass to a computer player and you take them over.
+- Teammates share the power bar, tackles and pauses. Each of you gets one try to save a special shot.
+- The computer fills empty places, so two or three people can play too, even two friends together against the computer.
+- If someone drops out, the computer plays for them until they come back. The match ends if the person who made the room leaves.
+
 ## Tackles
 
 Each team can hold three tackles and gets one back every five seconds. The dots above each team's name show how many are left.
@@ -51,7 +61,7 @@ You can also win the ball without a tackle: stay right in front of the player wh
 
 ## Goals and sound
 
-The scorer celebrates with a knee slide, backflips, flying kicks or an aeroplane run, behind a scoreboard with the score and the scorer's name. Then the goal is replayed in slow motion. Either can be skipped; in online matches both players have to agree.
+The scorer celebrates with a knee slide, backflips, flying kicks or an aeroplane run, behind a scoreboard with the score and the scorer's name. Then the goal is replayed in slow motion. Either can be skipped; in online matches both teams have to agree.
 
 Every sound is generated in code, including a signature sound for each special shot.
 
@@ -98,11 +108,11 @@ Your teammates also run into the path of a shot by themselves.
 
 - One HTML file, with no build step. The players, stadium and shots are all generated in code.
 - 3D graphics use [three.js](https://threejs.org/) (MIT licence).
-- In an online match, one player's browser runs the game and sends its state to the other over WebRTC. [Supabase](https://supabase.com/) Realtime connects the two through the room code, and carries the match if a direct connection isn't possible.
+- In an online match, the browser of whoever made the room runs the game and sends its state to the others over WebRTC. [Supabase](https://supabase.com/) Realtime connects them through the room code, and carries the match if a direct connection isn't possible.
 - The Supabase key in the code is the publishable one, which is meant to be public. The project has no tables and stores no player data.
 
 To run it yourself, download `index.html` and open it in a browser. It needs an internet connection.
 
 ## If the connection drops
 
-The match holds, reconnects by itself and carries on with the same score and clock. It ends only if a player leaves, the host closes or refreshes the page, or a player is gone for a minute. A guest who refreshes the page rejoins the match.
+In a 1 v 1, the match holds, reconnects by itself and carries on with the same score and clock. It ends only if a player leaves, the host closes or refreshes the page, or a player is gone for a minute. A guest who refreshes the page rejoins the match.
