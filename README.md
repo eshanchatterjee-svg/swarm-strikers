@@ -33,7 +33,7 @@ Computer rivals jump for special shots too, more often on higher levels.
 
 ## Tutorial
 
-Tap Tutorial on the first screen for eight short lessons against one opponent: move, shoot, use a special shot, win the ball, stop a special shot in all three ways, then a one-on-one where the first goal wins. The lessons repeat until you get them right, and any step can be skipped.
+Tap Tutorial on the first screen for ten short lessons against one opponent: move, shoot, use a special shot, jump and shoot, time a perfect jump, win the ball, stop a special shot in all three ways, then a one-on-one where the first goal wins. The lessons repeat until you get them right, and any step can be skipped.
 
 ## Full screen
 
