@@ -1170,7 +1170,7 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
   for(const s of [0,1]){const g=s?1:-1,hip=B(),kn=B(),ft=B(),sh=B(),eb=B();hip.position.set(g*LX,HP,0);kn.position.y=-.22;ft.position.set(0,-.17,0);tilt.add(hip);hip.add(kn);kn.add(ft);sh.position.set(g*SH[0],SH[1]-TY,SH[2]);sh.rotation.z=g*AL;eb.position.y=-.19;torso.add(sh);sh.add(eb);bs.push(hip,kn,ft,sh,eb);L.push({hip,kn,ft});A.push({sh,el:eb})}
   root.updateMatrixWorld(true);const sk=new X.Skeleton(bs),I=new X.Matrix4(),add=(G,m,sh)=>{const o=new X.SkinnedMesh(G,m);o.castShadow=!!sh;o.receiveShadow=!sh;o.frustumCulled=false;root.add(o);o.bind(sk,I);return o};
   add(paintBody({skin,hand:p.gk?'#fff4dc':skin,shorts:sc,sock:p.gk?sc:kit,trim:p.gk?'#fff4dc':sc,boots:av?AV.o[av.o]:['#f0563f','#e8dc3c','#fff8ea','#35b8d8','#ff8fc0'][i%5]}),vcM);add(GH2.shirt,ton('#fff',{map:jt}));add(GH2.head,ton('#fff',{map:faceTex(skin,hr,i,av?av.b:i%5==1)}));add(ALLG,inkB,1);
-  const nt=p.t==my?home:rival,hat=!av&&HATS[nt];if(!av||av.h<5){const h=GH2.hair[av?av.h:COVER[nt]?0:[0,4,3,0,4][i%5]];add(h,ton(hr));add(h,inkB,1)}
+  const nt=p.t?rival:home,hat=!av&&HATS[nt];if(!av||av.h<5){const h=GH2.hair[av?av.h:COVER[nt]?0:[0,4,3,0,4][i%5]];add(h,ton(hr));add(h,inkB,1)}
   // a player you made yourself keeps the hair you chose
   if(hat)prop(hat(td.a,td.b),head)
   const bb=new X.Mesh(new X.PlaneGeometry(1,1),blob);bb.rotation.x=-PI/2;bb.position.y=.015;bb.scale.set(.95,.85,1);root.add(bb);root.scale.setScalar(SZ*(1+((i*7)%5-2)*.02));S.add(root);return{root,bb,tilt,torso,head,L,A,sk,th:side()&&p==P[5]?facing():p.t?-PI/2:PI/2}}
@@ -1371,19 +1371,20 @@ function t3(s,x,y,size,col='#fff',al='left',w=700){g.font=face(size,w);g.textAli
 function pan(x,y,w,h,col='#0a0f1ee0',r=4){g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
 function weather(){const p=TEAMS[rival].pitch;if(p==3){g.strokeStyle='#cfe0ff50';g.lineWidth=1;g.beginPath();for(let i=0;i<110;i++){const x=(i*83+T*200)%1000,y=(i*57+T*1100)%580;g.moveTo(x,y);g.lineTo(x-4,y+20)}g.stroke()}if(p==2){g.fillStyle='#ffffffb0';for(let i=0;i<80;i++){g.beginPath();g.arc((i*97+sin(T+i)*25+960)%960,(i*61+T*(40+i%5*14))%540,1+i%3*.6,0,TAU);g.fill()}}}
 // The score: two slanted flags in the teams' own patterns, flying out of a honeycomb clock whose edge runs down with the match.
-function scoreBar(me,op){const X=480,Y=40,sl=9,quad=(x0,x1,y0,y1,d)=>{g.beginPath();g.moveTo(x0-d,y0);g.lineTo(x1-d,y0);g.lineTo(x1+d,y1);g.lineTo(x0+d,y1);g.closePath()},hex=(r,n=6)=>{g.beginPath();for(let i=0;i<=n;i+=.25){const j=floor(i),f=i-j,A=j*PI/3-PI/2,B=A+PI/3;g.lineTo(X+r*mixN(cos(A),cos(B),f),Y+r*mixN(sin(A),sin(B),f))}};
+// On small screens the names are three letters, to stay clear of the buttons.
+function scoreBar(me,op,small=c.clientWidth<900){const X=480,Y=40,sl=9,E=small?122:176,quad=(x0,x1,y0,y1,d)=>{g.beginPath();g.moveTo(x0-d,y0);g.lineTo(x1-d,y0);g.lineTo(x1+d,y1);g.lineTo(x0+d,y1);g.closePath()},hex=(r,n=6)=>{g.beginPath();for(let i=0;i<=n;i+=.25){const j=floor(i),f=i-j,A=j*PI/3-PI/2,B=A+PI/3;g.lineTo(X+r*mixN(cos(A),cos(B),f),Y+r*mixN(sin(A),sin(B),f))}};
  g.save();g.lineJoin='round';[[me,-1,score[0]],[op,1,score[1]]].forEach(([t,s,n])=>{const q=(a,b,y0,y1,d=sl)=>quad(min(X+s*a,X+s*b),max(X+s*a,X+s*b),y0,y1,s*d);
   // speed streaks behind the flag
-  for(const[a,b,y]of[[180,195,25],[180,202,33.5],[180,192,42]]){q(a,b,y,y+5,1.5);g.fillStyle=t.a;g.strokeStyle=INK;g.lineWidth=3;g.stroke();g.fill()}
-  q(20,176,20,50);g.lineWidth=7;g.strokeStyle=INK;g.stroke();g.fillStyle=t.a;g.fill();g.save();g.clip();g.globalAlpha=.55;g.translate(s<0?X-196:X+74,-6);g.scale(1.33,.95);pat(g,t.p,t.c);g.restore();
+  for(const[a,b,y]of[[E+4,E+19,25],[E+4,E+26,33.5],[E+4,E+16,42]]){q(a,b,y,y+5,1.5);g.fillStyle=t.a;g.strokeStyle=INK;g.lineWidth=3;g.stroke();g.fill()}
+  q(20,E,20,50);g.lineWidth=7;g.strokeStyle=INK;g.stroke();g.fillStyle=t.a;g.fill();g.save();g.clip();g.globalAlpha=.55;g.translate(s<0?X-196:X+74,-6);g.scale(1.33,.95);pat(g,t.p,t.c);g.restore();
   q(24,72,20,50);g.lineWidth=3.5;g.stroke();g.fillStyle=CREAM;g.fill();t3(n,X+s*51,44.5,25,INK,'center',900);
-  let z=16.5;g.font=face(z,900);const w=g.measureText(t.n).width;if(w>86)z*=86/w;t3o(t.n,X+s*125,41,z,'#fff','center',5)});
+  let z=16.5;g.font=face(z,900);const nm=small?abb(t):t.n,w=g.measureText(nm).width;if(w>86)z*=86/w;t3o(nm,X+s*(small?98:125),41,z,'#fff','center',5)});
  hex(35);g.fillStyle=INK;g.fill();hex(29);g.lineWidth=5;g.strokeStyle='#ffffff30';g.stroke();const u=tut?1:golden?1:cl(time/120,0,1);if(u>0){hex(29,u*6);g.strokeStyle=!tut&&!golden&&time<=10&&sin(T*10)>0?'#ff5d6e':'#ffc53d';g.stroke()}
  t3(tut?min(tut.i+1,course().l.length)+'/'+course().l.length:golden?'GOLD':floor(max(0,time)/60)+':'+String(floor(max(0,time)%60)).padStart(2,'0'),X,Y+6.5,golden?15:18,'#ffd35c','center',800);g.restore()}
 const mixN=(a,b,t)=>a+(b-a)*t;
 // The scoreboard shown while the scorer celebrates. party.w: 1 = party.p scored it, 2 = the goalkeeper did, 0 = own goal.
 function goalBoard(me,op){const c=party,q=cl((c.t-.6)*4,0,1),k=q<1?1+.25*sin(q*PI):1,who=c.w==1?NAMES[c.p]:c.w==2?'Goalkeeper':'Own goal';g.save();g.globalAlpha=min(1,q*2);g.translate(480,100);g.scale(k,k);g.translate(-480,-100);
- g.save();g.translate(480,118);g.scale(1.42,1.42);g.translate(-480,-40);scoreBar(me,op);g.restore();
+ g.save();g.translate(480,118);g.scale(1.42,1.42);g.translate(-480,-40);scoreBar(me,op,false);g.restore();
  t3o(c.w?'GOAL!':'OWN GOAL!',480,72,52,'#ffd92e','center',13);box(330,172,300,32,'#ff6f91',14);t3((c.w?who:'')+(c.k2?(c.w?'  \u00b7  ':'')+c.k2.split(' ').map(nice).join(' '):c.w?'':'Unlucky!'),480,194,17,'#fff','center',800);g.restore()}
 // the shoot key of everyone on a team, for prompts that speak to the whole team
 const saveKey=t=>loc()?Cap(crew(t).map(i=>actKey('shoot',0,i)).join(' or ')):Cap(kn2('K'));
