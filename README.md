@@ -80,7 +80,14 @@ Lessons repeat until you get them right, and any step can be skipped.
 
 ## Full screen
 
-Tap Full screen at the top right, or press F. On an iPhone, use Share, then Add to Home Screen, and open the game from its icon, because iPhone browsers don't let web pages go full screen. The icon keeps its own kits and cup progress.
+Tap Full screen at the top right, or press F. iPhone browsers don't let web pages go full screen, so on an iPhone add the game to your Home Screen and open it from its icon:
+
+1. Open the game in Safari. Links opened inside another app, such as Instagram or Gmail, may not have the button you need.
+2. Tap the three lines (••• on iOS 26) next to the web address, then **Share**.
+3. Tap **View More**, or scroll down.
+4. Tap **Add to Home Screen**, keep **Open as Web App** on, then tap **Add**.
+
+If the button still isn't there, tap **Edit Actions** at the bottom of that list and add it. The icon keeps its own kits and cup progress. If the game opens with an empty strip along one edge, turn the phone upright and back again.
 
 ## Your player
 
