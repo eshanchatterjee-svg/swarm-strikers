@@ -107,6 +107,8 @@ You can also win the ball without a tackle: stay right in front of the player wh
 
 ## Goals and sound
 
+Win a match and a big comic "BOT!" fills your screen with the name of whoever you beat, then shrinks to a sticker beside the score. The loser doesn't see it.
+
 The net stretches back when the ball hits it. Each special shot wrecks it in its own way:
 
 | Shot | What happens to the net |
