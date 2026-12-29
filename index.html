@@ -256,7 +256,8 @@ const squad=t=>mp?[0,1,2,3].filter(i=>seats[i].used&&seats[i].t==t):t?[]:[0],cre
 const closest=(t,q)=>crew(t).sort((a,b)=>hypot(ctrlOf(a).x-q.x,ctrlOf(a).y-q.y)-hypot(ctrlOf(b).x-q.x,ctrlOf(b).y-q.y))[0];
 const LV=()=>mp&&(!loc()||duel())?1:SKILL[lvNow()-1],foe=t=>mp?!crew(t).length:t;
 // after a pass the passer moves on to the receiver, unless a teammate is already playing them
-function setCtrl(p,q){if(isC(q))return;let i=who(p);if(i<0)i=closest(p.t,q);if(i==null)return;if(i==cur)ctrl=q;else seats[i].ctrl=q}
+// i = the person who asked for the pass, when it wasn't the passer (a keeper's throw)
+function setCtrl(p,q,i=who(p)){if(isC(q))return;if(i<0)i=closest(p.t,q);if(i==null)return;if(i==cur)ctrl=q;else seats[i].ctrl=q}
 const personName=q=>q.av&&q.av.n||'Player '+(q.i+1),tagOf=i=>personName({av:seats[i].av,i}),mate=()=>loc()?1:four()?[0,1,2,3].find(i=>i!=cur&&here(i)&&seats[i].t==my):undefined,mateP=()=>{const i=mate();return i==null?null:ctrlOf(i)},mateCharge=()=>seats[1].charge;
 
 // ---------- audio ----------
@@ -457,6 +458,9 @@ function tutTick(dt){const L=lesson(),m=P[5],f=P[11];tut.t+=dt;if(tut.over){if((
  else{if(tut.sp&&!B.sp)tutEnd(1);tut.sp=!!B.sp}}
 const tutLine=()=>tut.card?'':tut.over?tut.over.why:lesson()?lesson().s():'';
 // the ring to run to, drawn over the pitch in both the 3D and the 2D view
+// who the keeper would throw to right now, for the person whose turn it is to be drawn
+const throwTo=()=>state=='play'&&kick<=0&&!cut&&!(tut&&(tut.card||tut.over))&&holds(ctrl.t)&&!(B.o.kt>0)?passTo(B.o,...aimK()):null;
+function throwRing(q,at,rx,ry,col){const[x,y]=at(q),k=1+sin(T*8)*.08;g.save();g.lineWidth=5;g.strokeStyle=col;g.fillStyle=col+'40';g.beginPath();g.ellipse(x,y,rx*k,ry*k,0,0,TAU);g.fill();g.stroke();g.restore()}
 function tutRing(at,rx,ry){const L=!tut.card&&!tut.over&&lesson(),m=L&&(L.ring?{x:L.ring[0],y:L.ring[1],z:0}:L.marks&&{x:P[tut.mark].x,y:P[tut.mark].y,z:0});if(!m)return;const[x,y]=at(m),q=1+sin(T*6)*.08;g.save();g.lineWidth=4;g.strokeStyle='#ffe14a';g.fillStyle='#ffe14a40';g.beginPath();g.ellipse(x,y,rx*q,ry*q,0,0,TAU);g.fill();g.stroke();g.restore()}
 
 // ---------- setup ----------
@@ -520,11 +524,12 @@ function release(p,vx,vy,vz){const v=hypot(vx,vy);B.o=null;B.lock=.22;B.last=B.k
 function shoot(p,pw,ay=0){if(p.kf)return;const gx=goalX(p.t),q0=teamDrill()?64:0,ty=320+(ay?ay*(q0||78):rnd(-1,1)*(q0||85));strike(p,pw,gx,ty,()=>{const d=hypot(gx-p.x,ty-p.y),v=560+pw*380;
  const z=p.ju>0?p.z+(p.jk>1?34:0):0,q=d/v,sp=p.ju>0?45:30;release(p,(gx-p.x)/d*v,(ty-p.y)/d*v+rnd(-sp,sp),z?cl((25-z)/q+280*q,-160,160):90+pw*70);sfx('kick');puff(p.x,p.y,5,'#fff',5)})}
 function passTo(p,ix,iy){let best,bs=-1e9;for(const q of P)if(q.t==p.t&&q!=p&&!q.gk&&q.stun<=0){const dx=q.x-p.x,dy=q.y-p.y,d=hypot(dx,dy)||1;
-  let s=-abs(d-280)*.6+(four()&&isC(q)?110:0);s+=(ix||iy)?(dx*ix+dy*iy)/d*760:dx*(p.t?-1:1)*.5;
+  // from the goal line everyone is more or less straight ahead, so a keeper's throw follows the direction held more strictly
+  const far=p.gk&&(ix||iy);let s=-abs(d-280)*(far?.35:.6)+(four()&&isC(q)&&!far?110:0);s+=(ix||iy)?(dx*ix+dy*iy)/d*(far?2200:760):dx*(p.t?-1:1)*.5;
   for(const e of P)if(e.t!=p.t&&hypot(e.x-q.x,e.y-q.y)<70)s-=120;if(s>bs){bs=s;best=q}}
  return best}
-function pass(p,ix=0,iy=0){if(p.kf)return;const best=passTo(p,ix,iy);if(!best)return shoot(p,.3);strike(p,-1,best.x+best.vx*.35,best.y+best.vy*.35,()=>{const tx=best.x+best.vx*.35,ty=best.y+best.vy*.35,d=hypot(tx-p.x,ty-p.y),v=min(780,380+d*.7);
- release(p,(tx-p.x)/d*v,(ty-p.y)/d*v,d>330?170:50);setCtrl(p,best);sfx('pass')})}
+function pass(p,ix=0,iy=0,by){if(p.kf)return;const best=passTo(p,ix,iy);if(!best)return shoot(p,.3);strike(p,-1,best.x+best.vx*.35,best.y+best.vy*.35,()=>{const tx=best.x+best.vx*.35,ty=best.y+best.vy*.35,d=hypot(tx-p.x,ty-p.y),v=min(780,380+d*.7);
+ release(p,(tx-p.x)/d*v,(ty-p.y)/d*v,d>330?170:50);setCtrl(p,best,by);sfx('pass')})}
 function windUp(p,ay=0){if(p.wu>0||p.kf)return;const air=p.ju>0;p.jp=air&&onTop(p);p.js=0;p.wu=air?(foe(p.t)?.42:.24):foe(p.t)?1.05-LV()*.08:.65;if(p.jp){puff(p.x,p.y,p.z+20,'#fff',14,240);if(!foe(p.t)){say('PERFECT JUMP!',.8);sfx('sparkle')}}p.ay=ay;charge=-1;sfx('wind')}
 // chance that the keeper stops a shot: better from far away, zero for a close unstoppable
 const saveOdds=(k,d)=>SHOTS[k].save?min(.8,SHOTS[k].save+.12+max(0,(d-450)/1300)):d>750?.5:0;
@@ -619,14 +624,25 @@ function ai(p,dt,order){const lv=LV(),dir=p.t?-1:1,own=B.o,base=foe(p.t)?178+lv*
   if(nd<75&&p.hold>.35&&random()<dt*(2+lv*.5))return pass(p);return}
  p.hold=0;
  const swarm=foe(p.t)?lv<-1?2:lv>1?4:3:3,mine=own&&own.t==p.t;
- if(!mine&&!B.sp&&order<swarm){const m=mark(),tx=m.x+(own?own.vx*.15:B.vx*.2),ty=m.y+(own?own.vy*.15:B.vy*.2);go(p,tx,ty,base+(foe(p.t)?0:12),dt);
+ if(!mine&&!B.sp&&order<swarm&&boxT()<0){const m=mark(),tx=m.x+(own?own.vx*.15:B.vx*.2),ty=m.y+(own?own.vy*.15:B.vy*.2);go(p,tx,ty,base+(foe(p.t)?0:12),dt);
   if(own&&!own.gk&&hypot(own.x-p.x,own.y-p.y)<62&&random()<dt*(foe(p.t)?1.1+lv*.45:own.wu>0?.7:2))tackle(p,own.x-p.x,own.y-p.y);return}
  if(!own&&!B.sp&&order==0)return go(p,B.x+B.vx*.2,B.y+B.vy*.2,base,dt);
- let sx=p.hx+(B.x-W/2)*.6+(mine?dir*170:0),sy=p.hy+(B.y-320)*.25;go(p,cl(sx,90,W-90),cl(sy,40,H-40),base*.9,dt)}
+ let sx=p.hx+(B.x-W/2)*.6+(mine?dir*170:0),sy=p.hy+(B.y-320)*.25;if(boxT()>=0&&inBox(sx,sy))sx=boxT()?W-BOXD-8:BOXD+8;go(p,cl(sx,90,W-90),cl(sy,40,H-40),base*.9,dt)}
 // A keeper dives when a fast ball is about to arrive out of easy reach. dd = which way and how far, -1 to 1.
 function dive(p){if(p.dv>0||B.o||hypot(B.vx,B.vy)<330||B.vx*(p.hx-W/2)<=0)return;const t=(p.x-B.x)/B.vx;if(t<0||t>.32)return;
  const o=(B.sp?B.sp.ty:B.y+B.vy*t)-p.y;if(abs(o)<16||abs(o)>120)return;p.dv=.001;p.dd=sign(o)*cl(abs(o)/60,.35,1);p.f=p.t?-1:1}
-function keeper(p,dt){dive(p);if(B.o==p){p.vx=p.vy=0;p.hold+=dt;if(p.hold>.8&&!p.dv){p.hold=0;pass(p)}return}
+// Once a keeper has caught the ball (not when it only bounces off them), everyone else runs out of that penalty box and stays out until it is thrown.
+// BOXD = how deep the box is, with room for a player. It is as wide as the painted lines.
+const BOXD=212,boxT=()=>B.o&&B.o.gk&&!demo&&state=='play'&&!drill()?B.o.t:-1,inBox=(x,y,t=boxT())=>t>=0&&(t?W-x:x)<BOXD&&y>126&&y<514;
+function leaveBox(p){if(!inBox(p.x,p.y))return;const t=boxT(),a=BOXD-(t?W-p.x:p.x),b=p.y-126,c=514-p.y,m=min(a,b,c);p.vx=m==a?(t?-240:240):0;p.vy=m==a?0:m==b?-240:240;if(p.vx)p.f=sign(p.vx)}
+function stayOut(p,x,y){if(!inBox(p.x,p.y)||inBox(x,y))return;if(!inBox(p.x,y)){p.y=y;p.vy=0}else if(!inBox(x,p.y)){p.x=x;p.vx=0}else{p.x=x;p.y=y;p.vx=p.vy=0}}
+// A keeper with people on their team keeps the ball until someone presses pass, and throws it the way they are holding.
+// After KEEP seconds the throw goes anyway. ask = a press that came while the keeper was still getting up.
+const KEEP=6,holds=t=>!!B.o&&!!B.o.gk&&B.o.t==t&&!demo&&crew(t).length>0&&canJ(),aimK=()=>{const[x,y,m]=aim();return m>.3?[x,y]:[0,0]};
+function keeper(p,dt){dive(p);if(B.o!=p)p.ask=null;else{p.vx=p.vy=0;p.hold+=dt;const mine=holds(p.t),c=mine?crew(p.t):[];
+  for(const i of c)withSeat(i,()=>{if(hit.KeyJ){hit.KeyJ=0;if(!p.kf)p.ask=[...aimK(),i]}});
+  if(p.dv||p.kf)return;if(p.ask){const a=p.ask;p.ask=null;p.hold=0;LEARN.p++;return pass(p,...a)}
+  if(p.hold>(mine?KEEP*PACE:.8)&&(mine||p.hold>2.5||!P.some(q=>!q.gk&&!q.off&&q.stun<=0&&inBox(q.x,q.y)))){p.hold=0;const a=c.map(i=>[...withSeat(i,aimK),i]).find(a=>a[0]||a[1])||[];pass(p,...a)}return}
  const lv=LV(),threat=B.x*(p.t?1:-1)>(p.t?W*.5:-W*.5);go(p,p.hx,threat?cl(B.y,GY0+12,GY1-12):320,(foe(p.t)?165+lv*14:185)*(p.dv>.4&&p.dv<.8?.75:1),dt)}
 
 // ---------- step ----------
@@ -653,14 +669,14 @@ function step(dt){T+=dt;if(msgT>0)msgT-=dt;shake*=Math.pow(.9,dt*60);
     if(B.o&&B.o.t!=p.t&&!B.o.gk&&hypot(B.o.x-p.x,B.o.y-p.y)<34){const o=B.o;knock(o,sign(p.vx),0,.45);sfx('bonk');o.stun=DOWN*PACE;o.dn=1;B.vx=p.vx*.5;B.vy=rnd(-150,150);B.vz=120;B.last=p;power[p.t]=min(100,power[p.t]+12);shake=5}}
    else if(p.wu>0){if(B.o!=p)p.wu=0;else{{const k=Math.pow(.88,dt*60);p.vx*=k;p.vy*=k}p.f=p.t?-1:1;puff(p.x,p.y,p.z+10,SHOTS[p.shot].col,2,130);p.wu-=rt;if(p.wu<=0)special(p,p.ay)}}
    else if(p.gk){if(p.t&&tut&&lesson().gkY)go(p,p.x,p.y,0,dt);else keeper(p,dt)}else if(isC(p)&&!demo)withSeat(who(p),()=>human(p,rt));else if(p.t&&drill())(lesson().team?teamFoe:tutFoe)(p,dt);else if(!p.t&&tut&&(teamDrill()||lesson().k=='stop'))teamMate(p,dt);else ai(p,dt,p.ord)}
-  p.x=cl(p.x+p.vx*dt,8,W-8);p.y=cl(p.y+p.vy*dt,8,H-8);p.run+=hypot(p.vx,p.vy)*dt*.06}
+  const x0=p.x,y0=p.y,walk=!p.gk&&p.stun<=0;if(walk&&p.slide<=0)leaveBox(p);p.x=cl(p.x+p.vx*dt,8,W-8);p.y=cl(p.y+p.vy*dt,8,H-8);if(walk)stayOut(p,x0,y0);p.run+=hypot(p.vx,p.vy)*dt*.06}
  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,d=hypot(dx,dy);if(d<24&&d>0&&!a.gk&&!b.gk){const m=(24-d)/2/d;a.x-=dx*m;a.y-=dy*m;b.x+=dx*m;b.y+=dy*m}}
  block(rt);ball(dt,pit);if(tut)tutTick(rt);if(tut&&tut.card)return;if(state=='play'||state=='goal')record(rt);clearHits();
  cam+=(cl(B.x-480+(B.o?B.o.f*70:0),-60,W-900)-cam)*min(1,dt*5)}
 function pickCtrl(dt,i){const t=mp?seats[i].t:0;swT-=dt;if(i&&msgT>0)msgT-=dt;
  // whoever is nearest takes over a computer teammate who gets the ball; if a person has it, the other keeps their own player
  if(B.o&&B.o.t==t&&!B.o.gk){if(!isC(B.o)&&closest(t,B.o)==i)ctrl=B.o;return}
- if(tut&&lesson()&&lesson().team&&!(ctrl.stun>0))return;
+ if((holds(t)||tut&&lesson()&&lesson().team)&&!(ctrl.stun>0))return;
  // two on a team: only the one nearer the ball is moved automatically, unless the other is stunned or out of view
  if(four()&&!(ctrl.stun>0)&&closest(t,B)!=i&&hypot(ctrl.x-B.x,ctrl.y-B.y)<560)return;
  if(ctrl.stun>0||(swT<=0&&!(B.last&&B.last.t==t&&!B.o)&&!demo)){let b=ctrl,bd=ctrl.stun>0?1e9:hypot(ctrl.x-B.x,ctrl.y-B.y)-70;for(const p of P)if(p.t==t&&!p.gk&&p.stun<=0&&!isC(p)){const d=hypot(p.x-B.x,p.y-B.y);if(d<bd){bd=d;b=p}}if(b!=ctrl){ctrl=b;charge=-1}}}
@@ -690,7 +706,7 @@ function human(p,dt){const[ix,iy,m]=aim();if(m>.3)LEARN.m+=dt;
   if(p.ju>0&&(hit.KeyK||charge>=0&&!K.KeyK)){charge=-1;LEARN.s++;return airShot(p,ix,ay)}
   if(hit.KeyK)charge=0;if(charge>=0){charge+=dt;
    if(!K.KeyK){const q=charge;charge=-1;LEARN.s++;shoot(p,min(1,q/.6),sign(abs(iy)>.3?iy:0))}}}
- else{charge=-1;if(hit.KeyK&&!B.sp){let dx=ix,dy=iy;if(hypot(B.x-p.x,B.y-p.y)<110||!m){const m=mark();dx=m.x-p.x;dy=m.y-p.y}LEARN.t++;tackle(p,dx,dy)}
+ else{charge=-1;if(hit.KeyK&&!B.sp&&!holds(p.t)){let dx=ix,dy=iy;if(hypot(B.x-p.x,B.y-p.y)<110||!m){const m=mark();dx=m.x-p.x;dy=m.y-p.y}LEARN.t++;tackle(p,dx,dy)}
   change(p,ix,iy)}}
 // the crowd gasps when a shot is saved or just misses, at most once every 2.5 seconds
 let gaspT=-9;function gasp(){if(T-gaspT<2.5&&T>=gaspT)return;gaspT=T;sfx('ooh')}
@@ -796,7 +812,7 @@ function draw(){if(V)return draw3();g.setTransform(1,0,0,1,0,0);g.fillStyle='#0b
  if(state=='goal'&&party&&party.t>.6)goalBoard(TM(0),TM(1));else if(msgT>0&&!cut)txt(msg,480,250,46,'#ffe14a');
  if(cut)cutin();
  if(state=='end'){g.fillStyle='#0b1020d8';g.fillRect(0,0,960,540);const w=score[0]>score[1]||duel();txt(duel()?winner().toUpperCase():w?(endWin()?'CHAMPIONS!':'VICTORY!'):'DEFEATED',480,210,64,w?'#ffe14a':'#ff6b9d');txt(score[0]+' - '+score[1],480,280,40);txt(endHint(w),480,350,20,'#5fd8ff');txt(kitLine(),480,390,16,'#ffe14a');endBot()}
- if(state=='play')txt('Tackles '+floor(tk[my]),20,440,13,'#fff','left');if(tut&&!cut){tutRing(p=>[sx(p.x),sy(p.y)],34,18);if(hint())txt(hint(),480,420,17,'#ffe14a')}if(paused){g.fillStyle='#0b1020b0';g.fillRect(0,0,960,540);txt('PAUSED '+pauseSec,480,280,56)}}
+ if(state=='play')txt('Tackles '+floor(tk[my]),20,440,13,'#fff','left');{const q=throwTo();if(q)throwRing(q,p=>[sx(p.x),sy(p.y)],34,18,'#7dff9b')}if(tut&&!cut){tutRing(p=>[sx(p.x),sy(p.y)],34,18);if(hint())txt(hint(),480,420,17,'#ffe14a')}if(paused){g.fillStyle='#0b1020b0';g.fillRect(0,0,960,540);txt('PAUSED '+pauseSec,480,280,56)}}
 const winner=()=>'Player '+(score[0]>score[1]?1:2)+' wins!';
 function cutin(){const s=cut.s,q=min(1,(.85-cut.t)*7);g.fillStyle='#0b1020aa';g.fillRect(0,0,960,540);g.save();g.translate(480,270);g.rotate(-.07);g.fillStyle=s.col;g.fillRect(-560,-95*q,1120,190*q);g.fillStyle='#10142a';g.fillRect(-560,-85*q,1120,170*q);g.beginPath();g.rect(-560,-85*q,1120,170*q);g.clip();
  for(let i=0;i<34;i++){g.fillStyle=i%2?s.col+'55':'#ffffff22';g.fillRect(560-((i*97+T*1900)%1300),-85+(i*31%170),150,3)}
@@ -1337,6 +1353,8 @@ function draw3(){V.render();g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,960,540)
  if(state=='play'){const[x,y]=V.scr(ctrl,0);t3o(loc()?'Player '+(i+1):NAMES[P.indexOf(ctrl)]||'',x,y+24,16,loc()?i?P2COL:'#ffe14a':'#fff','center',5);if(charge>=0){pan(x-29,y+29,58,10,INK,5);pan(x-27,y+31,54*min(1,charge/.55),6,charge>.55&&power[my]>=100?sh.col:'#fff',3)}}
  if(state=='play'&&kick<=0&&B.o==ctrl&&!(ctrl.wu>0)&&power[my]>=100&&!(drill()&&(lesson().k=='air'&&!(ctrl.ju>0&&onTop(ctrl))||lesson().first&&!tut.passed))){const[x,y]=V.scr(ctrl,8.6),yy=max(80,y),tx=touchy()?'Tap SPECIAL!':Cap(kn2('Space'))+': special!',w=(g.font=face(16,800),max(138,g.measureText(tx).width+26))+sin(T*8)*4;box(x-w/2,yy-20,w,28,sh.col,14);t3(tx,x,yy,16,INK,'center',800)}
  if(tut)tutRing(p=>V.scr(p,0),30,13);
+ if(kick<=0&&!cut&&!(tut&&tut.over)&&ctrl.stun<=0&&inBox(ctrl.x,ctrl.y))tag(ctrl,8.6,'Out of the box!','#ffb0a6',140);
+ {const q=throwTo(),col=loc()&&i?P2COL:'#7dff9b';if(q){throwRing(q,p=>V.scr(p,0),34,15,col);tag(q,8.6,touchy()?'Tap PASS':Cap(loc()?actKey('pass',0,i):kn2('J'))+': pass here',col,90)}}
  if(state=='play'&&B.o&&B.o.t!=my&&B.o.wu>0&&!(drill()&&lesson().k!='wind'))tag(B.o,8.6,tk[my]<1?'No tackles left!':touchy()?'Tap SHOOT to tackle!':saveKey(my)+': tackle to stop it!',sin(T*20)>0?'#ff5a4a':'#ffb0a6',184);
  if(state=='play'&&B.sp&&B.sp.t!=my&&(loc()?crew(my):[cur]).some(j=>!(B.sp.tried&1<<j))){const s=B.sp,go=s.left<s.win;if(!s.sv)tag(P[my*6],8,'Block its path!','#ffb0a6',140);else{const w=go?150:120;tag(P[my*6],8,go?touchy()?'Tap SHOOT NOW!':saveKey(my)+': SAVE NOW!':'Get ready...',go?'#5dff8f':'#ffe14a',w)}}
  const nt=notes[i];if(loc()&&nt&&nt.t>T&&state=='play')tag(ctrl,8.6,nt.m[0]+nt.m.slice(1).toLowerCase(),i?P2COL:'#ffe14a',60);
@@ -1470,7 +1488,7 @@ function applySnap(a,b,t,ex){const n=t<.5?a:b;if(rival!=nat(b.r)||home!=nat(b.hm
  cut=n.ct&&P[n.ct[1]]&&P[n.ct[1]].shot?{t:num(n.ct[0],0,CUT),p:P[n.ct[1]],s:SHOTS[P[n.ct[1]].shot]}:null;if(!cut){B.tr.push([B.x,B.y,B.z]);if(B.tr.length>16)B.tr.shift()}}
 // A guest sees their new player at once instead of after a trip to the host and back. guess = that pick, sent along with the press (w)
 // and kept on screen until a snapshot shows the host has handled input number q; then the host's answer counts.
-function guessPick(){const L=snaps[snaps.length-1],u=L&&L.u[cur];press.w=0;if(!u||u.length<6||state!='play'||paused||kick>0||cut||B.o==ctrl)return;
+function guessPick(){const L=snaps[snaps.length-1],u=L&&L.u[cur];press.w=0;if(!u||u.length<6||state!='play'||paused||kick>0||cut||B.o==ctrl||holds(ctrl.t))return;
  const[x,y]=aim(),q=choose(ctrl,x,y);if(q){press.w=P.indexOf(q)+1;guess={i:press.w-1,q:seq+1,end:performance.now()+1500};ctrl=q;charge=-1}}
 // A guest's own player answers their keys at once: me runs the same rules as human() on the guest's screen, ahead of the host's delayed picture.
 // Each input remembers where me was (posAt). When a snapshot says which input the host has handled, the gap between the two is closed gently.
@@ -1488,11 +1506,11 @@ function ownPlayer(dt,h){const L=snaps[snaps.length-1],u=L.u[cur]||[],p=ctrl,i=P
     if(mine){if(h.KeyJ){const b=passTo(p,ix,iy);if(b)swing(-1,b.x+b.vx*.35,b.y+b.vy*.35)}
      else if(me.ju>0){if(h.KeyK||me.ch>=0&&!K.KeyK){me.jk=ix*(t?-1:1)<-.3?2:1;swing(.5+.5*cl(1-abs(me.vz)/JV,0,1),goalX(t),320+ay*78)}}
      else{if(h.KeyK)me.ch=0;if(me.ch>=0){me.ch+=dt;if(!K.KeyK)swing(min(1,me.ch/.6),goalX(t),320+ay*78)}}}
-    else{me.ch=-1;if(h.KeyK&&!B.sp&&!me.ju&&me.cd<=0&&tk[t]>=1){let x=ix,y=iy;if(hypot(B.x-me.x,B.y-me.y)<110||!m){const g=mark();x=g.x-me.x;y=g.y-me.y}const d=hypot(x,y)||1;me.slide=.32;me.up=0;me.cd=1.15;me.vx=x/d*430;me.vy=y/d*430;me.f=sign(x)||me.f;me.act={q,ju:0}}}}}
+    else{me.ch=-1;if(h.KeyK&&!B.sp&&!holds(t)&&!me.ju&&me.cd<=0&&tk[t]>=1){let x=ix,y=iy;if(hypot(B.x-me.x,B.y-me.y)<110||!m){const g=mark();x=g.x-me.x;y=g.y-me.y}const d=hypot(x,y)||1;me.slide=.32;me.up=0;me.cd=1.15;me.vx=x/d*430;me.vy=y/d*430;me.f=sign(x)||me.f;me.act={q,ju:0}}}}}
   // the host turned the move down (no tackles left, for example)
   if(me.act&&u[5]>=me.act.q){if(me.act.ju){if(!(num(s[17])>0))me.ju=me.z=me.vz=me.jk=0}else if(!(num(s[7])>0))me.slide=0;me.act=null}
   const g=dt*PACE;if(me.ju>0){me.ju+=g;me.z+=me.vz*g;me.vz-=JG*g;if(me.z<=0)me.z=me.vz=me.ju=me.jk=0}if(me.slide>0){me.slide-=g;if(me.slide<=0){me.slide=0;me.up=UP}}
-  me.x=cl(me.x+me.vx*g,8,W-8);me.y=cl(me.y+me.vy*g,8,H-8);me.run+=hypot(me.vx,me.vy)*g*.06;
+  const x0=me.x,y0=me.y;if(me.slide<=0)leaveBox(me);me.x=cl(me.x+me.vx*g,8,W-8);me.y=cl(me.y+me.vy*g,8,H-8);stayOut(me,x0,y0);me.run+=hypot(me.vx,me.vy)*g*.06;
   const at=posAt.get(u[5]);if(at&&u[0]==i&&me.n!=L.n){me.ex=num(s[0])-at[0];me.ey=num(s[1])-at[1];for(const k of posAt.keys())if(k<u[5])posAt.delete(k)}me.n=L.n;
   {const c=hypot(me.ex,me.ey)<150?1-Math.exp(-6*dt):1,x=me.ex*c,y=me.ey*c;me.ex-=x;me.ey-=y;me.x+=x;me.y+=y;for(const a of posAt.values()){a[0]+=x;a[1]+=y}}
   shift[i]=[me.x-p.x,me.y-p.y];for(const k of['vx','vy','vz','z','f','run','ju','slide','up'])p[k]=me[k];if(!kt)p.jk=me.jk;charge=mine?me.ch:-1;
