@@ -22,7 +22,7 @@ A 3D football game for the browser with wild special shots: bending bananas, fly
 
 On a computer, choose **Controls** on the first screen to change any of these except Enter. Each action has a main key and an alternate, and either can be a key or a mouse button. If you pick a key that is already in use, the two swap. Hints and the tutorial show the keys you chose. Your choices are saved in your browser. The rest of this page uses the default keys.
 
-Touch buttons appear on phones and tablets.
+Touch buttons appear on phones and tablets. If you start a match with a phone held upright, the game asks you to turn it sideways. You can still choose to play upright.
 
 ## Keeper passes
 
@@ -150,7 +150,7 @@ A goal rings like a coin, a little higher with each one your team scores, and th
 
 ## Swarm Cup
 
-A knockout cup for one player: quarter-final, semi-final and final against the other nations. The quarter-final is one level easier than the level you pick and the final is one level harder. Your cup is saved after every match, so you can come back to it later.
+A knockout cup for one player: quarter-final, semi-final and final against the other nations. The quarter-final is one level easier than the level you pick and the final is one level harder. Your cup is saved as you play, so you can come back to it later, even if the page closes in the middle of a match: that match carries on from the same score and clock. Choosing Leave match in a cup match counts as a loss, and the game asks you first.
 
 ## Kits
 
