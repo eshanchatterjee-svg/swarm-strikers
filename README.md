@@ -20,6 +20,10 @@ A 3D football game for the browser with wild special shots: bending bananas, fly
 
 Touch buttons appear on phones and tablets.
 
+## Tutorial
+
+Tap Tutorial on the first screen for eight short lessons against one opponent: move, shoot, use a special shot, win the ball, stop a special shot in all three ways, then a one-on-one where the first goal wins. The lessons repeat until you get them right, and any step can be skipped.
+
 ## Full screen
 
 Tap Full screen at the top right, or press F. On an iPhone, use Share, then Add to Home Screen, and open the game from its icon, because iPhone browsers don't let web pages go full screen. The icon keeps its own kits and cup progress.
@@ -71,7 +75,13 @@ All eight are invented, and the jerseys are original designs. Each has two speci
 
 There are nine. Six can be saved by the keeper if you press K at the right moment. Drill Breaker, Phoenix Dive and Mega Boulder are too strong for the keeper from close range.
 
-Defenders run into the path of a shot. Anyone close to the shooter gets blown away, but a player further off can block it, and you can always tackle the shooter while they wind up.
+There are three ways to stop one:
+
+1. **Tackle early.** The shooter needs about a second to wind up. Press K close to them before they let go. This works on every shot.
+2. **Save it.** Press K when the sign over your keeper turns green. You get one try, and too early counts.
+3. **Block it.** Put a player in its path, well back from the shooter. Anyone close to the shooter gets blown away. The further the shot has flown, the better the chance: 65% to 100% for most shots, and about 45% to 70% for the three strongest.
+
+Your teammates also run into the path of a shot by themselves.
 
 ## How it works
 
