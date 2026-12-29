@@ -4,7 +4,7 @@ A 3D football game for the browser with wild special shots: bending bananas, fly
 
 **Play it: https://eshanchatterjee-svg.github.io/swarm-strikers/**
 
-![A special shot flying through the defence](screenshot.jpg)
+![A cartoon football match in front of a packed stadium](screenshot.jpg)
 
 ## Controls
 
@@ -108,6 +108,7 @@ Your teammates also run into the path of a shot by themselves.
 
 - One HTML file, with no build step. The players, stadium and shots are all generated in code.
 - 3D graphics use [three.js](https://threejs.org/) (MIT licence).
+- The fonts, [Lilita One](https://fonts.google.com/specimen/Lilita+One) and [Nunito](https://fonts.google.com/specimen/Nunito), are built into `index.html` (SIL Open Font License 1.1).
 - In an online match, the browser of whoever made the room runs the game and sends its state to the others over WebRTC. [Supabase](https://supabase.com/) Realtime connects them through the room code, and carries the match if a direct connection isn't possible.
 - The Supabase key in the code is the publishable one, which is meant to be public. The project has no tables and stores no player data.
 
