@@ -45,7 +45,7 @@ Use Create your player to choose a name, skin tone, hair, beard and boots for yo
 
 ## Tackles
 
-Each team can hold three tackles and gets one back every five seconds. The dots above each team's name show how many are left.
+Each team can hold three tackles and gets one back every five seconds. The dots above each team's name show how many are left. A tackled player falls and stays down for 1.5 seconds before they can play again.
 
 You can also win the ball without a tackle: stay right in front of the player who has it for half a second (computer players need three quarters of a second). It doesn't work from behind or the side, or while they wind up a special shot.
 
