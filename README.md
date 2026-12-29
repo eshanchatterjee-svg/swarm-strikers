@@ -24,6 +24,12 @@ On a computer, choose **Controls** on the first screen to change any of these ex
 
 Touch buttons appear on phones and tablets.
 
+## Keeper passes
+
+When your keeper has the ball, they hold it until you press pass. Hold a direction to choose who gets it: a ring and a sign show the teammate it will go to. After 6 seconds the keeper passes anyway, the way you are holding.
+
+When either keeper catches the ball, every other player leaves that penalty box and stays out until it is passed. A ball that only bounces off the keeper doesn't count.
+
 ## Game controllers
 
 Connect a controller by cable or Bluetooth and press any button on it. Xbox, PlayStation and Nintendo controllers show their own button names, and hints and the tutorial follow whatever you used last.
