@@ -1,6 +1,6 @@
 # Swarm Strikers
 
-A 3D football game for the browser with wild special shots: bending bananas, flying fish, giant boulders. Play the computer, or send your friends a room code and play online, 1 v 1 or 2 v 2.
+A 3D football game for the browser with wild special shots: bending bananas, flying fish, giant boulders. Play the computer, share one laptop with a friend, or send your friends a room code and play online, 1 v 1 or 2 v 2.
 
 **Play it: https://eshanchatterjee-svg.github.io/swarm-strikers/**
 
@@ -53,7 +53,13 @@ Computer rivals jump for special shots too, more often on higher levels.
 
 ## Tutorial
 
-Tap Tutorial on the first screen for ten short lessons against one opponent: move, shoot, use a special shot, jump and shoot, time a perfect jump, win the ball, stop a special shot in all three ways, then a one-on-one where the first goal wins. The lessons repeat until you get them right, and any step can be skipped.
+Tap Tutorial on the first screen and pick a course:
+
+- **One on one:** ten short lessons against one opponent. Move, shoot, use a special shot, jump and shoot, time a perfect jump, win the ball, stop a special shot in all three ways, then a one-on-one where the first goal wins.
+- **Team defence:** six lessons. Change to the player nearest the ball, choose who you change to, make a sliding tackle, change then tackle, follow a pass, then win the ball twice from three attackers.
+- **Team offence:** six lessons. Pass, choose who you pass to, place a normal shot past the keeper, pass then shoot, get free for a special shot, then score against two defenders and a keeper.
+
+Lessons repeat until you get them right, and any step can be skipped.
 
 ## Full screen
 
@@ -62,6 +68,26 @@ Tap Full screen at the top right, or press F. On an iPhone, use Share, then Add 
 ## Your player
 
 Use Create your player to choose a name, skin tone, hair, beard and boots for your team's star, the one with the unstoppable shot. Your friend sees your player in online matches.
+
+## Two players on one laptop
+
+Choose **Same laptop** on the first screen, then play against each other, or on the same team against the computer. It needs a keyboard, so it isn't offered on phones.
+
+| Action | Player 1 | Player 2 |
+|---|---|---|
+| Move | WASD | Arrows |
+| Pass, or switch player | F | K |
+| Shoot, tackle, or save a special shot | G | L |
+| Jump | R | I |
+| Special shot | T | O |
+
+P pauses for both, as often as you like. Change any of the keys under **Change keys**, or under Controls; they are kept apart from the one-player keys. Player 1's ring is yellow and Player 2's is blue. The camera steps back when the two of you are far apart.
+
+With a game controller connected, Player 2 can use it instead of the keyboard. Connect a second one and it plays as Player 1, so nobody has to share the keyboard.
+
+Some keyboards can't register many keys at once. If a press is missed, try different keys for one of the players.
+
+On the same team, you share the power bar and tackles. Matches against each other count as finished matches towards kits, but not as wins or goals.
 
 ## 2 v 2 online
 
