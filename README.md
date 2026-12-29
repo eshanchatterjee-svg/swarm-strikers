@@ -151,18 +151,18 @@ Before a match against the computer, choose a level from 1 (Beginner) to 5 (Lege
 
 ## Nations
 
-All eight are invented, and the jerseys are original designs. Each has two special shots that can be saved and one player with a shot that can't.
+All eight are invented, and the jerseys are original designs. Each has its own headgear, two special shots that can be saved and one player with a shot that can't. A player you made in Create your player wears no headgear, so their hair shows.
 
-| Nation | Shots |
-|---|---|
-| Solmara | Flying Fish, Banana Bender, Phoenix Dive |
-| Plateva | Ghost Warp, Banana Bender, Drill Breaker |
-| Brithmoor | Flying Fish, Tornado Spin, Mega Boulder |
-| Valdorenne | Ghost Warp, Triple Mirage, Phoenix Dive |
-| Eisenvarn | Tornado Spin, Zigzag Bolt, Drill Breaker |
-| Torrevanza | Banana Bender, Triple Mirage, Mega Boulder |
-| Niharu | Flying Fish, Ghost Warp, Drill Breaker |
-| Okavira | Zigzag Bolt, Triple Mirage, Phoenix Dive |
+| Nation | Headgear | Shots |
+|---|---|---|
+| Solmara | Shark fin cap | Flying Fish, Banana Bender, Phoenix Dive |
+| Plateva | Silver wings | Ghost Warp, Banana Bender, Drill Breaker |
+| Brithmoor | Rain hat | Flying Fish, Tornado Spin, Mega Boulder |
+| Valdorenne | Paper boat | Ghost Warp, Triple Mirage, Phoenix Dive |
+| Eisenvarn | Miner's helmet | Tornado Spin, Zigzag Bolt, Drill Breaker |
+| Torrevanza | Sun hat | Banana Bender, Triple Mirage, Mega Boulder |
+| Niharu | Giant blossom | Flying Fish, Ghost Warp, Drill Breaker |
+| Okavira | Lightning crest | Zigzag Bolt, Triple Mirage, Phoenix Dive |
 
 ## Special shots
 
