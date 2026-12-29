@@ -221,8 +221,9 @@ const SFX={
  kick(){tn(170,.16,{to:48,v:.85,a:.002});ns(.05,{f:1900,v:.7,a:.001})},
  pass(){tn(210,.1,{to:80,v:.5,a:.002});ns(.035,{f:1500,v:.4,a:.001})},
  jump(){tn(190,.2,{to:470,v:.22,a:.01,w:'triangle'});ns(.12,{f:900,to:1700,v:.3,a:.02})},
- slide(){ns(.4,{f:2600,to:500,v:1.3,a:.03,q:.7});ns(.32,{f:240,to:110,v:.7,a:.02,w:'lowpass'})},
- thud(){tn(120,.24,{to:38,v:1,a:.002});ns(.14,{f:900,to:250,v:1.1,a:.002,w:'lowpass'});ns(.06,{f:2800,v:.7,a:.001})},
+ // tackles are low and earthy, so they can't be mistaken for the bright ching of a goal: a scrape along the turf, then a crunch if it lands
+ slide(){ns(.3,{f:520,to:150,v:1.5,a:.02,w:'lowpass'});for(let i=0;i<6;i++)ns(.03,{f:rnd(350,800),v:.8,at:.02+i*.04+rnd(0,.015),a:.002,q:1.5})},
+ thud(){tn(120,.26,{to:36,v:1.1,a:.002});ns(.16,{f:800,to:200,v:1.2,a:.002,w:'lowpass'});tn(330,.09,{to:170,v:.4,w:'triangle',a:.001});for(let i=0;i<3;i++)ns(.035,{f:rnd(600,1100),v:.9,at:.03+i*.035,a:.001,q:2})},
  steal(){tn(230,.1,{to:90,v:.5,a:.002});tn(620,.14,{to:930,v:.14,at:.05,w:'triangle'})},
  whistle(){pea(0,.42)},fulltime(){pea(0,.3);pea(.42,.3);pea(.84,.95)},
  save(){ns(.08,{f:1300,v:1.4,a:.001});tn(150,.15,{to:60,v:.8,a:.002})},
@@ -234,7 +235,14 @@ const SFX={
  pops(){for(let i=0;i<9;i++){const f=rnd(320,620);tn(f,.09,{to:f*2.4,v:.2,at:.02+i*.055+rnd(0,.02),pan:rnd(-.6,.6)})}},
  splash(){ns(.7,{f:900,mid:2600,to:500,v:1.5,a:.01,q:.5});for(let i=0;i<8;i++){const f=rnd(400,1100);tn(f,.07,{to:f*1.9,v:.12,at:.2+i*.09,pan:rnd(-.6,.6)})}},
  crumble(){tn(70,.8,{to:26,v:.9,a:.002});ns(.7,{f:1500,to:160,v:1.2,a:.002,w:'lowpass'});for(let i=0;i<8;i++){const at=.12+i*.1+rnd(0,.05);tn(rnd(90,170),.1,{to:45,v:.4,at});ns(.06,{f:rnd(500,1400),v:.7,at,a:.002})}},
- goal(){SFX.net();[523,659,784,1047].forEach((f,i)=>{for(const m of [1,1.005])tn(f*m,.5,{w:'triangle',v:.09,at:.1+i*.11})})},
+ // coin: two strikes of a metal disc, whose overtones are not whole multiples, then loose change settling
+ coin(){for(const[f,at,d,v]of[[1480,0,.16,.14],[2217,.085,1.1,.18]])for(const[m,k]of[[1,1],[1.004,.5],[2.76,.35],[5.4,.12]])tn(f*m,d/Math.sqrt(m),{v:v*k,at,a:.002});ns(.03,{f:6500,v:.35,a:.001,at:.085,q:1.5});for(let i=0;i<5;i++)tn(rnd(3600,5600),.13,{v:.045,at:.24+i*.075+rnd(0,.03),a:.001,pan:rnd(-.5,.5)})},
+ // cheer: a wide roar, voices shouting "yeah" through mouth-shaped filters, clapping and a few whistles
+ cheer(){for(const pan of [-.6,.6]){ns(3.6,{f:480,mid:850,to:600,v:1.1,a:.4,q:.8,pan,at:.1});ns(3.2,{f:1100,mid:1800,to:1200,v:.7,a:.5,q:.9,pan:-pan,at:.15})}
+  for(const[f,v]of[[720,1.5],[1250,1]]){const b=ac.createBiquadFilter(),g=ac.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=3;g.gain.value=v;b.connect(g).connect(out);for(let i=0;i<9;i++){const p=rnd(170,430);tn(p,rnd(1.1,2.3),{mid:p*rnd(1.2,1.45),to:p*.8,w:'sawtooth',v:.075,a:.12,at:.1+rnd(0,.7),vib:p*.02,vr:rnd(4,7),bus:b})}}
+  for(let i=0;i<45;i++)ns(.025,{f:rnd(1100,2400),v:rnd(.15,.45),a:.001,at:rnd(.7,3.4),q:1.6,pan:rnd(-.9,.9)});
+  for(const at of [.55,1.3,2])tn(rnd(1500,1800),.4,{mid:rnd(2300,2700),to:1900,v:.035,a:.04,at:at+rnd(0,.2),pan:rnd(-.8,.8)})},
+ goal(){SFX.coin();ns(.16,{f:900,to:400,v:.6,a:.004});SFX.cheer()},
  party(){tn(330,.3,{to:660,v:.1,w:'triangle'})},
  replay(){ns(.45,{f:400,to:5000,v:.8,a:.3,q:2});tn(300,.4,{to:1500,v:.06,w:'sawtooth',a:.2})},
  // one signature sound per special shot

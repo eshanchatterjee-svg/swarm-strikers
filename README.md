@@ -79,7 +79,7 @@ It is back up for the next kick-off.
 
 The scorer celebrates with a knee slide, backflips, flying kicks or an aeroplane run, behind a scoreboard with the score and the scorer's name. Then the goal is replayed in slow motion. Either can be skipped; in online matches both teams have to agree.
 
-Every sound is generated in code, including a signature sound for each special shot.
+A goal rings like a coin and the crowd cheers. Tackles make a low scrape along the turf, with a crunch when they land. Every sound is generated in code, including a signature sound for each special shot.
 
 ## Swarm Cup
 
