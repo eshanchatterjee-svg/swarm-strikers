@@ -293,7 +293,7 @@ function kickoff(team){
 function say(m,t){msg=m;msgT=t;if(mp&&!inHuman){seat1.msg=m;seat1.msgT=t}}
 const goalX=t=>t?0:W;
 function puff(x,y,z,col,n=10,s=160){if(mp&&mp.host&&n>2)events.push(['p',Math.round(x),Math.round(y),Math.round(z),col,n,Math.round(s)]);for(let i=0;i<n&&fx.length<500;i++){const a=random()*TAU;fx.push({x,y,z,vx:cos(a)*s*random(),vy:sin(a)*s*random(),vz:random()*s,l:rnd(.3,.8),col,r:rnd(2,5)})}}
-function knock(p,dx,dy,pow){if(p.wu>0){p.wu=0;power[p.t]=45;say(p.t||mp?'SPECIAL STOPPED!':'THEY STOPPED IT!',1.1)}if(B.o==p){B.o=null;B.lock=.15}p.stun=.7+pow*.9;p.vx=dx*300*pow;p.vy=dy*300*pow;p.vz=230*pow;p.slide=p.kt=p.dv=p.up=p.ju=p.jk=p.js=0;p.kf=null;p.hold=0;if(p==ctrl)charge=-1;puff(p.x,p.y,20,'#fff',8);sfx('thud')}
+function knock(p,dx,dy,pow){if(p.wu>0){p.wu=0;power[p.t]=45;say(p.t||mp?'SPECIAL STOPPED!':'THEY STOPPED IT!',1.1)}if(B.o==p){B.o=null;B.lock=.15}p.stun=.7+pow*.9;p.dn=0;p.vx=dx*300*pow;p.vy=dy*300*pow;p.vz=230*pow;p.slide=p.kt=p.dv=p.up=p.ju=p.jk=p.js=0;p.kf=null;p.hold=0;if(p==ctrl)charge=-1;puff(p.x,p.y,20,'#fff',8);sfx('thud')}
 
 // ---------- jumping ----------
 // ju = time since take-off, 0 on the ground. jk = the move being played: 1 volley, 2 overhead kick, 3 header. js = when a computer player plans to shoot.
@@ -316,8 +316,9 @@ const HITP=.1,HITS=.15,hitAt=p=>p.kw<0?HITP:HITS,KEND=.36;
 const STRIDE=.84;
 function strike(p,w,x,y,f){p.kt=.001;p.kw=w;p.ka=atan2(y-p.y,x-p.x);p.kf=f;p.up=0}
 // DIVE = a keeper's whole dive, landing and getting back up. UP = getting up after a slide tackle (looks only, it doesn't slow anyone down).
-const DIVE=1.1,UP=.45;
-function moves(p,dt){if(p.up>0)p.up=max(0,p.up-dt);if(p.dv>0){p.dv+=dt;if(p.dv>=DIVE)p.dv=0}
+// DOWN = seconds a tackled player lies on the ground before they can play again. dn marks that fall; they get up once it ends.
+const DIVE=1.1,UP=.45,DOWN=1.5;
+function moves(p,dt){if(p.dn&&p.stun<=0){p.dn=0;p.up=UP}if(p.up>0)p.up=max(0,p.up-dt);if(p.dv>0){p.dv+=dt;if(p.dv>=DIVE)p.dv=0}
  if(p.kt>0){if(p.kf&&(B.o!=p||p.stun>0)){p.kt=0;p.kf=null;return}p.kt+=dt;if(p.kf&&p.kt>=hitAt(p)){const f=p.kf;p.kf=null;f()}if(p.kt>hitAt(p)+KEND){p.kt=0;if(!p.ju)p.jk=0}}}
 // where defenders aim when someone has the ball: steady, unlike the ball itself, which rolls ahead between touches
 const mark=()=>B.o?{x:B.o.x+B.o.f*17,y:B.o.y+3}:B;
@@ -430,7 +431,7 @@ function step(dt){T+=dt;if(msgT>0)msgT-=dt;shake*=Math.pow(.9,dt*60);
  for(const p of P){if(p.off)continue;p.cd-=rt;moves(p,rt);
   if(p.stun>0){p.stun-=dt;p.z+=p.vz*dt;p.vz-=700*dt;if(p.z<=0){p.z=0;p.vz=0;p.vx*=1-min(1,5*dt);p.vy*=1-min(1,5*dt)}}
   else{if(p.ju>0)airborne(p,dt);else p.z=max(0,p.z-300*dt);if(p.slide>0){p.slide-=dt;if(p.slide<=0)p.up=UP;if(random()<.5)puff(p.x,p.y,0,pit.c2,1,40);
-    if(B.o&&B.o.t!=p.t&&!B.o.gk&&hypot(B.o.x-p.x,B.o.y-p.y)<34){const o=B.o;knock(o,sign(p.vx),0,.45);B.vx=p.vx*.5;B.vy=rnd(-150,150);B.vz=120;B.last=p;power[p.t]=min(100,power[p.t]+12);shake=5}}
+    if(B.o&&B.o.t!=p.t&&!B.o.gk&&hypot(B.o.x-p.x,B.o.y-p.y)<34){const o=B.o;knock(o,sign(p.vx),0,.45);o.stun=DOWN*PACE;o.dn=1;B.vx=p.vx*.5;B.vy=rnd(-150,150);B.vz=120;B.last=p;power[p.t]=min(100,power[p.t]+12);shake=5}}
    else if(p.wu>0){if(B.o!=p)p.wu=0;else{{const k=Math.pow(.88,dt*60);p.vx*=k;p.vy*=k}p.f=p.t?-1:1;puff(p.x,p.y,p.z+10,SHOTS[p.shot].col,2,130);p.wu-=rt;if(p.wu<=0)special(p,p.ay)}}
    else if(p.gk)keeper(p,dt);else if(isC(p)&&!demo)withSeat(p.t,()=>human(p,rt));else if(p.t&&drill())tutFoe(p,dt);else ai(p,dt,p.ord)}
   p.x=cl(p.x+p.vx*dt,8,W-8);p.y=cl(p.y+p.vy*dt,8,H-8);p.run+=hypot(p.vx,p.vy)*dt*.06}
@@ -716,6 +717,8 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
   add(GH2.shirt,J);add(GH2.shorts,K2);add(GH2.head,FM).receiveShadow=false;if(!av||av.h<5)add(GH2.hair[av?av.h:(i*2+(p.t?1:0))%5],HR);for(const s of [0,1]){add(GH2.leg[s],SK);add(GH2.arm[s],p.gk?GL:SK);add(GH2.sock[s],K1);add(GH2.boot[s],BT)}
   const bb=new X.Mesh(new X.PlaneGeometry(1,1),blob);bb.rotation.x=-PI/2;bb.position.y=.015;bb.scale.set(1.1,.9,1);root.add(bb);head.position.y=.572;head.position.z=-.008;root.scale.setScalar(3.1*(1+((i*7)%5-2)*.014));S.add(root);return{root,bb,tilt,torso,head,L,A,th:p.t?-PI/2:PI/2}}
  function pose(m,p,dt){let held=false;if(cut&&cut.p!=p&&!p.gk&&(p.stun>0||p.slide>0)){held=true;const d=p.x<cut.p.x?-1:1;p={...p,stun:0,slide:0,kt:0,dv:0,up:0,z:0,vz:0,vx:0,vy:0,x:cut.p.x+d*max(130,abs(p.x-cut.p.x)),y:p.y-26}}const sp=hypot(p.vx,p.vy),a=m.a=(m.a||0)+((p.stun>0||p.slide>0?0:min(1.1,sp/215))-(m.a||0))*(1-Math.exp(-dt*8)),ph=p.run*STRIDE,k=1-Math.exp(-dt*13),to=(o,x,z,q=k)=>{o.rotation.x+=(x-o.rotation.x)*q;if(z!==undefined)o.rotation.z+=(z-o.rotation.z)*q},quick=1-Math.exp(-dt*26);
+  // Only a special shot sends a player tumbling (a longer stun than a tackle). A tackled player topples over and stays flat.
+  if(!(p.stun>0))m.tb=0;else if(!m.tb)m.tb=p.stun>1.4?1:2;const tumble=m.tb==1;
   let th=0,hh=.9,roll=0;m.root.position.set(wx(p.x),p.z/10,wz(p.y));m.bb.position.y=.015-p.z/31;
   if(p.stun<=0){let w=sp>25?atan2(p.vx,p.vy):state=='goal'&&party&&p.t==goal.t&&!p.gk?(p.hx%5-2)*.12:atan2(B.x-p.x,B.y-p.y);if(cut&&cut.p==p)w=p.t?-.95:.95;if(state=='title'&&side())w=p==P[5]?.25+sin(T*.7)*.55:w;if(p.kt>0)w=atan2(cos(p.ka),sin(p.ka))+(p.jk==2?PI:0);let d=((w-m.th+PI)%TAU+TAU)%TAU-PI;m.th+=d*min(1,dt*(p.kt>0?20:9))}m.root.rotation.y=m.th;
   const wind=p.wu>0||(p==ctrl&&charge>=0)||(cut&&cut.p==p),kicked=B.last==p&&B.lock>0&&!!B.sp,kon=p.kt>0,kps=p.kw<0,kh=hitAt(p),kb=kon?ss(0,kh*.35,p.kt):0,ksw=kon?ss(kh*.3,kh*.95,p.kt):0,kout=kon?ss(kh+.12,kh+KEND,p.kt):0,kpw=kps?.4:.5+.5*cl(p.kw,0,1),dvn=p.dv>0?p.dv:0,rise=p.up>0?1-p.up/UP:-1,grip=p.gk&&B.o==p&&!dvn&&!kon,cu=cut&&cut.p==p?1-cut.t/CUT:-1,brace=held||!cut&&B.sp&&state!='goal'&&p.t!=B.sp.t&&!p.gk&&p.stun<=0&&abs(B.x-p.x)<170&&(p.x-B.x)*(B.sp.gx-B.sp.x0)>0,star=state=='goal'&&party&&P[party.p]==p?party:null,pt=star&&star.t>RUN?star:null,pu=pt?pt.t-RUN:0,sad=state=='goal'&&p.t!=goal.t&&!p.gk,cele=state=='goal'&&p.t==goal.t&&p.stun<=0&&!star&&(p.gk||sp<90);
@@ -739,12 +742,12 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
    if(sad){ar=.05;az=(s?1:-1)*.12;e=-.12}
    const q9=kon||dvn?quick:k;to(m.L[s].hip,h,undefined,q9);to(m.L[s].kn,n,undefined,q9);to(m.A[s].sh,ar,az,q9);to(m.A[s].el,e);const yw=s&&kon&&kps?.95*(1-kout):0;m.L[s].hip.rotation.y+=(yw-m.L[s].hip.rotation.y)*q9}
   to(m.torso,p.stun>0?0:.04+.2*a+(wind?-.18:0)+(kicked?.2:0)+(kon?(kps?.1:-.22*kb*(1-ksw)+.34*ksw)*(kps?1:kpw)*(1-kout):0)+(rise>=0?.45*(1-rise):0)+(sad?.3:0)+(brace?.18:0)+(cu>=0?-.2*ss(.12,.62,cu)+.62*ss(.78,.88,cu)+.1:0)+(pt&&pt.k==0?-.42:0));m.torso.rotation.y=sin(ph)*.24*a+(cu>=0?.55*ss(.12,.62,cu)-1*ss(.78,.88,cu):kon&&!kps?(.5*kb*(1-ksw)-.55*ksw)*kpw*(1-kout):wind?.35:0);m.head.rotation.y=-m.torso.rotation.y*.9;m.head.rotation.x=-.12*a+(sad?.45:0)+(pt&&pt.k==0?-.25:0);m.torso.rotation.z=a<.1?sin(T*1.6+p.hx)*.015:0;for(const s of [0,1])m.L[s].ft.rotation.x+=((a>.1?.45*max(0,-cos(ph+s*PI))-.2*max(0,sin(ph+s*PI)):-m.L[s].kn.rotation.x-m.L[s].hip.rotation.x)-m.L[s].ft.rotation.x)*k;
-  if(p.slide>0){th=-1.1;hh=.32}else if(rise>=0){const o=ss(0,.8,rise);th=-1.1*(1-o)+.18*sin(PI*rise);hh=.32+.58*o}else if(p.stun>0){if(p.z>0||p.vz>0){th=-(1-p.stun/2)*9;hh=.9}else{const u=cl(1-p.stun/.4,0,1);th=-PI/2*(1-u);hh=.17+.73*u}}
+  if(p.slide>0){th=-1.1;hh=.32}else if(rise>=0){const o=ss(0,.8,rise);th=-1.1*(1-o)+.18*sin(PI*rise);hh=.32+.58*o}else if(p.stun>0){if(!tumble){th=-PI/2;hh=.17}else if(p.z>0||p.vz>0){th=-(1-p.stun/2)*9;hh=.9}else{const u=cl(1-p.stun/.4,0,1);th=-PI/2*(1-u);hh=.17+.73*u}}
   // keeper's dive: spring, stretch, land on one side, push back up
   let sx=0;if(dvn){const o=ss(.5,1.05,dvn),l=ss(.02,.24,dvn)*(1-o),sd=(p.dd>0?1:-1)*(p.t?-1:1);roll=sd*(1.2+.28*ss(.24,.42,dvn))*l;hh=.9-.68*ss(.24,.42,dvn)*(1-o)+.16*sin(PI*cl(dvn/.38,0,1))-.2*(1-ss(0,.07,dvn));sx=-sd*(1-abs(p.dd))*.55*l;m.th=p.t?-PI/2:PI/2}m.sx=(m.sx||0)+(sx-(m.sx||0))*quick;
   const flip=kon&&p.jk==2;if(flip)th=-PI*ss(0,kh,p.kt)-PI*ss(kh,kh+KEND,p.kt);else if(kon&&p.jk==3)th=.75*ss(kh*.5,kh+.05,p.kt)*(1-kout)-.25*kb*(1-ksw);
   if(pt&&pt.k==0)hh=.49;if(pt&&pt.k==1&&pu<2.85)th=-TAU*ss(.1,.88,(pu/.95)%1);if(pt&&pt.k==3)roll=sin(pu*2.4)*.35;if(pt&&pt.k==2)th=-.22;
-  const tr=m.tilt.rotation;if((p.stun>0&&p.z>0)||(pt&&pt.k==1)||flip)tr.x=th;else if(m.fl)tr.x=th;else tr.x+=(th-tr.x)*k;{const q=dvn?quick:k;m.r=(m.r||0)+(roll-(m.r||0))*q;m.h=(m.h||.9)+(hh-(m.h||.9))*q}m.fl=flip;tr.z=m.r;m.tilt.position.set(m.sx,m.h-.9*cos(tr.x)*cos(m.r)+abs(cos(ph))*.05*a+(cele?abs(sin(T*5.5+p.hx))*.25:0),-.9*sin(tr.x))}
+  const tr=m.tilt.rotation;if((tumble&&p.z>0)||(pt&&pt.k==1)||flip)tr.x=th;else if(m.fl)tr.x=th;else tr.x+=(th-tr.x)*k;{const q=dvn?quick:k;m.r=(m.r||0)+(roll-(m.r||0))*q;m.h=(m.h||.9)+(hh-(m.h||.9))*q}m.fl=flip;tr.z=m.r;m.tilt.position.set(m.sx,m.h-.9*cos(tr.x)*cos(m.r)+abs(cos(ph))*.05*a+(cele?abs(sin(T*5.5+p.hx))*.25:0),-.9*sin(tr.x))}
  // ball and shots
  const bm=mat('#fff',.35),bk=mat('#141821',.4),mkBall=()=>{const G=new X.Group();mesh(new X.SphereGeometry(.78,24,18),bm,G);const t=(1+Math.sqrt(5))/2;for(const a of [-1,1])for(const b of [-t,t])for(const q of [[0,a,b],[a,b,0],[b,0,a]]){const n=new X.Vector3(...q).normalize(),d=mesh(new X.SphereGeometry(.79,5,2,0,TAU,0,.36),bk,G,0,0,0,false);d.quaternion.setFromUnitVectors(new X.Vector3(0,1,0),n)}S.add(G);return G};
  const ball3=mkBall(),cl3=[mkBall(),mkBall()];
