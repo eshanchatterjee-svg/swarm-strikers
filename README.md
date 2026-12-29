@@ -131,7 +131,7 @@ The net stretches back when the ball hits it. Each special shot wrecks it in its
 
 It is back up for the next kick-off.
 
-You can shoot, or run the ball over the line between the posts. Walk it in and the beaten keeper falls over and gets called a BOT.
+You can shoot, or run the ball over the line between the posts. Walk it in and the beaten keeper falls over and gets called a BOT. The computer does it to you too.
 
 The scorer celebrates with a knee slide, backflips, flying kicks or an aeroplane run, behind a scoreboard with the score and the scorer's name. Then the goal is replayed in slow motion. Either can be skipped; in online matches both teams have to agree.
 

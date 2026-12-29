@@ -567,10 +567,10 @@ function netBall(dt){const d=B.x<W/2?-1:1,n=Math.ceil(dt/.004),h=dt/n;let e=dept
   if(B.net==1&&B.z>74){B.z+=(74-B.z)*min(1,h*30);B.vz=min(B.vz,0)}
   B.y+=B.vy*h;if(B.y<GY0+9&&B.vy<0||B.y>GY1-9&&B.vy>0)B.vy*=-.3}
  B.x=d>0?W+e:-e;B.vx=v*d;B.spin+=hypot(v,B.vy)*dt*.05}
-// o = the player who walked the ball in, if someone did. When a person does it to the other team, the beaten keeper falls over and gets called a bot.
+// o = the player who walked the ball in, if someone did. Unless it is an own goal, the beaten keeper falls over and their side gets called a bot, whether a person or the computer walked it in.
 const BOT='WALKED PAST A BOT';
-function goal(t,o){if(state!='play')return;if(tut)return tutGoal(t,o);const bot=o&&o.t==t&&isC(o)&&!demo;score[t]++;state='goal';pause=B.sp?5.8:5;kick=0;skips=[0,0];shake=16;const s=B.sp;say(s?s.s.n+' GOAL!':bot?'WHAT A BOT!':o&&o.t==t?'WALKED IT IN!':'GOOOAL!',2.4);goal.t=t;netIn(s);if(bot){const k=P[t?0:6];knock(k,t?-1:1,0,.2);k.stun=2.2;k.dn=1}
- for(let i=0;i<5;i++)puff(B.x,B.y,40,['#ffe14a','#ff3d81','#5fd8ff','#fff','#7dffb0'][i],16,380);let p=s?s.by:o||B.last&&B.last.t==t?B.last:B.kick;const w=!p||p.t!=t?0:p.gk?2:1;if(w!=1)p=P.filter(q=>q.t==t&&!q.gk).sort((a,b)=>hypot(a.x-B.x,a.y-B.y)-hypot(b.x-B.x,b.y-B.y))[0];party={k:floor(random()*4),p:P.indexOf(p),t:0,done:0,w,k2:s?s.s.n:bot?BOT:o&&w?'WALKED IT IN':''};sfx(s?'goalsp':'goal',score[t])}
+function goal(t,o){if(state!='play')return;if(tut)return tutGoal(t,o);const bot=o&&o.t==t;score[t]++;state='goal';pause=B.sp?5.8:5;kick=0;skips=[0,0];shake=16;const s=B.sp;say(s?s.s.n+' GOAL!':bot?'WHAT A BOT!':'GOOOAL!',2.4);goal.t=t;netIn(s);if(bot){const k=P[t?0:6];knock(k,t?-1:1,0,.2);k.stun=2.2;k.dn=1}
+ for(let i=0;i<5;i++)puff(B.x,B.y,40,['#ffe14a','#ff3d81','#5fd8ff','#fff','#7dffb0'][i],16,380);let p=s?s.by:o||B.last&&B.last.t==t?B.last:B.kick;const w=!p||p.t!=t?0:p.gk?2:1;if(w!=1)p=P.filter(q=>q.t==t&&!q.gk).sort((a,b)=>hypot(a.x-B.x,a.y-B.y)-hypot(b.x-B.x,b.y-B.y))[0];party={k:floor(random()*4),p:P.indexOf(p),t:0,done:0,w,k2:s?s.s.n:bot?BOT:''};sfx(s?'goalsp':'goal',score[t])}
 // ---------- celebrations: the scorer celebrates under a scoreboard, then the goal is replayed ----------
 // 0 knee slide, 1 backflips, 2 flying kicks, 3 aeroplane run. The scorer runs to the corner first; teammates chase, rivals trudge.
 const RUN=1.25;let party=null,rec=[],recT=0,recG=0,rp=null,skips=[0,0];
