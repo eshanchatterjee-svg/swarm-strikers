@@ -8,16 +8,19 @@ A 3D football game for the browser with wild special shots: bending bananas, fly
 
 ## Controls
 
-| Key | Action |
-|---|---|
-| WASD / arrows | Move |
-| J | Pass, or switch player when you don't have the ball (hold a direction to choose who) |
-| K | Shoot, tackle, or save a special shot |
-| L | Jump |
-| Space | Special shot, when your power bar is full |
-| P / M | Pause (2 per player per match, up to 30 seconds each) / mute |
-| Enter | Skip a goal celebration or replay |
-| F | Full screen on or off |
+| Key | Alternate | Action |
+|---|---|---|
+| WASD | Arrows | Move |
+| J | Right click | Pass, or switch player when you don't have the ball (hold a direction to choose who) |
+| K | Left click | Shoot, tackle, or save a special shot |
+| L | | Jump |
+| Space | | Special shot, when your power bar is full |
+| P | | Pause (2 per player per match, up to 30 seconds each) |
+| M | | Mute |
+| F | | Full screen on or off |
+| Enter | | Skip a goal celebration or replay |
+
+On a computer, choose **Controls** on the first screen to change any of these except Enter. Each action has a main key and an alternate, and either can be a key or a mouse button. If you pick a key that is already in use, the two swap. Hints and the tutorial show the keys you chose. Your choices are saved in your browser. The rest of this page uses the default keys.
 
 Touch buttons appear on phones and tablets.
 
