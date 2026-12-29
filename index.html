@@ -64,9 +64,13 @@ canvas{width:min(100vw,calc(177.78*var(--vh)));height:auto;display:block;positio
 @media (max-height:480px){#bar button{font-size:12.5px}.ui #avo button{font-size:14px}}
 .side{gap:9px;padding:16px 18px}#avo{gap:9px}#avo div{gap:6px;margin-top:4px}.ui #avo button{padding:0 10px}.ui #avo button.sw{width:36px;min-height:36px}#look p{font-size:14.5px;line-height:1.3}
 .ui#pick>.back,.ui #kitd,.ui #avd{box-shadow:0 4px 0 #2b2140,0 14px 0 14px #fff6e0}.ui#kits #kitd,.ui#look #avd{box-shadow:0 4px 0 #2b2140,0 14px 0 14px #fff6e0}
+#keys{width:min(860px,calc(100vw - 24px));max-height:calc(calc(100*var(--vh)) - 24px);overflow:auto;padding:20px 24px;gap:12px;touch-action:pan-y}#keyp{min-height:1.45em}#keyg{display:grid;grid-template-columns:1.15fr 1fr;gap:12px 28px}#keyg section{display:grid;gap:7px;align-content:start;min-width:0}#keyg section:first-child{grid-row:span 2}#keyg h3{margin:0;font:400 18px "Lilita One","Nunito",sans-serif;color:#e63f73}
+#keyg div{display:grid;grid-template-columns:minmax(0,1fr) 112px 112px;gap:8px;align-items:center;font-weight:700;font-size:15px;line-height:1.2}#keyg small{font-size:13px;text-align:center;color:#6a5d85}.ui #keyg button{min-height:38px;padding:0 6px;font-size:15px;line-height:1.05;border-radius:11px;background:#fff;box-shadow:0 3px 0 #2b2140}.ui #keyg button.none{background:#2b21400f;color:#6a5d85;border:3px dashed #2b214059;box-shadow:none}.ui #keyg button.on{background:#ff6f91;color:#fff;text-shadow:0 1px 0 #2b2140}.touch #keyb{display:none}
+@media (max-width:800px){#keyg{grid-template-columns:minmax(0,1fr)}#keyg div{grid-template-columns:minmax(0,1fr) 100px 100px}}@media (max-height:620px){#keys{padding:12px 18px;gap:8px}#keyg section{gap:5px}.ui #keyg button{min-height:32px;font-size:14px}#keys .row button{min-height:38px}}
 </style></head><body>
 <canvas id="v"></canvas><canvas id="c" width="960" height="540"></canvas>
-<div class="ui" id="home"><button id="solo">Play the computer</button><button id="tutb">Tutorial</button><button id="cupb">Swarm Cup</button><button id="friend" class="alt">Play online</button><button id="mkav" class="alt">Create your player</button><button id="kitb" class="alt">Kits</button></div>
+<div class="ui" id="home"><button id="solo">Play the computer</button><button id="tutb">Tutorial</button><button id="cupb">Swarm Cup</button><button id="friend" class="alt">Play online</button><button id="mkav" class="alt">Create your player</button><button id="kitb" class="alt">Kits</button><button id="keyb" class="alt">Controls</button></div>
+<div class="ui card" id="keys" role="dialog" aria-labelledby="keyh" hidden><h2 id="keyh">Controls</h2><p id="keyp" role="status"></p><div id="keyg"></div><div class="row"><button id="keyr" class="back">Reset to default</button><button id="keyd">Done</button></div></div>
 <div class="ui card side" id="kits" hidden><h2>Kits</h2><p id="kitp"></p><div id="kitl"></div><button id="kitd">Done</button></div>
 <div class="ui card" id="tutc" role="dialog" aria-labelledby="tuth" hidden><h2 id="tuth"></h2><div id="tutp"></div><div class="row"><button id="tutgo">Go</button><button id="tutx" class="alt" hidden>Main menu</button></div></div>
 <div class="ui card" id="cup" hidden><h2>Swarm Cup</h2><p id="cupt" role="status"></p><div id="cupg"></div><div class="row"><button id="cupgo"></button><button id="cupn" class="back">Start a new cup</button><button class="back">Back</button></div></div>
@@ -115,6 +119,24 @@ let tut=null;
 // home = team 0's nation, rival = team 1's, mine = the one picked on this screen
 // Solo difficulty 1 to 5. SKILL feeds the rival's speed, tackling, keeper, power gain, wind-up and your save timing.
 const LEVELS=['Beginner','Easy','Normal','Hard','Legend'],SKILL=[-1.5,0,1,2.2,4];let level=3;try{level=Math.round(Math.min(5,Math.max(1,+store.ssLevel||3)))}catch(e){}
+// Controls: every action has two slots, a main key and an alternate. A slot holds a keyboard code, Mouse0 to Mouse4, or '' for nothing.
+// c = the code the rest of the game reads from K and hit, whatever the player pressed. The touch buttons and online play use the same codes.
+const ACTS={pass:{n:'Pass / switch player',c:'KeyJ',d:['KeyJ','Mouse2']},shoot:{n:'Shoot / tackle / save',c:'KeyK',d:['KeyK','Mouse0']},jump:{n:'Jump',c:'KeyL',d:['KeyL','']},special:{n:'Special shot',c:'Space',d:['Space','']},
+ up:{n:'Up',c:'KeyW',d:['KeyW','ArrowUp']},left:{n:'Left',c:'KeyA',d:['KeyA','ArrowLeft']},down:{n:'Down',c:'KeyS',d:['KeyS','ArrowDown']},right:{n:'Right',c:'KeyD',d:['KeyD','ArrowRight']},
+ pause:{n:'Pause',c:'KeyP',d:['KeyP','']},mute:{n:'Mute',c:'KeyM',d:['KeyM','']},full:{n:'Full screen',c:'KeyF',d:['KeyF','']}};
+if(CG)delete ACTS.full;
+// keys the browser or the game needs for itself
+const badKey=k=>!k||/^(Enter|NumpadEnter|Escape|Tab|Backspace|Delete|CapsLock|ContextMenu|Fn|Unidentified|(Control|Alt|Meta|OS).*|F\d+)$/.test(k);
+const newKeys=()=>Object.fromEntries(Object.keys(ACTS).map(a=>[a,[...ACTS[a].d]]));
+let BIND=newKeys();try{const q=JSON.parse(store.ssKeys),o={},used=new Set();if(q){for(const a in ACTS){const l=Array.isArray(q[a])?q[a]:ACTS[a].d;o[a]=[0,1].map(i=>{const k=typeof l[i]=='string'&&/^\w{1,24}$/.test(l[i])&&!badKey(l[i])&&!used.has(l[i])?l[i]:'';used.add(k);return k})}BIND=o}}catch(e){}
+const actOf=k=>Object.keys(BIND).find(a=>BIND[a].includes(k));
+// names follow the keyboard's own layout where the browser can tell us (Chrome and Edge)
+let keyMap=null;try{navigator.keyboard.getLayoutMap().then(m=>{keyMap=m;if(view=='keys')drawKeys()}).catch(()=>{})}catch(e){}
+const KEYN={Mouse0:'left click',Mouse1:'middle click',Mouse2:'right click',Mouse3:'mouse button 4',Mouse4:'mouse button 5',ArrowUp:'Up arrow',ArrowDown:'Down arrow',ArrowLeft:'Left arrow',ArrowRight:'Right arrow',ShiftLeft:'Left Shift',ShiftRight:'Right Shift',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',BracketLeft:'[',BracketRight:']',Minus:'-',Equal:'=',Backquote:'`',PageUp:'Page Up',PageDown:'Page Down',NumpadAdd:'Num +',NumpadSubtract:'Num -',NumpadMultiply:'Num *',NumpadDivide:'Num /',NumpadDecimal:'Num .'};
+const keyName=k=>{if(!k)return'';const m=keyMap&&!/^(Numpad|Arrow|Space)/.test(k)&&keyMap.get(k);if(m&&/^[!-~\u00c0-\u024f]$/.test(m))return m=='\u00df'?m:m.toUpperCase();return KEYN[k]||k.replace(/^(Key|Digit)/,'').replace(/^Numpad/,'Num ')};
+const actKey=(a,both)=>{const l=BIND[a].filter(Boolean).map(keyName);return(both?l.join(' or '):l[0])||'(no key set)'};
+// the movement keys in as few words as possible: WASD, the arrow keys, or a list
+function moveKeys(arrows='the arrow keys',or=' or '){const mv=['up','left','down','right'],o=[];for(const i of [0,1]){const l=mv.map(a=>BIND[a][i]);if(l.some(k=>!k))continue;const n=l.map(keyName);o.push(l.join()=='ArrowUp,ArrowLeft,ArrowDown,ArrowRight'?arrows:n.join(n.every(x=>x.length==1)?'':', '))}return o.length?o.join(or):mv.map(a=>actKey(a)).join(', ')}
 let home=0,mine=0,round=0;try{mine=home=min(7,max(0,store.ssNation|0))}catch(e){}
 const ladder=()=>TEAMS.map((_,i)=>i).filter(i=>i!=mine),LAST=TEAMS.length-2;
 const far=(a,b)=>{const h=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16)),p=h(a),q=h(b);return hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])};
@@ -258,7 +280,8 @@ function tune(dt){beatT-=dt;if(beatT>0)return;beatT=.17;const b=BASS[floor(beat/
 // tut is null outside the tutorial. i = lesson, card = the game is held while the instructions show, over = result being shown,
 // fails = failed tries at this lesson, wins = saves made in the save lesson. Everyone else is benched with off.
 // In the lessons luck is taken out: a good block or save always works. The last lesson (live) is a real one-on-one with the match rules.
-const kn2=k=>touchy()?{K:'SHOOT',L:'JUMP',Space:'SPECIAL',move:'the stick'}[k]:{K:'K',L:'L',Space:'Space',move:'WASD or the arrow keys'}[k],prs=k=>(touchy()?'tap ':'press ')+kn2(k),Cap=s=>s[0].toUpperCase()+s.slice(1);
+// bothKeys: the lesson cards name the alternate too, the short lines in play only the main key
+let bothKeys=false;const kn2=k=>touchy()?{J:'PASS',K:'SHOOT',L:'JUMP',Space:'SPECIAL',move:'the stick'}[k]:k=='move'?moveKeys():actKey({J:'pass',K:'shoot',L:'jump',Space:'special',P:'pause'}[k],bothKeys),prs=k=>(touchy()?'tap ':'press ')+kn2(k),Cap=s=>s[0].toUpperCase()+s.slice(1);
 const LESSONS=[
  {k:'move',h:'Move',me:[500,430],ball:0,ring:[800,250],p:()=>['Use '+kn2('move')+' to run. The ball stays at your feet.','Run to the yellow ring.'],s:()=>'Run to the ring with '+kn2('move')},
  {k:'shoot',h:'Attack: shoot',me:[1380,330],ball:0,keys:'K',p:()=>['Hold '+kn2('K')+', then let go. The longer you hold, the harder the shot.','Hold up or down as you let go to aim for that side of the goal. You attack the goal on the right.'],s:()=>'Hold '+kn2('K')+', then let go to shoot'},
@@ -277,8 +300,8 @@ function tutSet(){const L=lesson(),bench=p=>Object.assign(p,{off:1,stun:1e9,x:-4
  Object.assign(tut,{live:L.k=='live',t:0,loose:0,over:null,sp:0,shot:0});if(tut.live)power=[60,50];
  P.forEach((p,i)=>{if(i==5)[p.x,p.y]=L.me;else if(i==11&&L.foe){[p.x,p.y]=L.foe;if(!L.star&&!tut.live)p.shot=TEAMS[rival].s[1]}else if(!(i==0&&L.mygk||i==6&&L.gk))bench(p)});
  const o=P[L.ball?11:5];ctrl=P[5];document.body.classList.toggle('tutj',tut.live||(L.keys||'').includes('L'));ctrl.f=L.foe&&L.foe[0]<L.me[0]?-1:1;B.o=B.last=o;B.x=o.x+o.f*17;B.y=o.y;clearHits()}
-function tutCard(){const L=lesson(),end=!L;tut.card=1;$('tuth').textContent=end?'You\u2019re ready':(tut.i+1)+' of '+LESSONS.length+'. '+L.h;$('tutp').textContent='';
- const T=end?[tut.res||'You have practised attacking and defending.','To stop a special shot:','1. Tackle the shooter while they wind up. It works on every shot.','2. Save it: '+prs('K')+' when the sign over your keeper turns green.','3. Block it: stand in its path, well back from the shooter. Use this for \u2605 shots.','In a full match you also have teammates. '+(touchy()?'PASS':'J')+' passes, or switches player when you don\u2019t have the ball.']:L.p();
+function tutCard(){const L=lesson(),end=!L;tut.card=1;bothKeys=true;$('tuth').textContent=end?'You\u2019re ready':(tut.i+1)+' of '+LESSONS.length+'. '+L.h;$('tutp').textContent='';
+ const T=end?[tut.res||'You have practised attacking and defending.','To stop a special shot:','1. Tackle the shooter while they wind up. It works on every shot.','2. Save it: '+prs('K')+' when the sign over your keeper turns green.','3. Block it: stand in its path, well back from the shooter. Use this for \u2605 shots.','In a full match you also have teammates. '+Cap(kn2('J'))+' passes, or switches player when you don\u2019t have the ball.']:L.p();bothKeys=false;
  T.forEach(x=>{const e=document.createElement('p');e.textContent=x;$('tutp').append(e)});$('tutgo').textContent=end?'Play the computer':'Go';$('tutx').hidden=!end;$('tsk').hidden=end;$('tutc').hidden=false;$('tutc').scrollTop=0;$('tutgo').focus({preventScroll:true});if(end)try{store.ssTut=1}catch(e){}}
 function tutGo(){$('tutgo').blur();if(!lesson()){leave('');return $('solo').click()}tut.card=0;$('tutc').hidden=true;clearHits()}
 function tutNext(){tut.i++;tut.fails=tut.wins=0;paused=false;if(lesson())tutSet();else{cut=null;tut.over=null;B.sp=null}tutCard()}
@@ -316,7 +339,8 @@ function askPause(){if(mp&&!mp.host)tell({t:'c',c:'pause'});else togglePause(0)}
 function pauseTick(){if(paused&&(!mp||mp.host)){pauseSec=Math.ceil((pauseEnd-performance.now())/1000);if(pauseSec<=0){pauseSec=0;paused=false}}
  const go=state=='goal'||state=='replay',kb=$('skip').firstChild,kl=tw(skips[my]?(four()?'Waiting for the other team...':'Waiting for your friend...'):state=='goal'?'Skip celebration (Enter)':'Skip replay (Enter)');if($('skip').hidden==go)$('skip').hidden=!go;if(go&&kb.textContent!=kl)kb.textContent=kl;if(kb.disabled!=!!skips[my])kb.disabled=!!skips[my];
  const b=$('pz'),own=paused&&pauseBy==my,l=own?'Resume':paused?'Paused':tut?'Pause':'Pause ('+pauses[my]+' left)',d=state!='play'||(paused?!own:pauses[my]<1);if(b.textContent!=l)b.textContent=l;if(b.disabled!=d)b.disabled=d}
-const pauseText=()=>{if(tut)return'Press P or Resume to play on.';const n=pauses[my],l=n+(n==1?' pause':' pauses')+' left';return pauseBy==my?(four()?'Your team paused. ':'')+'Press P or Resume to play on. You have '+l+'.':(four()?'The other team paused the match. You have ':'Your friend paused the match. You have ')+l+'.'};
+const resumeBy=()=>touchy()?'Tap Resume':Cap(prs('P'))+' or Resume';
+const pauseText=()=>{if(tut)return resumeBy()+' to play on.';const n=pauses[my],l=n+(n==1?' pause':' pauses')+' left';return pauseBy==my?(four()?'Your team paused. ':'')+resumeBy()+' to play on. You have '+l+'.':(four()?'The other team paused the match. You have ':'Your friend paused the match. You have ')+l+'.'};
 function start(r){tut=null;pauses=[2,2];paused=false;home=mine;if(mp)rival=room.tm;else{round=r;rival=inCup?ties(cupR)[0][1]:ladder()[r];avs=[look,null]}tk=[3,3];score=[0,0];time=120;power=mp?[40,40]:[40,20];golden=false;state='play';kickoff(0)}
 // each person's look goes on a player: the first person on a team is its star, the second the player who kicks off
 const stars=()=>[[avs[0],5],[avs[1],11],[av2[0],4],[av2[1],10]];
@@ -508,9 +532,9 @@ function pickCtrl(dt,i){const t=mp?seats[i].t:0;swT-=dt;if(i&&msgT>0)msgT-=dt;
  if(four()&&!(ctrl.stun>0)&&closest(t,B)!=i&&hypot(ctrl.x-B.x,ctrl.y-B.y)<560)return;
  if(ctrl.stun>0||(swT<=0&&!(B.last&&B.last.t==t&&!B.o)&&!demo)){let b=ctrl,bd=ctrl.stun>0?1e9:hypot(ctrl.x-B.x,ctrl.y-B.y)-70;for(const p of P)if(p.t==t&&!p.gk&&p.stun<=0&&!isC(p)){const d=hypot(p.x-B.x,p.y-B.y);if(d<bd){bd=d;b=p}}if(b!=ctrl){ctrl=b;charge=-1}}}
 const LEARN={m:0,s:0,p:0,t:0};
-function hint(){if(tut)return paused?'':tutLine();if(mp||stats.pl||state!='play'||paused||kick>0||cut||B.sp)return'';const tc=touchy(),o=B.o;if(LEARN.m<.8)return tc?'Drag the stick to move':'Move with WASD or the arrow keys';
- if(o==ctrl&&power[0]<100){if(!LEARN.s)return tc?'Hold SHOOT, then let go to shoot':'Hold K, then let go to shoot';if(!LEARN.p)return tc?'Tap PASS to pass':'Press J to pass'}
- else if(o&&o.t==1&&!o.gk&&LEARN.t<2)return tc?'Get close and tap SHOOT to tackle':'Get close and press K to tackle';return''}
+function hint(){if(tut)return paused?'':tutLine();if(mp||stats.pl||state!='play'||paused||kick>0||cut||B.sp)return'';const tc=touchy(),o=B.o;if(LEARN.m<.8)return tc?'Drag the stick to move':'Move with '+moveKeys();
+ if(o==ctrl&&power[0]<100){if(!LEARN.s)return'Hold '+kn2('K')+', then let go to shoot';if(!LEARN.p)return Cap(prs('J'))+' to pass'}
+ else if(o&&o.t==1&&!o.gk&&LEARN.t<2)return'Get close and '+prs('K')+' to tackle';return''}
 function human(p,dt){let ix=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0)+stick.x,iy=(K.ArrowDown||K.KeyS?1:0)-(K.ArrowUp||K.KeyW?1:0)+stick.y;const m=hypot(ix,iy);if(m>1){ix/=m;iy/=m}if(m>.3)LEARN.m+=dt;
  const v=232*(charge>=0?.65:1);
  const k=min(1,dt*PITCH[TEAMS[rival].pitch].ice)*(p.ju>0?.3:1);p.vx+=(ix*v-p.vx)*k;p.vy+=(iy*v-p.vy)*k;if(abs(ix)>.1&&!p.ju)p.f=sign(ix);
@@ -560,7 +584,7 @@ function ball(dt,pit){B.lock-=dt;B.tr.push([B.x,B.y,B.z]);if(B.tr.length>16)B.tr
 // ---------- drawing ----------
 const touchy=()=>document.body.classList.contains('touch');
 // on a touch screen, name the on-screen buttons instead of keys
-const tw=s=>touchy()?String(s).replace('SPACE: special!','Tap SPECIAL!').replace('K: tackle to stop it!','Tap SHOOT to tackle!').replace('K: SAVE NOW!','Tap SHOOT NOW!').replace('PRESS K AS','TAP SHOOT AS').replace('Press Enter','Tap').replace(' (Enter)','').replace('Press P or Resume','Tap Resume'):s;
+const tw=s=>touchy()?String(s).replace('Press Enter','Tap').replace(' (Enter)',''):s;
 const endWin=()=>!mp&&(inCup?cupR==2:round==LAST),endHint=w=>mp?'Press Enter for a rematch':inCup?'Press Enter to see the bracket':w?(round==LAST?'Press Enter for the title screen':'Press Enter to face '+TEAMS[ladder()[round+1]].n):'Press Enter for a rematch';
 const kitLine=()=>{if(fresh.length)return'New '+(fresh.length>1?'kits':'kit')+' unlocked: '+fresh.join(', ')+'. Put it on under Kits.'.replace('it',fresh.length>1?'them':'it');const k=nextKit();return k?'Next kit, '+k.n+': '+k.d.toLowerCase()+' ('+min(k.g,stats[k.s])+' of '+k.g+')':''};
 function trophy(x,y){g.save();g.translate(x,y);const q=g.createLinearGradient(-34,0,34,0);q.addColorStop(0,'#a86b0a');q.addColorStop(.35,'#ffe9a0');q.addColorStop(.6,'#f2b92c');q.addColorStop(1,'#8a5406');g.strokeStyle=q;g.lineWidth=6;for(const d of [-1,1]){g.beginPath();g.ellipse(d*31,-52,14,17,0,0,TAU);g.stroke()}
@@ -616,7 +640,7 @@ function draw(){if(V)return draw3();g.setTransform(1,0,0,1,0,0);g.fillStyle='#0b
  // HUD
  g.fillStyle='#10142ae0';g.fillRect(330,6,300,40);txt(score[0]+'  -  '+score[1],480,36,26,'#fff','center',null);txt(golden?'GOLDEN':floor(max(0,time)/60)+':'+String(floor(max(0,time)%60)).padStart(2,'0'),480,62,14,'#ffe14a');
  txt(TEAMS[home].n,14,24,15,'#fff','left');txt(TEAMS[rival].n,946,24,15,TEAMS[rival].a,'right');bar(14,32,200,power[my],'#ffe14a');bar(746,32,200,power[1],TM(1).a,1);
- g.fillStyle='#10142ab0';g.fillRect(8,494,270,40);icon(ctrl.shot,38,514,.75);txt(SHOTS[ctrl.shot].n,68,512,13,SHOTS[ctrl.shot].col,'left',null);txt(power[my]>=100?'READY: press SPACE':'charging power...',68,528,10,'#fff','left',null);
+ g.fillStyle='#10142ab0';g.fillRect(8,494,270,40);icon(ctrl.shot,38,514,.75);txt(SHOTS[ctrl.shot].n,68,512,13,SHOTS[ctrl.shot].col,'left',null);txt(power[my]>=100?'READY: '+prs('Space'):'charging power...',68,528,10,'#fff','left',null);
  if(state=='goal'&&party&&party.t>.6)goalBoard(TM(0),TM(1));else if(msgT>0&&!cut)txt(msg,480,250,46,'#ffe14a');
  if(cut)cutin();
  if(state=='end'){g.fillStyle='#0b1020d8';g.fillRect(0,0,960,540);const w=score[0]>score[1];txt(w?(endWin()?'CHAMPIONS!':'VICTORY!'):'DEFEATED',480,210,64,w?'#ffe14a':'#ff6b9d');txt(score[0]+' - '+score[1],480,280,40);txt(endHint(w),480,350,20,'#5fd8ff');txt(kitLine(),480,390,16,'#ffe14a')}
@@ -627,7 +651,7 @@ function cutin(){const s=cut.s,q=min(1,(.85-cut.t)*7);g.fillStyle='#0b1020aa';g.
 function title(){const gr=g.createLinearGradient(0,0,960,540);gr.addColorStop(0,'#2b1055');gr.addColorStop(1,'#d63f6c');g.fillStyle=gr;g.fillRect(0,0,960,540);g.fillStyle='#ffffff0d';for(let i=0;i<12;i++){g.save();g.translate(480,200);g.rotate(i*TAU/12+T*.1);g.fillRect(0,-25,900,50);g.restore()}
  txt('SWARM STRIKERS',480,112,70,'#ffe14a');txt('WILD SHOTS. NO REFEREE.',480,148,18);
  Object.keys(SHOTS).forEach((k,i)=>{const x=80+i*100,y=218+sin(T*3+i)*6;icon(k,x,y,1.15);const w=SHOTS[k].n.split(' ');txt(w[0],x,262,11,SHOTS[k].col);txt(w[1],x,276,11,SHOTS[k].col);if(!SHOTS[k].save)txt('UNSTOPPABLE',x,291,9,'#fff')});
- g.fillStyle='#10142ac0';g.fillRect(150,318,660,130);const A=[['Move','WASD / Arrows'],['Pass / switch player','J'],['Shoot / tackle  (special: SPACE)','K'],['Pause / mute','P / M']];
+ g.fillStyle='#10142ac0';g.fillRect(150,318,660,130);const A=[['Move',moveKeys('Arrows',' / ')],['Pass / switch player',Cap(actKey('pass'))],['Shoot / tackle  (special: '+Cap(actKey('special'))+')',Cap(actKey('shoot'))],['Pause / mute',Cap(actKey('pause'))+' / '+Cap(actKey('mute'))]];
  A.forEach((a,i)=>{const x=i%2?500:170,y=350+floor(i/2)*34;txt(a[1],x,y,14,'#5fd8ff','left',null);txt(a[0],x,y+15,11,'#fff','left',null)});if(sin(T*5)>-.6)txt('PRESS ENTER OR TAP TO START',480,498,24)}
 
 // ---------- input ----------
@@ -635,9 +659,20 @@ const docEl=document.documentElement,goFs=docEl.requestFullscreen||docEl.webkitR
 async function fullScreen(){if(CG)return;if(!canFs){if(!mp&&state=='title')menu('ios');return}try{if(fsOn())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{await goFs.call(docEl,{navigationUI:'hide'});if(touchy()&&screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}}catch(e){}}
 if(CG?CG.touch:matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');addEventListener('pointerdown',e=>{if(!CG&&e.pointerType=='touch')document.body.classList.add('touch')},true);
 function enter(){if(busy)return;wakeAudio();if(tut){if(tut.card)tutGo();return}if(state=='title'){if(!$('home').hidden)$('solo').click()}else if(state=='goal'||state=='replay')askSkip();else if(state=='end'){if(mp){if(mp.host)startMP();else tell({t:'c',c:'again'});return}if(inCup){leave('');return showCup()}if(score[0]>score[1]){if(round==LAST){state='title';menu('home')}else nextMatch(()=>start(round+1))}else nextMatch(()=>start(round))}}
-addEventListener('keydown',e=>{if(/INPUT|BUTTON/.test(e.target.tagName))return;if(/^(Arrow|Space|Enter)/.test(e.code))e.preventDefault();if(e.repeat)return;K[e.code]=1;hit[e.code]=1;if(e.code=='Enter')enter();if(e.code=='KeyP'&&state=='play'){askPause()}if(e.code=='KeyM')setMute(!muteU);if(e.code=='KeyF')fullScreen();});
-addEventListener('keyup',e=>delete K[e.code]);addEventListener('blur',()=>{for(const k in K)delete K[k];stick={x:0,y:0};if(state=='play'&&!mp&&!paused)togglePause(0,1)});
-c.addEventListener('pointerdown',e=>{if(mp){if(state=='end')enter()}else if(paused)paused=false;else if(state=='end')enter()});
+// held = the real keys and mouse buttons that are down. An action stays down until every key for it is up.
+let held={};
+function keyDown(k){held[k]=1;const a=actOf(k);if(!a)return;K[ACTS[a].c]=hit[ACTS[a].c]=1;if(a=='pause'&&state=='play')askPause();if(a=='mute')setMute(!muteU);if(a=='full')fullScreen()}
+function keyUp(k){delete held[k];const a=actOf(k);if(a&&!BIND[a].some(q=>held[q]))delete K[ACTS[a].c]}
+addEventListener('keydown',e=>{if(/INPUT|BUTTON/.test(e.target.tagName))return;if(/^(Arrow|Space|Enter)/.test(e.code)||actOf(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)e.preventDefault();if(e.repeat)return;if(e.code=='Enter')enter();keyDown(e.code)});
+addEventListener('keyup',e=>keyUp(e.code));addEventListener('blur',()=>{held={};for(const k in K)delete K[k];stick={x:0,y:0};if(state=='play'&&!mp&&!paused)togglePause(0,1)});
+// Mouse buttons work on the pitch, not on the menus. A click that resumes the match or leaves the result screen does nothing else,
+// and the result screen ignores clicks for a moment, so someone still clicking to shoot doesn't skip it.
+let byMouse=false,eatClick=false,endAt=0;const onPitch=e=>!view&&!(e.target.closest&&e.target.closest('.ui,.t'));
+addEventListener('pointerdown',e=>{byMouse=e.pointerType=='mouse';eatClick=paused||state!='play'},true);
+addEventListener('mousedown',e=>{if(!byMouse||!onPitch(e))return;if(e.button)e.preventDefault();if(!eatClick)keyDown('Mouse'+e.button)});
+addEventListener('mouseup',e=>{if(held['Mouse'+e.button])keyUp('Mouse'+e.button);if(e.button>2&&!view)e.preventDefault()});
+addEventListener('contextmenu',e=>{if(onPitch(e)||view=='keys')e.preventDefault()});
+c.addEventListener('pointerdown',e=>{if(state=='end'){if(endAt&&performance.now()-endAt>1000)enter()}else if(!mp&&paused)paused=false});
 document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);K[b.dataset.k]=hit[b.dataset.k]=1};b.onpointerup=b.onpointercancel=()=>delete K[b.dataset.k]});
 const st=document.getElementById('stick'),kn=document.getElementById('knob');st.onpointerdown=e=>{st.setPointerCapture(e.pointerId);st.on=1;mv(e)};const mv=e=>{if(!st.on)return;const r=st.getBoundingClientRect();let x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45,m=hypot(x,y);if(m>1){x/=m;y/=m}stick={x,y};kn.style.transform=`translate(${x*36}px,${y*36}px)`};st.onpointermove=mv;st.onpointerup=st.onpointercancel=()=>{st.on=0;stick={x:0,y:0};kn.style.transform=''};
 // ---------- 3D renderer (falls back to the 2D one if three.js or WebGL is missing) ----------
@@ -1051,7 +1086,7 @@ function goalBoard(me,op){const c=party,q=cl((c.t-.6)*4,0,1),k=q<1?1+.25*sin(q*P
  t3o(c.w?'GOAL!':'OWN GOAL!',480,72,52,'#ffd92e','center',13);box(330,158,300,32,'#ff6f91',14);t3((c.w?who:'')+(c.k2?(c.w?'  \u00b7  ':'')+c.k2.split(' ').map(nice).join(' '):c.w?'':'Unlucky!'),480,180,17,'#fff','center',800);g.restore()}
 function draw3(){V.render();g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,960,540);g.textBaseline='alphabetic';if(state=='title')return side()?0:title3();if(!cut)weather();{const v0=g.createRadialGradient(480,270,300,480,270,620);v0.addColorStop(0,'#0000');v0.addColorStop(1,'#2b214030');g.fillStyle=v0;g.fillRect(0,0,960,540)}
  const me=TM(0),op=TM(1),hc=t=>{const n=parseInt(t.a.slice(1),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11<100?t.b:t.a},c0=hc(me),c1=[hc(op),op.a,op.b,'#5fd8ff'].find(x=>far(x,c0)>95&&far(x,'#2a3040')>95);
- if(cut){const s=cut.s,q=min(1,(CUT-cut.t)*5),x=-500+500*q;g.fillStyle=INK;g.fillRect(0,0,960,44*q);g.fillRect(0,540-44*q,960,44*q);g.save();g.translate(x,408);g.rotate(-.035);g.translate(-x,-408);g.beginPath();g.moveTo(x-30,362);g.lineTo(x+560,362);g.lineTo(x+530,452);g.lineTo(x-30,452);g.closePath();g.fillStyle=s.col;g.fill();g.lineWidth=5;g.strokeStyle=INK;g.stroke();t3o(s.n,x+32,410,46,'#fff','left',12);t3(B.sp&&B.sp.sv?(cut.p.t!=my?'SPECIAL SHOT: PRESS K AS IT REACHES YOUR GOAL':'SPECIAL SHOT'):cut.p.t==my?'TOO STRONG FOR THE KEEPER':'TOO STRONG FOR THE KEEPER: BLOCK IT FROM FAR AWAY',x+34,438,15,INK,'left',800);g.restore();return}
+ if(cut){const s=cut.s,q=min(1,(CUT-cut.t)*5),x=-500+500*q;g.fillStyle=INK;g.fillRect(0,0,960,44*q);g.fillRect(0,540-44*q,960,44*q);g.save();g.translate(x,408);g.rotate(-.035);g.translate(-x,-408);g.beginPath();g.moveTo(x-30,362);g.lineTo(x+560,362);g.lineTo(x+530,452);g.lineTo(x-30,452);g.closePath();g.fillStyle=s.col;g.fill();g.lineWidth=5;g.strokeStyle=INK;g.stroke();t3o(s.n,x+32,410,46,'#fff','left',12);t3(B.sp&&B.sp.sv?(cut.p.t!=my?'SPECIAL SHOT: '+prs('K').toUpperCase()+' AS IT REACHES YOUR GOAL':'SPECIAL SHOT'):cut.p.t==my?'TOO STRONG FOR THE KEEPER':'TOO STRONG FOR THE KEEPER: BLOCK IT FROM FAR AWAY',x+34,438,15,INK,'left',800);g.restore();return}
  netPop();if(state=='replay'){g.fillStyle=INK;g.fillRect(0,496,960,44);box(24,18,116,32,'#ff5d6e',16);g.fillStyle=sin(T*6)>0?'#fff':'#fff6';g.beginPath();g.arc(41,33,5,0,TAU);g.fill();t3('REPLAY',55,40,18,'#fff','left',900);return}
  if(state=='goal'&&party&&party.t>.6&&stale()<=WAIT)return goalBoard(me,op);
  pan(357,12,246,38,INK+'e8',19);for(const[x,t]of[[363,me],[535,op]]){pan(x,17,62,28,t.a,14);t3(abb(t),x+31,37,18,onC(t.a),'center',900)}t3o(score[0],441,40,25,'#fff','center',0);t3o(score[1],519,40,25,'#fff','center',0);t3(tut?min(tut.i+1,LESSONS.length)+'/'+LESSONS.length:golden?'GOLD':floor(max(0,time)/60)+':'+String(floor(max(0,time)%60)).padStart(2,'0'),480,38,17,'#ffd35c','center',800);if(inCup){pan(389,54,182,20,INK+'d0',10);t3('Swarm Cup, '+ROUND[cupR].toLowerCase(),480,69,13,'#ffd35c','center',600)}
@@ -1062,11 +1097,11 @@ function draw3(){V.render();g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,960,540)
  if(state=='play'&&!four())avs.forEach((a,t)=>{const p=P[5+t*6];if(a&&p!=ctrl){const[x,y]=V.scr(p,0),n='\u2605 '+NAMES[5+t*6];t3o(n,x,y+23,14,'#ffe14a','center',4.5)}});
  if(state!='goal'){const rx=390,ry=456,k=180/W;pan(rx-7,ry-5,194,H*k+10,INK+'b8',12);g.strokeStyle='#ffffff80';g.lineWidth=1.5;g.beginPath();g.roundRect(rx,ry,180,H*k,6);g.stroke();g.beginPath();g.moveTo(rx+90,ry);g.lineTo(rx+90,ry+H*k);g.stroke();for(const p of P){if(p.off)continue;const mt=p==mateP();g.fillStyle=p==ctrl?'#fff':mt?'#5fd8ff':p.t?c1:c0;g.beginPath();g.arc(rx+p.x*k,ry+p.y*k,p==ctrl||mt?3.6:2.8,0,TAU);g.fill()}g.fillStyle='#ff8c1a';g.beginPath();g.arc(rx+B.x*k,ry+B.y*k,2.2,0,TAU);g.fill();}
  if(state=='play'){const[x,y]=V.scr(ctrl,0);t3o(NAMES[P.indexOf(ctrl)]||'',x,y+24,16,'#fff','center',5);for(const p of V.pops){const[a,b]=V.scr(p,6.5),k=p.t<.12?p.t/.12*1.2:p.t<.2?1.2-(p.t-.12)*2.5:1;g.globalAlpha=cl((.85-p.t)*6,0,1);burst(a,cl(b-14-p.t*10,70,430),32*k,p.a,p.c<.5?'#ff8a2b':'#ff5d6e',p.w);g.globalAlpha=1}if(charge>=0){pan(x-29,y+29,58,10,INK,5);pan(x-27,y+31,54*min(1,charge/.55),6,charge>.55&&power[my]>=100?sh.col:'#fff',3)}}
- if(state=='play'&&kick<=0&&B.o==ctrl&&!(ctrl.wu>0)&&power[my]>=100&&!(drill()&&lesson().k=='air'&&!(ctrl.ju>0&&onTop(ctrl)))){const[x,y]=V.scr(ctrl,8.6),yy=max(80,y),w=138+sin(T*8)*4;box(x-w/2,yy-20,w,28,sh.col,14);t3('SPACE: special!',x,yy,16,INK,'center',800)}
- const tag=(o,hh,t,bg,w)=>{const[x,y]=V.scr(o,hh),xx=cl(x,w/2+8,952-w/2),yy=cl(y,84,440);box(xx-w/2,yy-20,w,28,bg,14);t3(t,xx,yy,16,INK,'center',800)};
+ if(state=='play'&&kick<=0&&B.o==ctrl&&!(ctrl.wu>0)&&power[my]>=100&&!(drill()&&lesson().k=='air'&&!(ctrl.ju>0&&onTop(ctrl)))){const[x,y]=V.scr(ctrl,8.6),yy=max(80,y),tx=touchy()?'Tap SPECIAL!':Cap(kn2('Space'))+': special!',w=(g.font=face(16,800),max(138,g.measureText(tx).width+26))+sin(T*8)*4;box(x-w/2,yy-20,w,28,sh.col,14);t3(tx,x,yy,16,INK,'center',800)}
+ const tag=(o,hh,t,bg,w)=>{g.font=face(16,800);w=max(w,g.measureText(t).width+26);const[x,y]=V.scr(o,hh),xx=cl(x,w/2+8,952-w/2),yy=cl(y,84,440);box(xx-w/2,yy-20,w,28,bg,14);t3(t,xx,yy,16,INK,'center',800)};
  if(tut)tutRing(p=>V.scr(p,0),30,13);
- if(state=='play'&&B.o&&B.o.t!=my&&B.o.wu>0&&!(drill()&&lesson().k!='wind'))tag(B.o,8.6,tk[my]<1?'No tackles left!':'K: tackle to stop it!',sin(T*20)>0?'#ff5a4a':'#ffb0a6',184);
- if(state=='play'&&B.sp&&B.sp.t!=my&&!(B.sp.tried&1<<cur)){const s=B.sp,go=s.left<s.win;if(!s.sv)tag(P[my*6],8,'Block its path!','#ffb0a6',140);else{const w=go?150:120;tag(P[my*6],8,go?'K: SAVE NOW!':'Get ready...',go?'#5dff8f':'#ffe14a',w)}}
+ if(state=='play'&&B.o&&B.o.t!=my&&B.o.wu>0&&!(drill()&&lesson().k!='wind'))tag(B.o,8.6,tk[my]<1?'No tackles left!':touchy()?'Tap SHOOT to tackle!':Cap(kn2('K'))+': tackle to stop it!',sin(T*20)>0?'#ff5a4a':'#ffb0a6',184);
+ if(state=='play'&&B.sp&&B.sp.t!=my&&!(B.sp.tried&1<<cur)){const s=B.sp,go=s.left<s.win;if(!s.sv)tag(P[my*6],8,'Block its path!','#ffb0a6',140);else{const w=go?150:120;tag(P[my*6],8,go?touchy()?'Tap SHOOT NOW!':Cap(kn2('K'))+': SAVE NOW!':'Get ready...',go?'#5dff8f':'#ffe14a',w)}}
  const ht=hint();if(ht){g.font=face(16,700);const w=g.measureText(ht).width+36;box(480-w/2,400,w,34,'#ffd35c',17);t3(ht,480,423,16,INK,'center')}
  const wt=stale();if(wt>WAIT&&state!='end'){g.fillStyle='#2b2140d0';g.fillRect(0,0,960,540);t3(four()?'Waiting for the host':'Waiting for your friend',480,215,30,'#fff','center',800);t3(max(0,Math.ceil((GIVEUP-wt)/1000)),480,295,76,'#ffe14a','center',900);t3(peerHid()?'They have switched away from the game. The match carries on when they come back.':'Their connection dropped. Reconnecting, and the match will carry on from here.',480,335,16,'#e6dcf5','center',500);return}
  if(msgT>0){const k=1+.12*max(0,sin(T*9))*.4;g.save();g.translate(480,126);g.rotate(-.025);g.scale(k,k);t3o(msg,0,10,40,'#ffd92e','center',12);g.restore()}
@@ -1074,7 +1109,9 @@ function draw3(){V.render();g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,960,540)
 function title3(){const gr=g.createLinearGradient(0,0,0,540);gr.addColorStop(0,'#2b214000');gr.addColorStop(.72,'#2b214000');gr.addColorStop(1,'#2b2140d8');g.fillStyle=gr;g.fillRect(0,0,960,540);
  g.save();g.translate(50,112);g.rotate(-.045);[['SWARM',0,0,92,'#ffd92e'],['STRIKERS',22,82,92,'#fff']].forEach(([s,x,y,z,c])=>{t3o(s,x,y+7,z,INK,'left',24);t3o(s,x,y,z,c,'left',20)});g.restore();box(66,226,316,30,'#ff6f91',15);t3('Eight nations. Wild shots. No referee.',224,246,15.5,'#fff','center');
  Object.keys(SHOTS).forEach((k,i)=>{const x=48+i*97;box(x,318,88,84,CREAM,14);icon(k,x+44,344,.7);const w=SHOTS[k].n.split(' ').map(nice);t3(w[0],x+44,380,14.5,INK,'center',800);t3(w[1],x+44,395,14.5,INK,'center',800);if(!SHOTS[k].save){pan(x+1,407,86,19,'#ff5d6e',9.5);t3('Unstoppable',x+44,421,12.5,'#fff','center')}});pan(36,435,888,26,INK+'d8',13);
- (touchy()?[['Left stick','Move'],['PASS','Pass / switch player'],['SHOOT','Shoot / tackle / save'],['JUMP','Jump'],['SPECIAL','Special shot']]:[['WASD / Arrows','Move'],['J + direction','Pass / switch'],['K','Shoot / tackle'],['L','Jump'],['Space','Special shot'],CG?['P  M','Pause, mute']:['P  M  F','Pause, mute, full']]).reduce((x,a)=>{t3(a[0],x,452.5,13.5,'#ffd35c');x+=g.measureText(a[0]).width+6;t3(a[1],x,452.5,13.5,'#fff','left',500);return x+g.measureText(a[1]).width+15},48);
+ const keys=touchy()?[['Left stick','Move'],['PASS','Pass / switch player'],['SHOOT','Shoot / tackle / save'],['JUMP','Jump'],['SPECIAL','Special shot']]:[[moveKeys('Arrows',' / '),'Move'],[Cap(actKey('pass'))+' + direction','Pass / switch'],[Cap(actKey('shoot')),'Shoot / tackle'],[Cap(actKey('jump')),'Jump'],[Cap(actKey('special')),'Special shot'],[['pause','mute','full'].filter(a=>ACTS[a]).map(a=>Cap(actKey(a))).join('  '),CG?'Pause, mute':'Pause, mute, full']];
+ // long key names shrink the line so it still fits
+ const row=(z,draw)=>keys.reduce((x,a)=>{for(const i of [0,1]){g.font=face(z,i?500:700);if(draw)t3(a[i],x,452.5,z,i?'#fff':'#ffd35c','left',i?500:700);x+=g.measureText(a[i]).width+(i?15:6)*z/13.5}return x},48)-48;row(min(13.5,13.5*864/row(13.5)),1);
 }
 // ---------- online play ----------
 // The host's browser runs the match. Guests send key presses and draw the snapshots they get back.
@@ -1214,7 +1251,7 @@ function reopen(r){try{r.sig.close()}catch(e){}r.sig={send(){},close(){}};openSi
 setInterval(keepAlive,1000);
 addEventListener('pagehide',()=>{if(room)tell({t:'c',c:room.host?'bye':'gone'})});document.addEventListener('visibilitychange',()=>{if(room){if(room.host)sendRoster(room);else tell({t:'c',c:'hb',h:document.hidden?1:0});if(mp&&!document.hidden&&ac)ac.resume()}});
 // menu
-function menu(p){view=p;document.body.classList.toggle('menu',!!p);document.body.classList.toggle('looking',side());for(const id of ['home','look','kits','cup','ios','pick','online','hosting','lobby'])$(id).hidden=p!=id;$('bar').hidden=!!p;$('tutc').hidden=true;$('tsk').hidden=!tut;$('leave').textContent=tut?'Leave tutorial':'Leave match';document.body.classList.toggle('tut',!!tut);if(p=='home'){$('tutb').className=store.ssTut||stats.pl?'alt':'';$('tutb').parentNode.prepend($(store.ssTut||stats.pl?'solo':'tutb'))}$('fsw').hidden=p!='home'||noFs();if(p!='home'||!$('nstat').textContent)stat('')}
+function menu(p){view=p;document.body.classList.toggle('menu',!!p);document.body.classList.toggle('looking',side());for(const id of ['home','look','kits','cup','ios','pick','online','hosting','lobby','keys'])$(id).hidden=p!=id;$('bar').hidden=!!p;$('tutc').hidden=true;$('tsk').hidden=!tut;$('leave').textContent=tut?'Leave tutorial':'Leave match';document.body.classList.toggle('tut',!!tut);if(p=='home'){$('tutb').className=store.ssTut||stats.pl?'alt':'';$('tutb').parentNode.prepend($(store.ssTut||stats.pl?'solo':'tutb'))}$('fsw').hidden=p!='home'||noFs();if(p!='home'||!$('nstat').textContent)stat('')}
 async function hostRoom(n=2){const code=newCode();if(n==4){stat('Opening the room...');$('make4').disabled=true;const ok=await connect(true,code,4);$('make4').disabled=false;if(ok){if(CG)CG.room({roomId:code,isJoinable:true,inviteParams:{room:code}});showLobby(room)}return}menu('hosting');$('code').textContent=code;$('copy').disabled=true;stat('Opening the room...');if(await connect(true,code)){if(CG)CG.room({roomId:code,isJoinable:true,inviteParams:{room:code}});$('copy').disabled=false;stat('Send this code to a friend. The match starts when they join.')}}
 async function joinRoom(){const code=$('jcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!=5)return stat('Room codes have 5 letters or numbers.',1);$('join').disabled=true;stat('Looking for the room...');await connect(false,code);$('join').disabled=false}
 const wake=()=>{wakeAudio()};
@@ -1239,6 +1276,28 @@ function showKits(){home=mine;rival=ladder()[0];saveLook();stat('');const n=KITS
  KITS.forEach((k,i)=>{const b=document.createElement('button'),h=document.createElement('b'),d=document.createElement('span'),ok=unlocked(i);b.className='kit';b.disabled=!ok;h.textContent=k.n+(ok?'':' (locked)');d.textContent=k.d+(ok||k.g<2?'':': '+stats[k.s]+' of '+k.g);if(!ok&&k.g>1){const r=document.createElement('i'),f=document.createElement('u');f.style.width=stats[k.s]/k.g*100+'%';r.append(f);d.append(r)}
   b.setAttribute('aria-pressed',look.k==i);b.append(shirt(dress(TEAMS[mine],i)),h,d);b.onclick=()=>{look.k=i;saveLook();[...$('kitl').children].forEach((x,j)=>x.setAttribute('aria-pressed',j==i))};$('kitl').append(b)});menu('kits');$('kitl').parentNode.scrollTop=0}
 $('kitb').onclick=()=>{wake();showKits()};$('kitd').onclick=()=>menu('home');
+// controls: press a slot, then the key or mouse button to put in it
+let slot=null,eatUp='',eatPress=false;const KEYTIP='Pick a box, then press a key or mouse button.';
+const keyTip=t=>{$('keyp').textContent=t||KEYTIP},slotBtn=()=>slot&&$('keyg').querySelector('[data-a='+slot[0]+'][data-i="'+slot[1]+'"]');
+function drawKeys(){const f=document.activeElement,was=f&&f.dataset&&f.dataset.a?[f.dataset.a,f.dataset.i]:null;$('keyg').textContent='';
+ for(const[t,l]of[['On the ball',['pass','shoot','jump','special']],['Move',['up','left','down','right']],['Game',['pause','mute','full']]]){const w=document.createElement('section'),h=document.createElement('div');h.innerHTML='<h3>'+t+'</h3><small>Main</small><small>Alternate</small>';w.append(h);
+  for(const a of l){if(!ACTS[a])continue;const d=document.createElement('div'),n=document.createElement('span');n.textContent=ACTS[a].n;d.append(n);
+   for(const i of [0,1]){const b=document.createElement('button'),on=slot&&slot[0]==a&&slot[1]==i,k=BIND[a][i];b.dataset.a=a;b.dataset.i=i;b.className=on?'on':k?'':'none';b.textContent=on?'Press...':k?Cap(keyName(k)):i?'Add':'None';b.setAttribute('aria-label',ACTS[a].n+(i?', alternate: ':', main: ')+(on?'press a key':k?keyName(k):'none'));
+    b.onclick=()=>{slot=on?null:[a,i];drawKeys();keyTip(slot&&'Press a key or mouse button for '+ACTS[a].n+'. Esc cancels'+(k?', Backspace clears it.':'.'))};d.append(b)}w.append(d)}$('keyg').append(w)}
+ if(was){const b=$('keyg').querySelector('[data-a='+was[0]+'][data-i="'+was[1]+'"]');if(b)b.focus({preventScroll:true})}}
+const saveKeys=()=>{held={};for(const k in K)delete K[k];try{store.ssKeys=JSON.stringify(BIND)}catch(e){}};
+// k = '' clears the slot. A key that is already in use swaps places with what was here, so no key ever does two things.
+function setSlot(k){const[a,i]=slot,old=BIND[a][i];let m='';if(k&&badKey(k))return keyTip('That key is needed by the browser or the game. Try another one, or press Esc to cancel.');
+ if(!k&&!BIND[a][1-i])return keyTip(ACTS[a].n+' needs at least one key. Press a new one, or Esc to cancel.');
+ const o=k&&actOf(k);if(o&&k!=old){const j=BIND[o].indexOf(k);BIND[o][j]=old;if(o!=a)m=Cap(keyName(k))+' was '+ACTS[o].n+'. '+(old?'That is now '+keyName(old)+'.':BIND[o][1-j]?'That still has '+keyName(BIND[o][1-j])+'.':'That has no key now, so pick a new one.')}
+ BIND[a][i]=k;slot=null;saveKeys();drawKeys();keyTip(m||(k?ACTS[a].n+' is now '+actKey(a,true)+'.':'Cleared. '+ACTS[a].n+' is '+actKey(a,true)+'.'))}
+addEventListener('keydown',e=>{if(!slot||view!='keys')return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;eatUp=e.code;if(e.code=='Escape'){slot=null;drawKeys();return keyTip()}setSlot(/^(Backspace|Delete)$/.test(e.code)?'':e.code||'Unidentified')},true);
+// Space and Enter also press the focused button as they come up, so that has to be stopped too
+addEventListener('keyup',e=>{if(eatUp&&e.code==eatUp){eatUp='';e.preventDefault();e.stopImmediatePropagation()}},true);
+addEventListener('mousedown',e=>{eatPress=false;if(!slot||view!='keys'||!byMouse)return;const b=e.target.closest('button');if(!e.button&&b&&b!=slotBtn())return;e.preventDefault();e.stopImmediatePropagation();eatPress=true;setSlot('Mouse'+e.button)},true);
+for(const n of ['mouseup','click','auxclick'])addEventListener(n,e=>{if(!eatPress||n=='click'&&!e.detail)return;e.preventDefault();e.stopImmediatePropagation();if(n!='mouseup')eatPress=false},true);
+$('keyb').onclick=()=>{wake();slot=null;stat('');menu('keys');drawKeys();keyTip();$('keys').scrollTop=0};$('keyd').onclick=()=>{slot=null;menu('home')};
+$('keyr').onclick=()=>{slot=null;BIND=newKeys();saveKeys();drawKeys();keyTip('All controls are back to default.')};
 // cup
 function showCup(){const r=cup.res.length,over=r==3,me=cup.b[0],won=over&&champ()==me;let lost=-1;cup.res.forEach((x,i)=>{if(lost<0&&ties(i)[0][0]==me&&x[0][0]<x[0][1])lost=i});
  $('cupt').textContent=over?(won?'You won the cup with '+nice(TEAMS[me].n)+'! ':'You went out in the '+ROUND[lost].toLowerCase()+'. '+nice(TEAMS[champ()].n)+' won the cup. ')+'Cups won: '+stats.c+'.':'Win three knockout matches to lift the cup. Rivals get tougher each round. Cups won: '+stats.c+'.';
@@ -1253,7 +1312,7 @@ for(const[k,t,names]of[['s','Skin',0],['h','Hair',AV.h],['c','Hair colour',['Bla
  AV[k].forEach((v,i)=>{const q=document.createElement('button'),sw=v[0]=='#';if(sw){q.className='sw';q.style.background=v;q.setAttribute('aria-label',names?names[i]:'Skin tone '+(i+1))}else q.textContent=v;q.setAttribute('aria-pressed',look[k]==i);q.onclick=()=>{look[k]=i;[...d.children].forEach((x,j)=>x.setAttribute('aria-pressed',j==i));saveLook()};d.append(q)});w.append(b,d);$('avo').append(w)}
 $('avn').value=look.n;if(CG)$('avn').parentNode.hidden=true;$('avn').oninput=()=>{look.n=avOK({n:$('avn').value.trim()}).n;saveLook()};
 $('avn').onkeydown=e=>{if(e.key=='Enter')$('avd').click()};$('mkav').onclick=()=>{wake();home=mine;rival=ladder()[0];saveLook();stat('');menu('look')};$('avd').onclick=()=>{$('avn').blur();menu('home')};
-document.querySelectorAll('.back:not(#cupn)').forEach(b=>b.onclick=()=>{closeRoom();$('nstat').textContent='';menu('home')});$('leave').onclick=()=>{$('leave').blur();leave('')};$('skip').onclick=()=>{$('skip').firstChild.blur();askSkip()};$('pz').onclick=()=>{$('pz').blur();askPause()};
+document.querySelectorAll('.back:not(#cupn,#keyr)').forEach(b=>b.onclick=()=>{closeRoom();$('nstat').textContent='';menu('home')});$('leave').onclick=()=>{$('leave').blur();leave('')};$('skip').onclick=()=>{$('skip').firstChild.blur();askSkip()};$('pz').onclick=()=>{$('pz').blur();askPause()};
 const copyLink=async k=>{const u=CG&&CG.link(k)||location.origin+location.pathname+'?'+(LOCAL?'local&':'')+'room='+k;try{await navigator.clipboard.writeText(u);stat('Link copied. Send it to '+(room&&room.n==4?'your friends.':'your friend.'))}catch(e){stat(u)}};
 $('copy').onclick=()=>copyLink($('code').textContent);$('lcopy').onclick=()=>copyLink($('lcode').textContent);
 
@@ -1272,7 +1331,7 @@ function pace(el){if(!V||state!='play'||el>.15)return;slowN++;slowT+=el;if(slowN
 let last=0;function loop(t){requestAnimationFrame(loop);try{tick(t,true)}catch(e){console.error(e)}}
 // Browsers stop drawing hidden tabs, which used to freeze an online match for both players. A worker's timer keeps it going.
 let pump=null;function startPump(){if(pump)return;try{pump=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'],{type:'text/javascript'})));pump.onmessage=()=>{const t=performance.now();if(mp&&t-last>120)try{tick(t,false)}catch(e){console.error(e)}}}catch(e){pump=null}}
-function tick(t,paint){const el=cl((t-last)/1000||.016,0,.2),dt=min(.033,el);last=t;
+function tick(t,paint){const el=cl((t-last)/1000||.016,0,.2),dt=min(.033,el);last=t;if(state!='end')endAt=0;else if(!endAt)endAt=performance.now();
  if(mp&&mp.host)syncSeats();if(mp&&!mp.host){guestFrame(min(.1,el));if(state=='play'&&!paused)music(dt)}else if(state=='title'||state=='end')T+=dt;else if(tut&&tut.card)T+=dt;else if(!paused&&stale()<WAIT){const n=Math.ceil(el/.034);for(let i=0;i<n&&(state=='play'||state=='goal'||state=='replay');i++)step(el/n*tutSlow());if(state=='play')music(el)}
  watch();track();if(paint)pace(el);pauseTick();if(!mp||mp.host)clearHits();if(mp)netTick(performance.now());if(mp)keepAlive();if(paint)draw()}requestAnimationFrame(loop);
 </script></body></html>
