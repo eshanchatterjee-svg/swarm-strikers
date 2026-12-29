@@ -13,7 +13,7 @@ A 3D football game for the browser with wild special shots: bending bananas, fly
 | WASD | Arrows | Move |
 | J | Right click | Pass, or switch player when you don't have the ball (hold a direction to choose who) |
 | K | Left click | Shoot, tackle, or save a special shot |
-| L | | Jump |
+| L | | Jump. Press it again in the air with the ball for a rainbow flick |
 | Space | | Special shot, when your power bar is full |
 | P | | Pause (2 per player per match, up to 30 seconds each) |
 | M | | Mute |
@@ -39,7 +39,7 @@ Connect a controller by cable or Bluetooth and press any button on it. Xbox, Pla
 | Left stick | D-pad | Move (a gentle push runs slower) |
 | A | | Pass, or switch player |
 | B | X | Shoot, tackle, or save a special shot |
-| Y | | Jump |
+| Y | | Jump. Again in the air: rainbow flick |
 | RB | RT | Special shot |
 | Menu | | Pause |
 
@@ -57,11 +57,22 @@ Press L, or JUMP on a phone, with or without the ball. Tackles still work on a p
 
 Computer rivals jump for special shots too, more often on higher levels.
 
+## Rainbow flick
+
+With the ball, press jump, then jump again while you are in the air: L, L on the keyboard, JUMP twice on a phone, or Y twice on an Xbox controller. The ball goes up over your head and over anyone in front, with a rainbow behind it.
+
+- It goes the way you are holding, or the way you face. Start it about two steps before you reach a defender, and keep running to get to the ball first.
+- A computer opponent it goes over stops to watch for a moment. A person can turn and chase.
+- While it is in the air the ball belongs to nobody, so a second defender can take it. A tackle before you flick still stops you.
+- Press shoot in the air as the ball comes down to volley it.
+
+Computer rivals do it too, from level 2 up.
+
 ## Tutorial
 
 Tap Tutorial on the first screen and pick a course:
 
-- **One on one:** ten short lessons against one opponent. Move, shoot, use a special shot, jump and shoot, time a perfect jump, win the ball, stop a special shot in all three ways, then a one-on-one where the first goal wins.
+- **One on one:** eleven short lessons against one opponent. Move, shoot, use a special shot, jump and shoot, time a perfect jump, flick the ball over someone, win the ball, stop a special shot in all three ways, then a one-on-one where the first goal wins.
 - **Team defence:** six lessons. Change to the player nearest the ball, choose who you change to, make a sliding tackle, change then tackle, follow a pass, then win the ball twice from three attackers.
 - **Team offence:** six lessons. Pass, choose who you pass to, place a normal shot past the keeper, pass then shoot, get free for a special shot, then score against two defenders and a keeper.
 
