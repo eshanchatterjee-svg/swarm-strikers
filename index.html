@@ -524,6 +524,8 @@ const st=document.getElementById('stick'),kn=document.getElementById('knob');st.
 const SKIN=['#f0c39c','#c98d5e','#8a5434','#e3ab7f','#5f3a25'];
 const LOOK=[{top:'#040817',sky:'#1a2c62',sun:'#eaf0ff',hemi:.5,i:2.0,rim:'#8fb0ff',a:'#265a1f',b:'#30692a',out:'#17351a',ro:.82,star:1},{top:'#150d30',sky:'#d9683a',sun:'#ffdcb0',hemi:.6,i:2.0,rim:'#ff9a5c',a:'#b98f4c',b:'#c69d5a',out:'#8f6c3c',ro:.95,star:.5},
  {top:'#071230',sky:'#3b78ad',sun:'#e4f0ff',hemi:.6,i:1.6,rim:'#8fd0ff',a:'#7fb0cc',b:'#93c0d9',out:'#a9c4d6',ro:.38,star:.7},{top:'#060a14',sky:'#2a3c58',sun:'#c4d2f2',hemi:.5,i:1.7,rim:'#9db8e6',a:'#204722',b:'#28532a',out:'#1a3322',ro:.6,star:0}];
+// How far the match camera sits from the pitch: 1 is the original close view, higher shows more of the field.
+const ZOOM=1.4;
 function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
  const v=document.getElementById('v'),R=new X.WebGLRenderer({canvas:v,antialias:true});R.outputEncoding=X.sRGBEncoding;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=X.PCFSoftShadowMap;
  v.addEventListener('webglcontextlost',e=>e.preventDefault());const S=new X.Scene(),C=new X.PerspectiveCamera(36,16/9,2,600);
@@ -777,7 +779,7 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
   else if(state=='replay'){md='replay';const d=goal.t?-1:1;const hi=max(0,by-3);tp.set(bx-d*(15+hi*.7),7.5+hi*.45,bz+17+hi*.7);tl.set(bx+d*5,2.4+hi*.72,bz)}
   else if(state=='goal'&&party&&party.t>.75){const d=goal.t?-1:1,p=P[party.p],x=wx(p.x),z=wz(p.y);md='party';tp.set(x-d*3,6,z+20);tl.set(x-d*1.5,3.1,z)}
   else if(state=='goal'){const d=goal.t?-1:1;md='goal';tp.set(d*50,11,34);tl.set(cl(bx,-86,86),3,bz*.5)}
-  else{const x=cl(bx+(B.o?B.o.f*5:cl(B.vx*.012,-8,8)),-52,52);if(drill()&&!tut.card&&lesson().k=='block'){tp.set(wx(440),32,70);tl.set(wx(440),.5,-4)}else if(live){const q=cl(x+sign(s.gx-s.x0)*6,-58,58);const hi=max(0,by-3);tp.set(q,22+hi*.6,54+hi*.9);tl.set(q,1.4+hi*.62,bz*.35-1.5)}else{tp.set(x,30,66);tl.set(x,.5+max(0,by-6)*.35,-4)}}
+  else{const e=52-20*(ZOOM-1),x=cl(bx+(B.o?B.o.f*5:cl(B.vx*.012,-8,8)),-e,e);if(drill()&&!tut.card&&lesson().k=='block'){tp.set(wx(440),30,66);tl.set(wx(440),.5,-4)}else if(live){const q=cl(x+sign(s.gx-s.x0)*6,-58,58);const hi=max(0,by-3);tp.set(q,22+hi*.6,54+hi*.9);tl.set(q,1.4+hi*.62,bz*.35-1.5)}else{tp.set(x,30,66);tl.set(x,.5+max(0,by-6)*.35,-4)}tp.sub(tl).multiplyScalar(ZOOM).add(tl)}
   if(md!=mode&&!(md=='party'&&mode=='goal')){camP.copy(tp);camL.copy(tl);mode=md}else{mode=md;const k=1-Math.exp(-dt*(md=='cut'?12:s?9:5));camP.lerp(tp,k);camL.lerp(tl,k)}
   C.position.copy(camP);if(shake>.5&&!cut&&!paused){const q=shake*.022,a=now*.001;C.position.x+=sin(a*31)*q;C.position.y+=sin(a*37+1)*q}C.lookAt(camL);C.updateProjectionMatrix();
   const sc=cl(camL.x,-60,60);sun.position.set(sc-28,70,38);sun.target.position.set(sc,0,0);if(post)post();else{R.setRenderTarget(null);R.render(S,C)}}
