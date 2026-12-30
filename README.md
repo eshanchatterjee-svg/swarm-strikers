@@ -167,18 +167,24 @@ A knockout cup for one player: quarter-final, semi-final and final against the o
 
 There are ten kits, and nine of them are unlocked by playing: finish a match, win, score goals, score with special shots, stop special shots, or win the cup. Any unlocked kit can be worn with any nation, and your friend sees it in online matches. Kits only change how you look. Progress is kept in your browser, so it doesn't follow you to another device.
 
+## Clear teams
+
+If team colours are hard to tell apart, turn on **Clear teams** at the top right of the first screen. Your side then plays all in light yellow and the other side all in dark navy with a white-edged triangle under each player, whatever the nations and kits. The small map always shows the other side as triangles. The difference is in brightness and shape, so it doesn't depend on seeing any particular colour.
+
+Headgear and name tags follow the same colours. It only changes your own screen, works in every kind of match, and is remembered in your browser. On a shared laptop, Player 1's side is the light one. With it off, nations keep their own colours, but if the two sides would look alike to a colour-blind player, the second side's colours are made lighter or darker.
+
 ## Difficulty
 
 Before a match against the computer, choose a level from 1 (Beginner) to 5 (Legend). Higher levels bring faster rivals, more tackles, more special shots and less time to save them. Online matches have no level.
 
 ## Nations
 
-All eight are invented, and the jerseys are original designs. Each has its own headgear, two special shots that can be saved and one player with a shot that can't. A player you made in Create your player wears no headgear, so their hair shows.
+All eight are invented, and the jerseys are original designs. Each has its own headgear in the colour of its shirt, two special shots that can be saved and one player with a shot that can't. A player you made in Create your player wears no headgear, so their hair shows.
 
 | Nation | Headgear | Shots |
 |---|---|---|
 | Solmara | Shark fin cap | Flying Fish, Banana Bender, Phoenix Dive |
-| Plateva | Silver wings | Ghost Warp, Banana Bender, Drill Breaker |
+| Plateva | Wings | Ghost Warp, Banana Bender, Drill Breaker |
 | Brithmoor | Rain hat | Flying Fish, Tornado Spin, Mega Boulder |
 | Valdorenne | Paper boat | Ghost Warp, Triple Mirage, Phoenix Dive |
 | Eisenvarn | Miner's helmet | Tornado Spin, Zigzag Bolt, Drill Breaker |
