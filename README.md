@@ -169,9 +169,9 @@ There are ten kits, and nine of them are unlocked by playing: finish a match, wi
 
 ## Clear teams
 
-If team colours are hard to tell apart, turn on **Clear teams** at the top right of the first screen. Your side then plays all in light yellow and the other side all in dark navy with a white-edged triangle under each player, whatever the nations and kits. The small map shows the other side as triangles too. The difference is in brightness and shape, so it doesn't depend on seeing any particular colour.
+If team colours are hard to tell apart, turn on **Clear teams** at the top right of the first screen. Your side then plays all in light yellow and the other side all in dark navy with a white-edged triangle under each player, whatever the nations and kits. The small map always shows the other side as triangles. The difference is in brightness and shape, so it doesn't depend on seeing any particular colour.
 
-Headgear and name tags follow the same colours. It only changes your own screen, works in every kind of match, and is remembered in your browser. On a shared laptop, Player 1's side is the light one.
+Headgear and name tags follow the same colours. It only changes your own screen, works in every kind of match, and is remembered in your browser. On a shared laptop, Player 1's side is the light one. With it off, nations keep their own colours, but if the two sides would look alike to a colour-blind player, the second side's colours are made lighter or darker.
 
 ## Difficulty
 
