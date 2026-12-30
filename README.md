@@ -104,7 +104,7 @@ Before each match you choose where to play, or pick **Random** and let the light
 | Frozen lake | Players slide, and the ball runs further ahead between touches |
 | Storm field | Strong gusts blow the ball up or down the pitch, even while you dribble. Flying leaves show which way |
 
-Each team's star, marked with a ★ beside them on the pitch and next to their name at the bottom of the screen, keeps the ball closer than anyone else on every pitch.
+Each team's star, marked with a ★ over their head on the pitch and next to their name at the bottom of the screen, keeps the ball closer than anyone else on every pitch.
 
 A rematch stays at the same stadium, unless you chose Random against another person, which picks again.
 
