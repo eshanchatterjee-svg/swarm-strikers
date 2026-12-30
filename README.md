@@ -100,9 +100,9 @@ Before each match you choose where to play, or pick **Random** and let the light
 | Stadium | What it does |
 |---|---|
 | Village green | A true roll, no tricks |
-| Sunset beach | Sand stops the ball, so it stays close when you dribble and hard passes die at your feet |
+| Sunset beach | Everyone runs slower on the sand. The ball stays close when you dribble, and passes slow down fast and stop at your feet |
 | Frozen lake | Players slide, and the ball runs further ahead between touches |
-| Storm field | Wind pushes the ball about, even while you dribble |
+| Storm field | Strong gusts blow the ball up or down the pitch, even while you dribble. Flying leaves show which way |
 
 Each team's star, marked with a ★, keeps the ball closer than anyone else on every pitch.
 
