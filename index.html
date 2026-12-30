@@ -527,7 +527,7 @@ function kickoff(team){
 let notes=[];function say(m,t){if(loc()&&inHuman){notes[cur]={m,t:T+t};return}msg=m;msgT=t;if(mp&&!inHuman)seats.forEach((s,i)=>{if(i!=cur){s.msg=m;s.msgT=t}})}
 const goalX=t=>t?0:W;
 function puff(x,y,z,col,n=10,s=160){if(mp&&mp.host&&n>2)ev(['p',Math.round(x),Math.round(y),Math.round(z),col,n,Math.round(s)]);for(let i=0;i<n&&fx.length<500;i++){const a=random()*TAU;fx.push({x,y,z,vx:cos(a)*s*random(),vy:sin(a)*s*random(),vz:random()*s,l:rnd(.3,.8),col,r:rnd(2,5)})}}
-function knock(p,dx,dy,pow){if(p.wu>0){p.wu=0;power[p.t]=45;say(p.t||mp?'SPECIAL STOPPED!':'THEY STOPPED IT!',1.1)}if(B.o==p){B.o=null;B.lock=.15}p.stun=.7+pow*.9;p.dn=0;p.vx=dx*300*pow;p.vy=dy*300*pow;p.vz=230*pow;p.slide=p.kt=p.dv=p.up=p.ju=p.jk=p.js=0;p.kf=null;p.hold=0;if(p==ctrl)charge=-1;puff(p.x,p.y,20,'#fff',8);sfx('thud')}
+function knock(p,dx,dy,pow){if(p.wu>0){p.wu=0;power[p.t]=45;say(p.t||mp?'SPECIAL STOPPED!':'THEY STOPPED IT!',1.1)}if(B.o==p){B.o=null;B.lock=.15}p.stun=.7+pow*.9;p.dn=0;p.vx=dx*300*pow;p.vy=dy*300*pow;p.vz=230*pow;p.slide=p.kt=p.dv=p.up=p.ju=p.jk=p.js=0;p.kf=null;p.hold=p.fs=0;if(p==ctrl)charge=-1;puff(p.x,p.y,20,'#fff',8);sfx('thud')}
 
 // ---------- jumping ----------
 // ju = time since take-off, 0 on the ground. jk = the move being played: 1 volley, 2 overhead kick, 3 header, 4 rainbow flick. js = when a computer player plans to shoot.
@@ -547,6 +547,9 @@ function airTouch(p,ix,ay){const h=B.z-p.z;if(B.o||B.sp||B.lock>0||h<-20||h>(B.f
 // in front, to land a few steps ahead. It is a loose ball, so whoever gets there first has it. B.fl = 1 while it is in that arc.
 // FLICKH = how high it goes, FLICKV = how much faster than the player it travels, judged by how hard they are holding a direction. high = the ball is met at head height.
 // A computer opponent it goes over stands and watches it for FOOL seconds (fo = time left). Nobody blocks the player's way while the ball is up.
+// A shot or special pressed during a flick is kept until the ball is in reach, so it can be struck without bringing it down first.
+// fs = when a kept special runs out (unset or 0 = none). flying = this player's own flick is under way. meet = the ball is close enough to strike.
+const flying=p=>!!p.kf&&p.jk==4||!!B.fl&&!B.o&&B.last==p,meet=p=>!B.o&&!B.sp&&B.lock<=0&&B.z-p.z<=82&&hypot(B.x-p.x,B.y-p.y)<=40;
 const FOOL=.85,FLICKH=118,FLICKV=26,high=p=>p.jk==2||p.jk==3;
 function flick(p,ix=0,iy=0){if(!(p.ju>0)||B.o!=p||p.wu>0||p.kf)return false;const m=hypot(ix,iy),dx=m>.3?ix/m:p.f,dy=m>.3?iy/m:0;p.jk=4;p.js=0;if(p==ctrl)charge=-1;if(tut)tut.fk=1;
  strike(p,0,p.x+dx*100,p.y+dy*100,()=>{const z=p.z+18,u=p.vx*dx+p.vy*dy,v=max(40,m>.3?u+(232*min(1,m)-u)*.8:u*.4)+FLICKV;release(p,dx*v,dy*v,Math.sqrt(1120*max(50,FLICKH-z)));B.x=cl(p.x-dx*12,2,W-2);B.y=cl(p.y-dy*12,6,H-6);B.z=z;B.kick=null;B.fl=1;sfx('flick');for(const e of P)if(e.t!=p.t&&!e.gk&&!isC(e)){const x=e.x-p.x,y=e.y-p.y,a=x*dx+y*dy;if(a>-15&&a<130&&abs(x*dy-y*dx)<45)e.fo=FOOL}});return true}
@@ -749,7 +752,9 @@ function human(p,dt){const[ix,iy,m]=aim();if(m>.3)LEARN.m+=dt;
  const v=232*(charge>=0?.65:1);
  const k=min(1,dt*PITCH[TEAMS[rival].pitch].ice)*(p.ju>0?.3:1);p.vx+=(ix*v-p.vx)*k;p.vy+=(iy*v-p.vy)*k;if(abs(ix)>.1&&!p.ju)p.f=sign(ix);
  if(drill()){const k=lesson().keys||'';if(!k.includes('S'))hit.Space=0;if(!k.includes('K')&&!(k=='V'&&B.sp))hit.KeyK=0;if(!k.includes('L'))hit.KeyL=0;else if(!p.ju&&(hit.KeyK||hit.Space)){hit.KeyK=hit.Space=0;say('JUMP FIRST',.8)}const f=lesson().first;if(f&&!tut.passed&&hit[f=='S'?'Space':'KeyK']){hit.KeyK=hit.Space=0;say('PASS FIRST',.8)}}if(!canJ())hit.KeyJ=0;
+ if(flying(p)){if(hit.Space){hit.Space=0;if(power[p.t]<100)say('POWER NOT READY',.8);else p.fs=T+1.6}if(hit.KeyK&&p.ju>0){hit.KeyK=0;p.hk=1.2}}
  if(p.kf)return;
+ if(p.fs){if(T>p.fs||B.sp||B.o&&B.o!=p||B.last!=p||power[p.t]<100)p.fs=0;else if(B.o==p||meet(p)){p.fs=p.hk=0;p.jk=0;B.o=p;p.hold=0;return windUp(p,sign(abs(iy)>.3?iy:0))}}
  if(hit.KeyL&&!jump(p)&&(!drill()||lesson().k=='flick')&&flick(p,ix,iy)){LEARN.f++;if(!drill())say('RAINBOW FLICK!',.9);return}const ay=sign(abs(iy)>.3?iy:0);
  if(p.ju>0&&B.o==p&&power[p.t]>=100&&!p.gl&&p.vz<JG*PERF){p.gl=1;puff(p.x,p.y,p.z+20,SHOTS[p.shot].col,14,200)}if(!p.ju)p.gl=0;
  if(p.ju>0&&B.o!=p){charge=-1;if(hit.KeyK)p.hk=.35;if(p.hk>0){p.hk-=dt;airTouch(p,ix,ay)}change(p,ix,iy);return}
@@ -1476,7 +1481,7 @@ function draw3(){V.render();g.setTransform(2,0,0,2,2*OX,0);g.clearRect(-OX,0,960
  const tag=(o,hh,t,bg,w)=>{g.font=face(16,800);w=max(w,g.measureText(t).width+26);const[x,y]=V.scr(o,hh),xx=cl(x,w/2+8-OX,952+OX-w/2),yy=cl(y,84,440);box(xx-w/2,yy-20,w,28,bg,14);t3(t,xx,yy,16,INK,'center',800)};
  for(const i of loc()?[0,1]:[cur]){swap(i);const my=mp?seats[i].t:0,sh=SHOTS[ctrl.shot];
  if(state=='play'){const[x,y]=V.scr(ctrl,0);t3o(loc()?'Player '+(i+1):NAMES[P.indexOf(ctrl)]||'',x,y+24,16,loc()?i?P2COL:'#ffe14a':'#fff','center',5);if(charge>=0){pan(x-29,y+29,58,10,INK,5);pan(x-27,y+31,54*min(1,charge/.55),6,charge>.55&&power[my]>=100?sh.col:'#fff',3)}}
- if(state=='play'&&kick<=0&&B.o==ctrl&&!(ctrl.wu>0)&&power[my]>=100&&!(drill()&&(lesson().k=='air'&&!(ctrl.ju>0&&onTop(ctrl))||lesson().first&&!tut.passed))){const[x,y]=V.scr(ctrl,8.6),yy=max(80,y),tx=touchy()?'Tap SPECIAL!':Cap(kn2('Space'))+': special!',w=(g.font=face(16,800),max(138,g.measureText(tx).width+26))+sin(T*8)*4;box(x-w/2,yy-20,w,28,sh.col,14);t3(tx,x,yy,16,INK,'center',800)}
+ if(state=='play'&&kick<=0&&(B.o==ctrl||flying(ctrl)&&!ctrl.fs)&&!(ctrl.wu>0)&&power[my]>=100&&!(drill()&&(lesson().k=='air'&&!(ctrl.ju>0&&onTop(ctrl))||lesson().first&&!tut.passed))){const[x,y]=V.scr(ctrl,8.6),yy=max(80,y),tx=touchy()?'Tap SPECIAL!':Cap(kn2('Space'))+': special!',w=(g.font=face(16,800),max(138,g.measureText(tx).width+26))+sin(T*8)*4;box(x-w/2,yy-20,w,28,sh.col,14);t3(tx,x,yy,16,INK,'center',800)}
  if(tut)tutRing(p=>V.scr(p,0),30,13);
  if(kick<=0&&!cut&&!(tut&&tut.over)&&ctrl.stun<=0&&inBox(ctrl.x,ctrl.y))tag(ctrl,8.6,'Out of the box!','#ffb0a6',140);
  {const q=throwTo(),col=loc()&&i?P2COL:'#7dff9b';if(q){throwRing(q,p=>V.scr(p,0),34,15,col);tag(q,8.6,touchy()?'Tap PASS':Cap(loc()?actKey('pass',0,i):kn2('J'))+': pass here',col,90)}}
