@@ -764,7 +764,7 @@ function step(dt){T+=dt;if(msgT>0)msgT-=dt;shake*=Math.pow(.9,dt*60);
     if(B.o&&B.o.t!=p.t&&!B.o.gk&&hypot(B.o.x-p.x,B.o.y-p.y)<34){const o=B.o;knock(o,sign(p.vx),0,.45);sfx('bonk');o.stun=DOWN*PACE;o.dn=1;B.vx=p.vx*.5;B.vy=rnd(-150,150);B.vz=120;B.last=p;power[p.t]=min(100,power[p.t]+12);shake=5}}
    else if(p.wu>0){if(B.o!=p)p.wu=0;else{{const k=Math.pow(.88,dt*60);p.vx*=k;p.vy*=k}p.f=p.t?-1:1;puff(p.x,p.y,p.z+10,SHOTS[p.shot].col,2,130);p.wu-=rt;if(p.wu<=0)special(p,p.ay)}}
    else if(p.gk){if(p.t&&tut&&lesson().gkY)go(p,p.x,p.y,0,dt);else keeper(p,dt)}else if(isC(p)&&!demo)withSeat(who(p),()=>human(p,rt));else if(p.t&&drill())(lesson().team?teamFoe:tutFoe)(p,dt);else if(!p.t&&tut&&(teamDrill()||lesson().k=='stop'))teamMate(p,dt);else ai(p,dt,p.ord)}
-  const x0=p.x,y0=p.y,walk=!p.gk&&p.stun<=0;if(walk&&p.slide<=0)leaveBox(p);p.x=cl(p.x+p.vx*dt,8,W-8);p.y=cl(p.y+p.vy*dt,8,H-8);if(walk)stayOut(p,x0,y0);p.run+=hypot(p.vx,p.vy)*dt*.06}
+  const x0=p.x,y0=p.y,walk=!p.gk&&p.stun<=0;if(walk&&p.slide<=0)leaveBox(p);p.x+=p.vx*dt;p.y+=p.vy*dt;edge(p,x0,y0);if(walk)stayOut(p,x0,y0);p.run+=hypot(p.vx,p.vy)*dt*.06}
  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,d=hypot(dx,dy);if(d<24&&d>0&&!a.gk&&!b.gk&&!(B.fl&&a.t!=b.t&&(a==B.last||b==B.last))){const m=(24-d)/2/d;a.x-=dx*m;a.y-=dy*m;b.x+=dx*m;b.y+=dy*m}}
  block(rt);ball(dt,pit);if(tut)tutTick(rt);if(tut&&tut.card)return;if(state=='play'||state=='goal')record(rt);clearHits();
  cam+=(cl(B.x-480+(B.o?B.o.f*70:0),-60,W-900)-cam)*min(1,dt*5)}
@@ -848,11 +848,16 @@ function dribble(o,dt){const R=pit(),near=reach(o),b=drib,v=hypot(o.vx,o.vy);let
    if(run&&x*c+y*s<near&&b.vx*c+b.vy*s<=v){
     // hit it so that they catch up again just as a foot comes forward. l = which side of them it rolls, a little different every time
     const half=PI/(v*.06*STRIDE),ph=o.run*STRIDE/PI-.5,t=min(1,(1-(ph%1+1)%1)*half+half*max(0,min(1,(v>FAST?1:0)+(star(o)?-1:0))+R.far)),n=(t<.2?t+half:t)*(arena==1?.6:1),e=(1-Math.exp(-R.roll*n))/R.roll,l=rnd(-4,4);
-    b.vx=(o.vx*n+c*near-s*l-x)/e;b.vy=(o.vy*n+s*near+c*l-y)/e;b.loose=0}
+    let X=o.vx*n+c*near-s*l,Y=cl(o.y+o.vy*n+s*near+c*l,6,H-6)-o.y;if(!inPosts(o.y+Y))X=cl(o.x+X,2,W-2)-o.x; // near a line the touch is softer, so the ball stops on it
+    b.vx=(X-x)/e;b.vy=(Y-y)/e;b.loose=0}
    if(!run&&!b.loose){const k=min(1,dt*12);b.vx+=(o.vx-b.vx)*k;b.vy+=(o.vy-b.vy)*k}
    const r=Math.exp(-R.roll*dt);b.vy+=wind*R.blow*(star(o)?1.9:1)*dt;b.x+=b.vx*(1-r)/R.roll;b.y+=b.vy*(1-r)/R.roll;b.vx*=r;b.vy*=r}}
- const e=o.kf||inPosts(b.y)?4:-2;B.x=b.x=cl(b.x,-e,W+e);B.y=b.y=cl(b.y,4,H-4);
+ const e=o.kf||inPosts(b.y)?4:-2;B.x=b.x=cl(b.x,-e,W+e);B.y=b.y=cl(b.y,6,H-6);
  const z=o.ju>0?o.z+(!o.kf?5:high(o)?42:o.jk==4?18:5):0;B.z+=(z-B.z)*min(1,dt*(o.ju>0?30:14))}
+// Where a player has to stop at the edge of the pitch. With the ball they stop a touch short, so it sits on the line in front of them instead of under
+// their feet, and pushing on at an angle takes them along the line. Between the posts nothing holds them back.
+function edge(p,x0,y0){let mx=8,my=8;const own=B.o==p&&!p.gk&&!p.kf&&!(p.ju>0);if(own){const g=reach(p);my=6+g;if(!inPosts(B.y)&&!inPosts(p.y))mx=2+g}
+ const a=max(8,min(mx,x0)),b=min(W-8,max(W-mx,x0)),c=max(8,min(my,y0)),d=min(H-8,max(H-my,y0)),x=cl(p.x,a,b),y=cl(p.y,c,d);if(own){if(x!=p.x&&mx>8)p.vx=0;if(y!=p.y)p.vy=0}p.x=x;p.y=y}
 // Standing still after a heavy first touch, a player steps up to the ball by themselves. Gives the speed for that, or nothing.
 const stepUp=(o,m)=>{if(m>.1||B.o!=o||!drib||!drib.loose||drib.loose>.6||o.ju>0)return[0,0];const x=drib.x-o.x,y=drib.y-o.y,d=hypot(x,y);return d>20?[x/d*110,y/d*110]:[0,0]};
 function ball(dt,pit){B.lock-=dt;B.tr.push([B.x,B.y,B.z]);if(B.tr.length>16)B.tr.shift();if(B.net)return netBall(dt);
@@ -877,9 +882,9 @@ function ball(dt,pit){B.lock-=dt;B.tr.push([B.x,B.y,B.z]);if(B.tr.length>16)B.tr
   if(state=='play'&&!o.gk&&!o.kf&&!(o.wu>0)&&(B.x<0||B.x>W)&&inPosts(B.y)&&B.z<79)goal(B.x<0?1:0,o);return}
  const x0=B.x,y0=B.y;B.x+=B.vx*dt;B.y+=B.vy*dt;B.z+=B.vz*dt;B.vz-=560*dt;B.spin+=hypot(B.vx,B.vy)*dt*.05;B.vy+=wind*dt;
  if(B.z<=0){B.z=0;if(B.vz<-60){B.vz*=-.55;snd(180,.05,'sine',.05,90)}else B.vz=0;const f=1-min(1,dt*.9*pit.f);B.vx*=f;B.vy*=f}
- if(B.y<6||B.y>H-6){B.y=cl(B.y,6,H-6);B.vy*=-.75}
+ if(B.y<6||B.y>H-6){B.y=cl(B.y,6,H-6);B.vy*=-.3}
  const u=B.vx?cl((B.x-(B.x<0?0:W))/(B.vx*dt),0,1):0,yl=B.y-B.vy*dt*u,inG=inPosts(yl)&&B.z<79;
- if(B.x<0||B.x>W){if(inG)return goal(B.x<0?1:0);if(state=='play'&&abs(yl-320)<200&&isShot(B.x<0?1:0))gasp();B.x=cl(B.x,2,W-2);B.vx*=-.7;snd(240,.08,'square',.05)}
+ if(B.x<0||B.x>W){if(inG)return goal(B.x<0?1:0);if(state=='play'&&abs(yl-320)<200&&isShot(B.x<0?1:0))gasp();B.x=cl(B.x,2,W-2);B.vx*=-.3;snd(240,.08,'square',.05)}
  if(state=='play'&&B.ps&&intercept(x0,y0))return;
  if(state!='play'||B.lock>0)return;
  let b=null,bd=1e9;for(const p of P){if(p.stun>0||B.fl&&p==B.last&&B.vz>0||B.z>(p.gk?85:46+p.z)||p.ju>0&&B.z<p.z-20||B.ps&&p.t!=B.ps.t&&!p.gk)continue;const d=hypot(p.x-B.x,p.y-B.y),r=p.gk?36:24;if(d<r&&d<bd){bd=d;b=p}}
@@ -1730,7 +1735,7 @@ function ownPlayer(dt,h){const L=snaps[snaps.length-1],u=L.u[cur]||[],p=ctrl,i=P
   // the host turned the move down (no tackles left, for example)
   if(me.act&&u[5]>=me.act.q){if(me.act.ju){if(!(num(s[17])>0))me.ju=me.z=me.vz=me.jk=0}else if(!(num(s[7])>0))me.slide=0;me.act=null}
   const g=dt*PACE;if(me.ju>0){me.ju+=g;me.z+=me.vz*g;me.vz-=JG*g;if(me.z<=0)me.z=me.vz=me.ju=me.jk=0}if(me.slide>0){me.slide-=g;if(me.slide<=0){me.slide=0;me.up=UP}}
-  const x0=me.x,y0=me.y;if(me.slide<=0)leaveBox(me);me.x=cl(me.x+me.vx*g,8,W-8);me.y=cl(me.y+me.vy*g,8,H-8);stayOut(me,x0,y0);me.run+=hypot(me.vx,me.vy)*g*.06;
+  const x0=me.x,y0=me.y;if(me.slide<=0)leaveBox(me);me.x+=me.vx*g;me.y+=me.vy*g;edge(me,x0,y0);stayOut(me,x0,y0);me.run+=hypot(me.vx,me.vy)*g*.06;
   const at=posAt.get(u[5]);if(at&&u[0]==i&&me.n!=L.n){me.ex=num(s[0])-at[0];me.ey=num(s[1])-at[1];for(const k of posAt.keys())if(k<u[5])posAt.delete(k)}me.n=L.n;
   {const c=hypot(me.ex,me.ey)<150?1-Math.exp(-6*dt):1,x=me.ex*c,y=me.ey*c;me.ex-=x;me.ey-=y;me.x+=x;me.y+=y;for(const a of posAt.values()){a[0]+=x;a[1]+=y}}
   shift[i]=[me.x-p.x,me.y-p.y];for(const k of['vx','vy','vz','z','f','run','ju','slide','up'])p[k]=me[k];if(!kt)p.jk=me.jk;charge=mine?me.ch:-1;
