@@ -104,7 +104,7 @@ Before each match you choose where to play, or pick **Random** and let the light
 | Frozen lake | Players slide, and the ball runs further ahead between touches |
 | Storm field | Strong gusts blow the ball up or down the pitch, even while you dribble. Flying leaves show which way |
 
-Each team's star, marked with a ★, keeps the ball closer than anyone else on every pitch.
+Each team's star, marked with a ★ beside them on the pitch and next to their name at the bottom of the screen, keeps the ball closer than anyone else on every pitch.
 
 A rematch stays at the same stadium, unless you chose Random against another person, which picks again.
 
@@ -132,7 +132,7 @@ On the same team, you share the power bar and tackles. Matches against each othe
 
 Choose Play online, then **2 v 2 with friends**, and send the code to up to three friends. They join with the same code box as a 1 v 1 match. In the room, anyone who joined can switch team, and the person who made the room can move people and starts the match.
 
-- Each person controls one player. Your ring is yellow and your teammate's is blue, with everyone's name under their player.
+- Each person controls one player. Your ring is yellow and your teammate's is blue.
 - Pass to your teammate and they have the ball; you keep your own player. Pass to a computer player and you take them over.
 - Teammates share the power bar, tackles and pauses. Each of you gets one try to save a special shot.
 - The computer fills empty places, so two or three people can play too, even two friends together against the computer.
@@ -186,7 +186,7 @@ There are ten kits, and nine of them are unlocked by playing: finish a match, wi
 
 If team colours are hard to tell apart, turn on **Clear teams** at the top right of the first screen. Your side then plays all in light yellow and the other side all in dark navy with a white-edged triangle under each player, whatever the nations and kits. The small map always shows the other side as triangles. The difference is in brightness and shape, so it doesn't depend on seeing any particular colour.
 
-Headgear and name tags follow the same colours. It only changes your own screen, works in every kind of match, and is remembered in your browser. On a shared laptop, Player 1's side is the light one. With it off, nations keep their own colours, but if the two sides would look alike to a colour-blind player, the second side's colours are made lighter or darker.
+Headgear and the names at the bottom of the screen follow the same colours. It only changes your own screen, works in every kind of match, and is remembered in your browser. On a shared laptop, Player 1's side is the light one. With it off, nations keep their own colours, but if the two sides would look alike to a colour-blind player, the second side's colours are made lighter or darker.
 
 ## Difficulty
 
