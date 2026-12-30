@@ -958,7 +958,7 @@ function icon(k,x,y,S,a=0,flip=1){g.save();g.translate(x,y);g.scale(S*flip,S);g.
  case'tornado':for(let i=0;i<5;i++){g.strokeStyle=i%2?'#fff':c0;g.lineWidth=5;g.beginPath();g.ellipse(sin(T*18+i)*4,16-i*9,6+i*5,4,0,0,TAU);g.stroke()}break;
  case'bolt':g.moveTo(26,-4);g.lineTo(2,-14);g.lineTo(5,-3);g.lineTo(-26,-2);g.lineTo(-3,13);g.lineTo(-5,3);g.closePath();g.fill();g.stroke()}g.restore()}
 const RAINBOW=['#a96bff','#3f9bff','#35d07a','#ffe14a','#ff9a2e','#ff4d5e'];
-function drawBall(){const s=B.sp,x=sx(B.x),y=sy(B.y,B.z)-7;if(!s){if(!B.o&&hypot(B.vx,B.vy)>450)B.tr.forEach((q,i)=>ell(sx(q[0]),sy(q[1],q[2])-7,i*.4,i*.4,'#ffffff30'));if(B.fl)B.tr.forEach((q,i)=>RAINBOW.forEach((c,j)=>ell(sx(q[0]),sy(q[1],q[2])-1-j*2.6,2.4,2.4,c)));ell(x,sy(B.y),9,4,'#0005');return orb(x,y,8)}
+function drawBall(){const s=B.sp,x=sx(B.x),y=sy(B.y,B.z)-7;if(!s){if(!B.o&&hypot(B.vx,B.vy)>450)B.tr.forEach((q,i)=>ell(sx(q[0]),sy(q[1],q[2])-7,i*.4,i*.4,'#ffffff30'));if(B.fl)B.tr.forEach((q,i)=>RAINBOW.forEach((c,j)=>ell(sx(q[0]),sy(q[1],q[2])-1-j*2.6,2.4,2.4,c)));ell(x,sy(B.y),11,5,'#0005');return orb(x,y-2,9.7)}
  if(s.k=='warp'&&s.p>.22&&s.p<.72){g.globalAlpha=.15;icon('warp',x,y,1);g.globalAlpha=1;return}
  B.tr.forEach((q,i)=>{g.globalAlpha=i/40;ell(sx(q[0]),sy(q[1],q[2])-7,i*1.1,i*1.1,s.s.col)});g.globalAlpha=1;ell(x,sy(B.y),20,8,'#0005');
  const dir=s.gx>s.x0?1:-1;if(s.k=='clones')for(const i of [-1,1])orb(x-dir*12,y+i*34*sin(PI*min(1,s.p+.1)),9);
@@ -1255,7 +1255,7 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
   for(let i=0;i<c.n;i++){const a=i*3,dy=c.r[a+1]-b[1],dz=c.r[a+2]-b[2],f=1/(1+.03*(dy*dy+dz*dz));if(m=='giant'){const g=far[c.ch[i]]=far[c.ch[i]]||[rnd(1,9),rnd(6,17),rnd(-5,5)+dz*1.2,rnd(-9,9),rnd(-9,9),c.r[a+1],c.r[a+2]],y=c.r[a+1]-g[5],z=c.r[a+2]-g[6];c.o[a]=c.p[a]-N.s*(g[0]+y*g[3]*.4+z*g[4]*.4)/120;c.o[a+1]=c.p[a+1]-(g[1]+z*g[3]*.4)/120;c.o[a+2]=c.p[a+2]-(g[2]-y*g[3]*.4)/120}
    else{c.o[a]=c.p[a]-N.s*(3+f*f*34)*soft/120;c.o[a+1]=c.p[a+1]-(2+f*7+c.r[a+1]*.45+rnd(-1,1))*soft/120;c.o[a+2]=c.p[a+2]-rnd(-3,3)*soft/120}}}
  function netRun(dt){if(netWord&&(netWord.t+=dt*(state=='replay'?.7:1))>1)netWord=null;const fresh=state=='title'||state=='play'&&!(tut&&tut.over)||state=='replay'&&netWas!='replay';netWas=state;
-  for(const N of nets){if(fresh)netReset(N);const b=[(wx(B.x)-N.s*W/20)*N.s,B.z/10+.52,wz(B.y)];if(b[0]<0)N.armed=true;if(!N.hit){if(!N.armed||b[0]<=0||!(state=='goal'||state=='replay'||tut&&tut.over)||abs(b[2])>10)continue;N.hit=1}
+  for(const N of nets){if(fresh)netReset(N);const b=[(wx(B.x)-N.s*W/20)*N.s,B.z/10+BY,wz(B.y)];if(b[0]<0)N.armed=true;if(!N.hit){if(!N.armed||b[0]<=0||!(state=='goal'||state=='replay'||tut&&tut.over)||abs(b[2])>10)continue;N.hit=1}
    if(N.t>7)continue;N.hit+=dt;const k=dt*(state=='replay'?(N.hit<1.94?.32:.8):1);N.t+=k; // the same slow motion as replayStep
    if(!N.m&&goal.k&&b[0]>TEAR/10)netRip(N,b);const age=N.m?N.t-N.rip:0;N.u.a.value=N.gu.a.value=age;
    N.G.rotation.z=N.m?-N.s*(N.m=='giant'?.09:.05)*Math.exp(-5*age)*sin(age*38):0;
@@ -1429,7 +1429,8 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
    for(const m of G)if(m.dx||m.dy){m.root.position.x+=m.dx/10;m.root.position.z+=m.dy/10;if(!cut){m.p.x+=m.dx;m.p.y+=m.dy;if(m.p==own&&me){me.x+=m.dx;me.y+=m.dy}}}return k}
  // ball and shots
  const bm=ton('#fff'),bk=ton(INK),mkBall=()=>{const G=new X.Group();mesh(new X.SphereGeometry(.78,24,18),bm,G);mesh(new X.SphereGeometry(.79,20,14),ink(1.6,.03),G,0,0,0,false);const t=(1+Math.sqrt(5))/2;for(const a of [-1,1])for(const b of [-t,t])for(const q of [[0,a,b],[a,b,0],[b,0,a]]){const n=new X.Vector3(...q).normalize(),d=mesh(new X.SphereGeometry(.79,5,2,0,TAU,0,.36),bk,G,0,0,0,false);d.quaternion.setFromUnitVectors(new X.Vector3(0,1,0),n)}S.add(G);return G};
- const ball3=mkBall(),cl3=[mkBall(),mkBall()];
+ // BS = the size of the ball, BY = the height of its middle when it lies on the grass
+ const BS=.8,BY=.63,ball3=mkBall(),cl3=[mkBall(),mkBall()];
  // ----- building blocks for the power shots -----
  const C3=(h,k=1)=>new X.Color(h).multiplyScalar(k),sculpt=(f,lo,hi,h,uvf)=>{const{pos,ix}=net3(f,lo,hi,h),G=new X.BufferGeometry();G.setAttribute('position',new X.Float32BufferAttribute(pos,3));G.setIndex(ix);G.computeVertexNormals();const u=[];for(let i=0;i<pos.length;i+=3)u.push(...uvf(pos[i],pos[i+1],pos[i+2]));G.setAttribute('uv',new X.Float32BufferAttribute(u,2));return G};
  // the rainbow a flicked ball leaves behind: six bands across the arc, each point fading on its own
@@ -1547,8 +1548,8 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
   // comic words where someone has just been knocked over
   P.forEach((p,i)=>{const m=guys[i],d=p.stun>0&&!p.off;if(d&&!m.dz&&!cut&&state!='title'){// one word at a time in the same place
     for(let j=pops.length;j--;)if(hypot(pops[j].x-p.x,pops[j].y-p.y)<150)pops.splice(j,1);pops.push({x:p.x,y:p.y,z:p.z,t:0,w:POPS[floor(random()*POPS.length)],c:random(),a:rnd(-.16,.16)})}m.dz=d});for(let i=pops.length;i--;)if((pops[i].t+=dt)>.85)pops.splice(i,1);
-  const s=B.sp,bx=wx(B.x),by=B.z/10+.52,bz=wz(B.y),ghost=s&&s.k=='warp'&&s.p>.22&&s.p<.72,live=s&&!cut;
-  ball3.scale.setScalar(cut?.45:.66);ball3.position.set(cut?wx(cut.p.x)+(cut.p.t?-1:1)*.9:bx,cut?.36+cut.p.z/10:by,bz);{const q=ball3.position,dx=q.x-(bl0.x),dz=q.z-(bl0.z),d=hypot(dx,dz);if(d>1e-4&&d<8)ball3.rotateOnWorldAxis(rollAx.set(dz/d,0,-dx/d),min(.6,d*.8));bl0.copy(q)}ball3.visible=!live||s.k=='clones';cl3.forEach((q,i)=>{q.scale.setScalar(.8);q.visible=!!live&&s.k=='clones';if(q.visible){q.position.set(bx-(s.gx>s.x0?1.3:-1.3),by,bz+(i?1:-1)*4.5*sin(PI*min(1,s.p+.1)));q.rotation.z=-B.spin}});
+  const s=B.sp,bx=wx(B.x),by=B.z/10+BY,bz=wz(B.y),ghost=s&&s.k=='warp'&&s.p>.22&&s.p<.72,live=s&&!cut;
+  ball3.scale.setScalar(cut?.55:BS);ball3.position.set(cut?wx(cut.p.x)+(cut.p.t?-1:1)*.98:bx,cut?.44+cut.p.z/10:by,bz);{const q=ball3.position,dx=q.x-(bl0.x),dz=q.z-(bl0.z),d=hypot(dx,dz);if(d>1e-4&&d<8)ball3.rotateOnWorldAxis(rollAx.set(dz/d,0,-dx/d),min(.6,d*.8));bl0.copy(q)}ball3.visible=!live||s.k=='clones';cl3.forEach((q,i)=>{q.scale.setScalar(.97);q.visible=!!live&&s.k=='clones';if(q.visible){q.position.set(bx-(s.gx>s.x0?1.3:-1.3),by,bz+(i?1:-1)*4.5*sin(PI*min(1,s.p+.1)));q.rotation.z=-B.spin}});
   bowRun(dt,bx,by,bz);
   for(const k in SM){const m=SM[k],on=!!live&&s.k==k&&!ghost;m.G.visible=on;if(!on)continue;m.G.position.set(bx,by+.8,bz);const fit=mix({giant:.58,tornado:.62,phoenix:.62}[k]||1,1,cl((abs(s.gx-B.x)-30)/170,0,1)); // big shots shrink on the way in so they fit the goal
    m.G.scale.setScalar((k=='giant'?1:1.35*fit)*(.3+.7*ss(0,.14,s.p)));if(hypot(B.vx,B.vy)>1)m.G.rotation.y=atan2(-B.vy,B.vx);
