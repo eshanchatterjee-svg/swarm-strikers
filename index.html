@@ -830,19 +830,20 @@ function gather(o){const R=pit(),near=reach(o),hard=R.hard*(star(o)?1.25:1);let 
  if(hit0<hard)return foot(o,near,.2);
  const a=v>60?drib.a+rnd(-.25,.25):b+rnd(-.6,.6),l=min(R.lost-4,20+(hit0-hard)*.1),c=(1-Math.exp(-R.roll*.4))/R.roll;drib.vx=(o.x+o.vx*.4+cos(a)*l-B.x)/c;drib.vy=(o.y+o.vy*.4+sin(a)*l-B.y)/c;drib.loose=.9}
 // move the ball to a gap g in front of the player in t seconds. If it has to come from behind them it goes round one side, not through their legs.
-function foot(o,g,t){const x=drib.x-o.x,y=drib.y-o.y,q=angle(drib.a,atan2(y,x)),s=(q<0?-1:1)*13*max(0,-cos(q));drib.h={t:0,d:t,g,a:drib.a,x,y,cx:(x+cos(drib.a)*g)/2+sin(drib.a)*s,cy:(y+sin(drib.a)*g)/2-cos(drib.a)*s};drib.w=0;drib.loose=0}
+function foot(o,g,t){const x=drib.x-o.x,y=drib.y-o.y,q=angle(drib.a,atan2(y,x)),s=(q<0?-1:1)*13*max(0,-cos(q)),u=cos(q)>-.1?2/(1+cos(q)):1;drib.h={t:0,d:t,g,a:drib.a,x,y,cx:(x+cos(drib.a)*g)/2*u+sin(drib.a)*s,cy:(y+sin(drib.a)*g)/2*u-cos(drib.a)*s};drib.w=0;drib.loose=0}
 function dribble(o,dt){const R=pit(),near=reach(o),b=drib,v=hypot(o.vx,o.vy);let x=b.x-o.x,y=b.y-o.y,d=hypot(x,y);
  const put=(X,Y)=>{const q=max(dt,.004);b.vx=o.vx+(X-x)/q;b.vy=o.vy+(Y-y)/q;b.x=o.x+X;b.y=o.y+Y},hold=(a,g,k)=>{b.h=null;b.w=b.loose=0;b.a=a;put(x+(cos(a)*g-x)*k,y+(sin(a)*g-y)*k)};
  if(o.kf)hold(o.ka+(o.jk==4?PI:0),20,min(1,dt/max(dt,hitAt(o)-o.kt)));
  else if(o.wu>0)hold(o.t?PI:0,14,min(1,dt*14));
  else if(o.ju>0)hold(v>25?atan2(o.vy,o.vx):b.a,17,min(1,dt*14));
  else{const run=v>60;if(run)b.a=atan2(o.vy,o.vx);else if(!b.h&&d>6)b.a=atan2(y,x);
-  const off=d>8?abs(angle(b.a,atan2(y,x))):0;b.loose=max(0,b.loose-dt);
-  if(b.h&&run&&abs(angle(b.a,b.h.a))>.9)foot(o,near,.2);
+  const off=d>8?abs(angle(b.a,atan2(y,x))):0,wide=near+max(0,d-near)*cl((2.4-off)/1.6,0,1); // wide = in a slight turn the ball swings across at the distance it has, only a sharp one brings it in to the feet
+  b.loose=max(0,b.loose-dt);
+  if(b.h&&run&&abs(angle(b.a,b.h.a))>.9)foot(o,wide,.2);
   else if(!b.h){
    // turned away from the ball: it runs on for a moment, wider at speed, before a foot hooks it round
-   if(run&&off>.6&&!b.loose){b.w+=dt;if(b.w>(.03+.05*min(1,v/215))*(R.far>0?1.8:1))foot(o,near+4*min(1,v/215),.15+.035*off)}else b.w=0;
-   if(!b.h&&(d>R.lost||!run&&!b.loose&&(d>19||d<11)))foot(o,near,.24)}
+   if(run&&off>.6&&!b.loose){b.w+=dt;if(b.w>(.03+.05*min(1,v/215))*(R.far>0?1.8:1))foot(o,max(wide,near+4*min(1,v/215)),.15+.035*off)}else b.w=0;
+   if(!b.h&&(d>R.lost||!run&&!b.loose&&(d>25||d<11)))foot(o,run?max(near,R.lost*.65):cl(d,near,24),.24)}
   if(b.h){const h=b.h;h.t+=dt;const u=min(1,h.t/h.d),q=1-(1-u)*(1-u),r=1-q,gx=cos(b.a)*h.g,gy=sin(b.a)*h.g;put(r*r*h.x+2*r*q*h.cx+q*q*gx,r*r*h.y+2*r*q*h.cy+q*q*gy);if(u==1){b.h=null;b.vx=o.vx;b.vy=o.vy}}
   else{const c=cos(b.a),s=sin(b.a);
    if(run&&x*c+y*s<near&&b.vx*c+b.vy*s<=v){
@@ -850,6 +851,7 @@ function dribble(o,dt){const R=pit(),near=reach(o),b=drib,v=hypot(o.vx,o.vy);let
     const half=PI/(v*.06*STRIDE),ph=o.run*STRIDE/PI-.5,t=min(1,(1-(ph%1+1)%1)*half+half*max(0,min(1,(v>FAST?1:0)+(star(o)?-1:0))+R.far)),n=(t<.2?t+half:t)*(arena==1?.6:1),e=(1-Math.exp(-R.roll*n))/R.roll,l=rnd(-4,4);
     let X=o.vx*n+c*near-s*l,Y=cl(o.y+o.vy*n+s*near+c*l,6,H-6)-o.y;if(!inPosts(o.y+Y))X=cl(o.x+X,2,W-2)-o.x; // near a line the touch is softer, so the ball stops on it
     b.vx=(X-x)/e;b.vy=(Y-y)/e;b.loose=0}
+   {const g=x*c+y*s,k=v-b.vx*c-b.vy*s;if(run&&!b.loose&&off<1&&g<near*.75&&k>0){b.vx+=c*k;b.vy+=s*k}} // a slow ball is pushed on, never run over
    if(!run&&!b.loose){const k=min(1,dt*12);b.vx+=(o.vx-b.vx)*k;b.vy+=(o.vy-b.vy)*k}
    const r=Math.exp(-R.roll*dt);b.vy+=wind*R.blow*(star(o)?1.9:1)*dt;b.x+=b.vx*(1-r)/R.roll;b.y+=b.vy*(1-r)/R.roll;b.vx*=r;b.vy*=r}}
  const e=o.kf||inPosts(b.y)?4:-2;B.x=b.x=cl(b.x,-e,W+e);B.y=b.y=cl(b.y,6,H-6);
