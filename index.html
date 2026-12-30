@@ -1408,8 +1408,8 @@ const face=(size,w)=>w>=800?size*1.06+'px '+DF:'800 '+size+'px '+BODY;
 function t3o(s,x,y,size,col='#fff',al='center',lw=size*.26){g.font=face(size,900);g.textAlign=al;g.lineJoin='round';g.lineWidth=lw;g.strokeStyle=INK;g.strokeText(tw(s),x,y);g.fillStyle=col;g.fillText(tw(s),x,y)}
 function box(x,y,w,h,col=CREAM,r=12,lw=3){g.beginPath();g.roundRect(x,y+3,w,h,r);g.fillStyle=INK;g.fill();g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=col;g.fill();g.lineWidth=lw;g.strokeStyle=INK;g.stroke()}
 function burst(x,y,r,a,col,w){g.save();g.translate(x,y);g.rotate(a);g.beginPath();for(let i=0;i<22;i++){const t=i/22*TAU,q=r*(i%2?.72:1+.12*sin(i*2.7));g.lineTo(cos(t)*q*1.35,sin(t)*q*.8)}g.closePath();g.fillStyle=col;g.lineJoin='round';g.lineWidth=5;g.strokeStyle=INK;g.stroke();g.fill();t3o(w,0,r*.2,r*.56,'#fff');g.restore()}
-// The big comic BOT over whoever lost, on the winner's end screen: it fills the screen first, then shrinks to a sticker beside the score.
-const beaten=()=>{if(duel())return score[0]==score[1]?'':'Player '+(score[0]>score[1]?2:1);if(score[my]<=score[1-my])return'';const q=mp?squad(1-my):[];return q.length?q.map(tagOf).join(' & '):TEAMS[my?home:rival].n};
+// The big comic BOT over whoever lost, on the winner's end screen and, online, on the loser's too: it fills the screen first, then shrinks to a sticker beside the score.
+const beaten=()=>{if(score[0]==score[1])return'';const t=score[0]>score[1]?1:0;if(duel())return'Player '+(t+1);if(t==my&&(!mp||loc()))return'';const q=mp?squad(t):[];return q.length?q.map(tagOf).join(' & '):TEAMS[t?rival:home].n};
 function endBot(){const who=beaten();if(!who||!endAt)return;const t=(performance.now()-endAt)/1000-.35;if(t<0)return;
  const k=t<.14?t/.14*1.25:t<.24?1.25-(t-.14)*2.5:1,q0=cl((t-2.5)/.45,0,1),q=q0*q0*(3-2*q0),X=480+(150-480)*q,Y=262+(190-262)*q,z=k*(1-.68*q),fade=1-q,wob=sin(t*26)*.035*max(0,1-t*1.6);
  if(fade>0){g.save();g.globalAlpha=fade*min(1,t*10);g.fillStyle='#ffd92e';wash();
