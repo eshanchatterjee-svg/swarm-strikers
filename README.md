@@ -153,7 +153,7 @@ You can shoot, or run the ball over the line between the posts. Walk it in and t
 
 The scorer celebrates with a knee slide, backflips, flying kicks or an aeroplane run, behind a scoreboard with the score and the scorer's name. Then the goal is replayed in slow motion. Either can be skipped; in online matches both teams have to agree.
 
-A goal rings like a coin, a little higher with each one your team scores, and the crowd cheers. Special-shot goals pour out a pile of coins. Tackles scrape along the turf and land with a cartoon bonk. The crowd roars louder as you carry the ball towards goal, gasps at saves and near misses, and drums at kick-off. You also hear a chime when your special shot is full, a sparkle for a perfect jump, and trumpets or a sad trombone at the end. Every sound is generated in code, including a signature sound for each special shot.
+A goal rings like a coin, a little higher with each one your team scores, and the crowd cheers. Special-shot goals pour out a pile of coins. Tackles scrape along the turf and land with a cartoon bonk. The crowd roars louder as you carry the ball towards goal, gasps at saves and near misses, and drums at kick-off. You also hear a chime when your special shot is full, a sparkle for a perfect jump, and trumpets or a sad trombone at the end. Each stadium has its own background sounds over a murmuring crowd: birds on the village green, waves and gulls on the beach, a whistling wind on the ice, and rain, gusts and thunder in the storm. Every sound is generated in code, including a signature sound for each special shot.
 
 ## Swarm Cup
 
