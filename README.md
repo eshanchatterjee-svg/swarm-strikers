@@ -64,7 +64,7 @@ With the ball, press jump, then jump again while you are in the air: L, L on the
 - It goes the way you are holding, or the way you face. Start it about two steps before you reach a defender, and keep running to get to the ball first.
 - A computer opponent it goes over stops to watch for a moment. A person can turn and chase.
 - While it is in the air the ball belongs to nobody, so a second defender can take it. A tackle before you flick still stops you.
-- Press shoot in the air as the ball comes down to volley it.
+- Press shoot or special shot any time after the flick, and your player hits the ball as soon as it is in reach. Time it for the top of the jump and the special shot is a perfect jump.
 
 Computer rivals do it too, from level 2 up.
 
