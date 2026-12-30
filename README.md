@@ -93,6 +93,21 @@ If the button still isn't there, tap **Edit Actions** at the bottom of that list
 
 Use Create your player to choose a name, skin tone, hair, beard and boots for your team's star, the one with the unstoppable shot. Your friend sees your player in online matches.
 
+## Stadiums
+
+Before each match you choose where to play, or pick **Random** and let the light stop on one. Move along the row with the arrows, WASD or a controller. Online, the person who makes the room chooses.
+
+| Stadium | What it does |
+|---|---|
+| Village green | A true roll, no tricks |
+| Sunset beach | Sand stops the ball, so it stays close when you dribble and hard passes die at your feet |
+| Frozen lake | Players slide, and the ball runs further ahead between touches |
+| Storm field | Wind pushes the ball about, even while you dribble |
+
+Each team's star, marked with a ★, keeps the ball closer than anyone else on every pitch.
+
+A rematch stays at the same stadium, unless you chose Random against another person, which picks again.
+
 ## Two players on one laptop
 
 Choose **Same laptop** on the first screen, then play against each other, or on the same team against the computer. It needs a keyboard, so it isn't offered on phones.
