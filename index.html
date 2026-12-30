@@ -704,7 +704,7 @@ function tackle(p,dx,dy){if(p.cd>0||p.slide>0)return;const hu=isC(p)&&!demo;if(t
 const BLOCK=.5,BLOCKAI=.75;
 function block(dt){const o=B.o,ok=o&&!o.gk&&!(o.wu>0)&&!B.sp&&state=='play'&&!(tut&&tut.over);let ux=0,uy=0;if(ok){const v=hypot(o.vx,o.vy);if(v>40){ux=o.vx/v;uy=o.vy/v}else ux=o.f}
  for(const p of P){const dx=ok?p.x-o.x:0,dy=ok?p.y-o.y:0,d=hypot(dx,dy)||1;
-  if(ok&&p.t!=o.t&&!p.gk&&p.stun<=0&&p.slide<=0&&d<46&&(dx*ux+dy*uy)/d>.5)p.blk+=dt;else p.blk=p.blk<0?min(0,p.blk+dt):max(0,p.blk-dt*1.5);
+  if(ok&&p.t!=o.t&&!p.gk&&p.stun<=0&&p.slide<=0&&d<58&&(dx*ux+dy*uy)/d>.5)p.blk+=dt;else p.blk=p.blk<0?min(0,p.blk+dt):max(0,p.blk-dt*1.5);
   if(p.blk>=(isC(p)&&!demo?BLOCK:BLOCKAI)){for(const q of P)q.blk=0;o.blk=-.7;B.o=B.last=p;p.hold=0;p.f=p.t?-1:1;sfx('steal');for(const i of crew(p.t))withSeat(i,()=>say('BALL WON!',.8));return}}}
 // how often computer rivals jump for a special shot, by level
 const AIRSP=[0,.1,.25,.4,.5];
@@ -747,7 +747,7 @@ function keeper(p,dt){dive(p);if(B.o!=p)p.ask=null;else{p.vx=p.vy=0;p.hold+=dt;c
  const lv=LV(),threat=B.x*(p.t?1:-1)>(p.t?W*.5:-W*.5);go(p,p.hx,threat?cl(B.y,GY0+12,GY1-12):320,(foe(p.t)?165+lv*14:185)*(p.dv>.4&&p.dv<.8?.75:1),dt)}
 
 // ---------- solid things ----------
-// Nobody can stand inside a goal post, the crossbar or another player. POSTR = room around a post for a head and hat, GUYR = half the gap between
+// The rough version, on the plain positions: it steers players round posts and each other. solid() has the last word, using what is drawn. POSTR = room around a post for a head and hat, GUYR = half the gap between
 // two players. Someone lying down is longer, so they need more room (lie grows and shrinks smoothly, so nobody jumps aside).
 const POSTR=24,GUYR=14,LIE=18;
 function offPosts(p,dt){const lie=p.lie=cl((p.stun>0||p.slide>0?1:0),(p.lie||0)-dt*4,(p.lie||0)+dt*4),R=POSTR+LIE*lie;
@@ -783,7 +783,7 @@ function step(dt){T+=dt;if(msgT>0)msgT-=dt;shake*=Math.pow(.9,dt*60);
  for(const p of P){if(p.off)continue;p.cd-=rt;p.fo-=rt;moves(p,rt);
   if(p.stun>0){p.stun-=dt;p.z+=p.vz*dt;p.vz-=700*dt;if(p.z<=0){p.z=0;p.vz=0;p.vx*=1-min(1,5*dt);p.vy*=1-min(1,5*dt)}}
   else{if(p.ju>0)airborne(p,dt);else p.z=max(0,p.z-300*dt);if(p.slide>0){if(isC(p)&&!demo)withSeat(who(p),()=>{const[x,y]=aim();change(p,x,y)});p.slide-=dt;if(p.slide<=0)p.up=UP;if(random()<.5)puff(p.x,p.y,0,pit.c2,1,40);
-    if(B.o&&B.o.t!=p.t&&!B.o.gk&&hypot(B.o.x-p.x,B.o.y-p.y)<34){const o=B.o;knock(o,sign(p.vx),0,.45);sfx('bonk');o.stun=DOWN*PACE;o.dn=1;B.vx=p.vx*.5;B.vy=rnd(-150,150);B.vz=120;B.last=p;power[p.t]=min(100,power[p.t]+12);shake=5}}
+    if(B.o&&B.o.t!=p.t&&!B.o.gk&&(hypot(B.o.x-p.x,B.o.y-p.y)<34||B.o.tch==p||p.tch==B.o)){const o=B.o;knock(o,sign(p.vx),0,.45);sfx('bonk');o.stun=DOWN*PACE;o.dn=1;B.vx=p.vx*.5;B.vy=rnd(-150,150);B.vz=120;B.last=p;power[p.t]=min(100,power[p.t]+12);shake=5}}
    else if(p.wu>0){if(B.o!=p)p.wu=0;else{{const k=Math.pow(.88,dt*60);p.vx*=k;p.vy*=k}p.f=p.t?-1:1;puff(p.x,p.y,p.z+10,SHOTS[p.shot].col,2,130);p.wu-=rt;if(p.wu<=0)special(p,p.ay)}}
    else if(p.gk){if(p.t&&tut&&lesson().gkY)go(p,p.x,p.y,0,dt);else keeper(p,dt)}else if(isC(p)&&!demo)withSeat(who(p),()=>human(p,rt));else if(p.t&&drill())(lesson().team?teamFoe:tutFoe)(p,dt);else if(!p.t&&tut&&(teamDrill()||lesson().k=='stop'))teamMate(p,dt);else ai(p,dt,p.ord)}
   const x0=p.x,y0=p.y,walk=!p.gk&&p.stun<=0;if(walk&&p.slide<=0)leaveBox(p);p.x+=p.vx*dt;p.y+=p.vy*dt;edge(p,x0,y0);if(walk)stayOut(p,x0,y0);p.run+=hypot(p.vx,p.vy)*dt*.06}
@@ -1340,6 +1340,9 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
  // hats that cover the head go with short hair, so nothing pokes through
  const COVER=[1,0,1,1,1,1,0,1];
  let guys=[],built=-1;
+ // a hat or hair as a pile of balls, one for each slice of its height (kept for the next player with the same one)
+ const pile=new Map();function slices(g,y0){if(pile.has(g))return pile.get(g);const a=g.attributes.position,L=[];for(let i=0;i<a.count;i++)(L[Math.floor((a.getY(i)-y0)/.16)+9]=L[Math.floor((a.getY(i)-y0)/.16)+9]||[]).push([a.getX(i),a.getY(i)-y0,a.getZ(i)]);
+  const o=L.filter(l=>l).map(l=>{const c=[0,1,2].map(k=>(Math.min(...l.map(v=>v[k]))+Math.max(...l.map(v=>v[k])))/2);return[...c,Math.max(...l.map(v=>hypot(v[0]-c[0],v[1]-c[1],v[2]-c[2])))*34+2]});pile.set(g,o);return o}
  function mk(p,i){const td=TM(p.t),kit=p.gk?gkc(p.t):td.a,cz=clearOn(),sc=p.gk&&!cz?INK:td.b,num=p.gk?1:[0,4,2,3,10,9][i%6],av=p.av,skin=av?AV.s[av.s]:SKIN[(i*3+1)%5],hr=av?AV.c[av.c]:['#2a2130','#5a3322','#e0a444','#b5502e','#4a3a5c'][HAIR.indexOf(p.hair)];
   // the pattern on the back mirrors the front, so the two meet at the sides
   const jt=tex(1024,512,q=>{q.fillStyle=kit;q.fillRect(0,0,1024,512);const S=512/.78,R=512/.58,py=y=>512-(y-.5)*R;if(!p.gk)for(const x of [0,512]){q.save();q.beginPath();q.rect(x,0,512,512);q.clip();q.translate(x+256,40);q.scale(x?-5.2:5.2,6.4);q.translate(-46,0);pat(q,td.p,td.c);q.restore()}
@@ -1349,14 +1352,15 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
   for(const s of [0,1]){const g=s?1:-1,hip=B(),kn=B(),ft=B(),sh=B(),eb=B();hip.position.set(g*LX,HP,0);kn.position.y=-.22;ft.position.set(0,-.17,0);tilt.add(hip);hip.add(kn);kn.add(ft);sh.position.set(g*SH[0],SH[1]-TY,SH[2]);sh.rotation.z=g*AL;eb.position.y=-.19;torso.add(sh);sh.add(eb);bs.push(hip,kn,ft,sh,eb);L.push({hip,kn,ft});A.push({sh,el:eb})}
   root.updateMatrixWorld(true);const sk=new X.Skeleton(bs),I=new X.Matrix4(),add=(G,m,sh)=>{const o=new X.SkinnedMesh(G,m);o.castShadow=!!sh;o.receiveShadow=!sh;o.frustumCulled=false;root.add(o);o.bind(sk,I);return o};
   add(paintBody({skin,hand:p.gk?'#fff4dc':skin,shorts:cz?kit:sc,sock:p.gk&&!cz?sc:kit,trim:p.gk?'#fff4dc':sc,boots:av?AV.o[av.o]:['#f0563f','#e8dc3c','#fff8ea','#35b8d8','#ff8fc0'][i%5]}),vcM);add(GH2.shirt,ton('#fff',{map:jt}));add(GH2.head,ton('#fff',{map:faceTex(skin,hr,i,av?av.b:i%5==1)}));add(ALLG,inkB,1);
-  const nt=p.t?rival:home,hat=!av&&HATS[nt];if(!av||av.h<5){const h=GH2.hair[av?av.h:COVER[nt]?0:[0,4,3,0,4][i%5]];add(h,ton(hr));add(h,inkB,1)}
+  let hairs=[];const nt=p.t?rival:home,hat=!av&&HATS[nt];if(!av||av.h<5){const h=GH2.hair[av?av.h:COVER[nt]?0:[0,4,3,0,4][i%5]];add(h,ton(hr));add(h,inkB,1);hairs=slices(h,NK)}
   // a player you made yourself keeps the hair you chose
-  let top=HY+.36,brim=.34;if(hat){const h=prop(hat(td.a,cz?td.a:td.b),head);h.geometry.computeBoundingBox();top=NK+h.geometry.boundingBox.max.y;brim=max(brim,h.geometry.boundingBox.max.x)}
-  const bb=new X.Mesh(new X.PlaneGeometry(1,1),blob);bb.rotation.x=-PI/2;bb.position.y=.015;bb.scale.set(.95,.85,1);root.add(bb);root.scale.setScalar(SZ*(1+((i*7)%5-2)*.02));S.add(root);return{root,bb,top,brim,tilt,torso,head,L,A,sk,th:side()&&p==P[5]?facing():p.t?-PI/2:PI/2}}
+  let top=HY+.36,brim=.34;const low=[],caps=[];if(hat){const h=prop(hat(td.a,cz?td.a:td.b),head);h.geometry.computeBoundingBox();top=NK+h.geometry.boundingBox.max.y;brim=max(brim,h.geometry.boundingBox.max.x);caps.push(...slices(h.geometry,0));const a=h.geometry.attributes.position,v=new X.Vector3();for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++){let b=-9,n=0;for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);const d=v.x*x+v.y*y+v.z*z;if(d>b){b=d;n=i}}low.push(new X.Vector3().fromBufferAttribute(a,n))}}
+  const bb=new X.Mesh(new X.PlaneGeometry(1,1),blob);bb.rotation.x=-PI/2;bb.position.y=.015;bb.scale.set(.95,.85,1);root.add(bb);root.scale.setScalar(SZ*(1+((i*7)%5-2)*.02));S.add(root);return{root,bb,top,brim,low,at:[[head,0,.36,0,15],...[...caps,...hairs].map(c=>[head,...c]),[torso,0,.2,0,13],[tilt,0,.42,0,11],[torso,0,.02,0,12],...[0,1].flatMap(s=>[[L[s].hip,0,-.12,0,6],[L[s].kn,0,0,0,6],[L[s].kn,0,-.1,0,6],[L[s].ft,0,-.02,-.02,6],[L[s].ft,0,-.02,.13,6.5],[A[s].sh,0,-.1,0,5],[A[s].el,0,0,0,5],[A[s].el,0,-.1,0,5],[A[s].el,0,-.2,0,6]])],q:[],tilt,torso,head,L,A,sk,th:side()&&p==P[5]?facing():p.t?-PI/2:PI/2}}
  const nz=(w,h,f)=>{const t=tex(w,h,f);t.encoding=X.LinearEncoding;t.wrapS=t.wrapT=X.RepeatWrapping;return t};
  function pose(m,p,dt){let held=false;if(cut&&cut.p!=p&&!p.gk&&(p.stun>0||p.slide>0)){held=true;const d=p.x<cut.p.x?-1:1;p={...p,stun:0,slide:0,kt:0,dv:0,up:0,z:0,vz:0,vx:0,vy:0,x:cut.p.x+d*max(130,abs(p.x-cut.p.x)),y:p.y-26}}const sp=hypot(p.vx,p.vy),a=m.a=(m.a||0)+((p.stun>0||p.slide>0?0:min(1.1,sp/215))-(m.a||0))*(1-Math.exp(-dt*8)),ph=p.run*STRIDE,k=1-Math.exp(-dt*13),to=(o,x,z,q=k)=>{o.rotation.x+=(x-o.rotation.x)*q;if(z!==undefined)o.rotation.z+=(z-o.rotation.z)*q},quick=1-Math.exp(-dt*26);
   // Only a special shot sends a player tumbling (a longer stun than a tackle). A tackled player topples over and stays flat.
-  if(!(p.stun>0))m.tb=0;else if(!m.tb)m.tb=p.stun>1.4?1:2;const tumble=m.tb==1;
+  if(!(p.stun>0))m.tb=0;else if(!m.tb)m.tb=p.stun>1.4&&!(p.gk&&min(p.x,W-p.x)<70)?1:2; // no room to tumble under a crossbar
+  const tumble=m.tb==1;
   let th=0,hh=.9,roll=0;m.root.position.set(wx(p.x),p.z/10,wz(p.y));m.bb.position.y=.015-p.z/10/SZ;
   if(p.stun<=0){let w=sp>25?atan2(p.vx,p.vy):state=='goal'&&party&&p.t==goal.t&&!p.gk?(p.hx%5-2)*.12:atan2(B.x-p.x,B.y-p.y);if(cut&&cut.p==p)w=p.t?-.95:.95;if(state=='title'&&side())w=p==P[5]?facing()+sin(T*.9)*.12:w;if(p.kt>0)w=atan2(cos(p.ka),sin(p.ka))+(p.jk==2?PI:0);let d=((w-m.th+PI)%TAU+TAU)%TAU-PI;m.th+=d*min(1,dt*(p.kt>0?20:9))}m.root.rotation.y=m.th;
   const wind=p.wu>0||(p==ctrl&&charge>=0)||(loc()&&p==mateP()&&mateCharge()>=0)||(cut&&cut.p==p),kicked=B.last==p&&B.lock>0&&!!B.sp,kon=p.kt>0,kps=p.kw<0,kh=hitAt(p),kb=kon?ss(0,kh*.35,p.kt):0,ksw=kon?ss(kh*.3,kh*.95,p.kt):0,kout=kon?ss(kh+.12,kh+KEND,p.kt):0,kpw=kps?.4:.5+.5*cl(p.kw,0,1),dvn=p.dv>0?p.dv:0,rise=p.up>0?1-p.up/UP:-1,grip=p.gk&&B.o==p&&!dvn&&!kon,cu=cut&&cut.p==p?1-cut.t/CUT:-1,brace=held||!cut&&B.sp&&state!='goal'&&p.t!=B.sp.t&&!p.gk&&p.stun<=0&&abs(B.x-p.x)<170&&(p.x-B.x)*(B.sp.gx-B.sp.x0)>0,star=state=='goal'&&party&&P[party.p]==p?party:null,pt=star&&star.t>RUN?star:null,pu=pt?pt.t-RUN:0,sad=state=='goal'&&p.t!=goal.t&&!p.gk,cele=state=='goal'&&p.t==goal.t&&p.stun<=0&&!star&&(p.gk||sp<90);
@@ -1390,6 +1394,35 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
   const tr=m.tilt.rotation;if((tumble&&p.z>0)||(pt&&pt.k==1)||flip)tr.x=th;else if(m.fl)tr.x=th;else tr.x+=(th-tr.x)*k;{const q=dvn?quick:k;m.r=(m.r||0)+(roll-(m.r||0))*q;m.h=(m.h||HP)+(hh-(m.h||HP))*q}m.fl=flip;tr.z=m.r;m.tilt.position.set(m.sx,m.h-HP*cos(tr.x)*cos(m.r)+abs(cos(ph))*.06*a+(cele?abs(sin(T*5.5+p.hx))*.25:0),-HP*sin(tr.x));
   // upside down in a flip or a fall, the head (and what is on it) stays above the ground
   const up=cos(tr.x)*cos(tr.z),y=m.tilt.position.y+p.z/10/SZ,low=up<0||tumble&&p.z>0?min(y+HY*up-.36,y+m.top*up-.04,y+1.5*up-m.brim*Math.sqrt(1-up*up)):0;m.lf=max(-low,(m.lf||0)*(1-k));m.tilt.position.y+=m.lf}
+ // ---------- solid players ----------
+ // After everyone is posed, and before anything is drawn, players are moved apart until no part of one (hat, body, arms, legs) is inside another player, a goal
+ // post, the crossbar or the side of a net. It uses the pose on screen, so it also holds for people lying down, diving and celebrating, in replays and online.
+ // at = the parts of a player as balls: bone, place, size. q = where those are now, in game pixels.
+ const sv=new X.Vector3(),FENCE=-36;function parts(m,p){m.root.updateMatrixWorld(true);
+   // nobody who is falling, sliding, diving or flipping has their head, hat or hands under the grass
+   if(p.stun>0||p.slide>0||p.dv>0||p.up>0||p.kt>0||p.ju>0||state=='goal'||m.tilt.rotation.x<-.3){let l=sv.set(0,.33,0).applyMatrix4(m.head.matrixWorld).y-1.2;for(const v of m.low)l=min(l,sv.copy(v).applyMatrix4(m.head.matrixWorld).y);for(const a of m.A)l=min(l,sv.set(0,-.2,0).applyMatrix4(a.el.matrixWorld).y-.35);for(const a of m.L)l=min(l,sv.setFromMatrixPosition(a.kn.matrixWorld).y-.4,sv.set(0,0,-.06).applyMatrix4(a.ft.matrixWorld).y-.2,sv.set(0,-.03,.16).applyMatrix4(a.ft.matrixWorld).y-.2);l=min(l,sv.set(0,.42,0).applyMatrix4(m.tilt.matrixWorld).y-.6);if(l<0){m.tilt.position.y-=l/m.root.scale.x;m.root.updateMatrixWorld(true)}}
+   m.at.forEach(([b,x,y,z,r],i)=>{sv.set(x,y,z).applyMatrix4(b.matrixWorld);const q=m.q[i]=m.q[i]||[];q[0]=sv.x*10+W/2;q[1]=sv.z*10+H/2;q[2]=sv.y*10;q[3]=r;if(b==m.tilt)m.hp=q})}
+ const shove=(m,x,y)=>{m.dx+=x;m.dy+=y;for(const q of m.q){q[0]+=x;q[1]+=y}};
+ // how far b has to go from a in the direction (x, y) until none of their parts touch
+ function gapTo(a,b,x,y){let t=0;for(const p of a)for(const q of b){const r=p[3]+q[3],z=q[2]-p[2];if(abs(z)>=r)continue;const u=q[0]-p[0],v=q[1]-p[1],k=u*x+v*y,h=k*k-u*u-v*v+r*r-z*z;if(h>0)t=max(t,Math.sqrt(h)-k)}return t}
+ const touching=(a,b)=>{for(const p of a)for(const q of b){const r=p[3]+q[3],x=q[0]-p[0],y=q[1]-p[1],z=q[2]-p[2];if(x*x+y*y+z*z<r*r-.01)return true}return false};
+ function fixed(m,p){let mv=false;const go=(x,y)=>{if(abs(x)+abs(y)>.01){shove(m,x,y);mv=true}};
+   for(const q of m.q){const left=q[0]<W/2,s=left?1:-1,x=left?q[0]:W-q[0];if(x<40)for(const Y of[GY0,GY1]){const y=q[1]-Y,r=q[3]+3.5;if(q[2]>90+r||abs(y)>=r||x>=r)continue;
+     // in front of the post: straight away from it. Behind the line, beside the net: back onto the pitch.
+     const d=hypot(x,y);if(x>1&&d<r){const k=(r-d)/d;go(x*k*s,y*k)}else if(x<=1)go((Math.sqrt(r*r-y*y)-x)*s,0)}
+    if(q[1]>GY0&&q[1]<GY1){const x=left?q[0]:W-q[0],z=q[2]-86,r=q[3]+3.5,h=r*r-z*z;if(h>0&&x<Math.sqrt(h))go((Math.sqrt(h)-x)*s,0)}
+    if(q[1]-q[3]<FENCE)go(0,FENCE-q[1]+q[3])}
+   const x=p.x+m.dx,y=p.y+m.dy;if(!cut)go(cl(x,8,W-8)-x,cl(y,8,H-8)-y);return mv}
+ function solid(){if(state=='title')return;const G=[];P.forEach((p,i)=>{const m=guys[i];p.tch=null;if(p.off)return;m.dx=m.dy=0;m.p=p;parts(m,p);G.push(m)});
+   const own=mp&&!mp.host?ctrl:null,firm=cut?cut.p:state=='goal'&&party?P[party.p]:null,n=G.length;let mv=true,k=0;
+   for(;mv&&k<80;k++){mv=false;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=G[i],b=G[j],o=a.hp,e=b.hp;if(abs(o[0]-e[0])>150||abs(o[1]-e[1])>150||!touching(a.q,b.q))continue;mv=true;a.p.tch=b.p;b.p.tch=a.p;
+     // the shortest way out: away from each other's middle, or straight across the longer of the two
+     let bt=1e9,bx=0,by=0;const ux=e[0]-o[0]+a.p.hx*1e-4,uy=e[1]-o[1]+.01,ul=hypot(ux,uy),L=[[ux/ul,uy/ul]];for(const g of[a,b]){const x=g.q[0][0]-g.hp[0],y=g.q[0][1]-g.hp[1],l=hypot(x,y);if(l>12){const s=-y*ux+x*uy<0?-1:1;L.push([-y/l*s,x/l*s])}}
+     for(const[x,y]of L){const t=gapTo(a.q,b.q,x,y);if(t<bt){bt=t;bx=x;by=y}}
+     const w=k>16?.5:a.p==firm||b.p==own?0:b.p==firm||a.p==own?1:.5; // boxed in: everyone gives way
+     bt+=.05;shove(a,-bx*bt*w,-by*bt*w);shove(b,bx*bt*(1-w),by*bt*(1-w))}
+    for(const m of G)if(fixed(m,m.p))mv=true}
+   for(const m of G)if(m.dx||m.dy){m.root.position.x+=m.dx/10;m.root.position.z+=m.dy/10;if(!cut){m.p.x+=m.dx;m.p.y+=m.dy;if(m.p==own&&me){me.x+=m.dx;me.y+=m.dy}}}return k}
  // ball and shots
  const bm=ton('#fff'),bk=ton(INK),mkBall=()=>{const G=new X.Group();mesh(new X.SphereGeometry(.78,24,18),bm,G);mesh(new X.SphereGeometry(.79,20,14),ink(1.6,.03),G,0,0,0,false);const t=(1+Math.sqrt(5))/2;for(const a of [-1,1])for(const b of [-t,t])for(const q of [[0,a,b],[a,b,0],[b,0,a]]){const n=new X.Vector3(...q).normalize(),d=mesh(new X.SphereGeometry(.79,5,2,0,TAU,0,.36),bk,G,0,0,0,false);d.quaternion.setFromUnitVectors(new X.Vector3(0,1,0),n)}S.add(G);return G};
  const ball3=mkBall(),cl3=[mkBall(),mkBall()];
@@ -1504,7 +1537,7 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
  // The sun follows the camera in whole steps of its shadow map. Moving it smoothly made every shadow edge crawl, most of all on the shirts.
  const sunR=new X.Vector3(38,0,28).normalize(),sunU=new X.Vector3(-28,70,38).normalize().cross(sunR),sunAt=x=>{const c=sun.shadow.camera,m=sun.shadow.mapSize,q=(a,w)=>Math.round(x*a.x/w)*w-x*a.x;tp.set(x,0,0).addScaledVector(sunR,q(sunR,(c.right-c.left)/m.x)).addScaledVector(sunU,q(sunU,(c.top-c.bottom)/m.y));sun.target.position.copy(tp);sun.position.set(-28,70,38).add(tp)};
  const bl0=new X.Vector3(),rollAx=new X.Vector3();function render(){const now=performance.now(),dt=min(.05,(now-lt)/1000)*(paused?0:1);U.value+=dt;lt=now;if(built!=dressKey()+fontOK)theme();else{restyle();if(ground!=arena)place()}const lk=state=='title'&&side();
-  netRun(dt);P.forEach((p,i)=>{guys[i].root.visible=!p.off;if(!p.off)pose(guys[i],p,dt)});crowd.forEach((q,i)=>q.G.position.y=state=='goal'?abs(sin(T*8+i*2))*1.1:max(0,sin(T*2.5+i*2.1))*.18);board3();
+  netRun(dt);P.forEach((p,i)=>{guys[i].root.visible=!p.off;if(!p.off)pose(guys[i],p,dt)});solid();crowd.forEach((q,i)=>q.G.position.y=state=='goal'?abs(sin(T*8+i*2))*1.1:max(0,sin(T*2.5+i*2.1))*.18);board3();
   // a special shot darkens the afternoon so its glow stands out
   dim+=((cut||B.sp&&state!='title'?1:decoN&&decoN.m&&decoN.t-decoN.rip<1.6?{phoenix:.75,bolt:.7,warp:.6,drill:.4}[decoN.m]||0:0)-dim)*(1-Math.exp(-dt*7));sun.intensity=base.i*(1-.6*dim);hemi.intensity=base.h*(1-.42*dim);sky.material.uniforms.k.value=1-.55*dim;inkR.value=2*Math.tan(C.fov*PI/360)/max(620,v.clientHeight||720);
   // comic words where someone has just been knocked over
