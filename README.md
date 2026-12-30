@@ -129,6 +129,10 @@ Each team can hold three tackles and gets one back every five seconds. The dots 
 
 You can also win the ball without a tackle: stay right in front of the player who has it for half a second (computer players need three quarters of a second). It doesn't work from behind or the side, or while they wind up a special shot.
 
+## Cutting out passes
+
+A pass can be stopped by any opponent standing in its way, right from the moment it is kicked. If you control the player it is heading for, you always win the ball. A computer player nearly always does too, but a pass that is a stretch to reach, or hit very hard, sometimes gets through. Look for a clear line before you pass: without a direction held, the game favours a teammate with nobody in between.
+
 ## Goals and sound
 
 Win a match and a big comic "BOT!" fills your screen with the name of whoever you beat, then shrinks to a sticker beside the score. Online, the losing side sees it too, with their own name.
