@@ -328,8 +328,6 @@ const SFX={
  drums(){for(const o of[0,1.5]){for(const t of[0,.3,.6,.75,.9]){tn(200,.2,{to:80,v:.2,at:o+t,a:.002,w:'triangle'});ns(.05,{f:900,v:.3,at:o+t,a:.001})}for(const t of[.3,.9,1.2])for(let i=0;i<7;i++)ns(.03,{f:rnd(1100,2200),v:.25,at:o+t+rnd(0,.035),a:.001,pan:rnd(-.8,.8)})}},
  ready(){[440,554,659,880,1109].forEach((f,i)=>tn(f,.3,{v:.15,w:'triangle',at:i*.06}));ns(.5,{f:2500,to:7000,v:.2,a:.3,q:3})},
  sparkle(){for(let i=0;i<9;i++)tn(1400*Math.pow(1.1225,i),.18,{v:.09,at:i*.035,a:.002,pan:rnd(-.5,.5)})},
- // the second, higher thump lets small speakers play it too
- heart(){for(const[f,at,v]of[[75,0,.55],[65,.17,.42]]){tn(f,.16,{to:f*.57,v,at,a:.004});tn(f*5,.09,{to:f*2.4,v:v*.6,at,a:.004,w:'triangle'})}},
  win(big){const L=[[392,0,.14],[392,.16,.14],[392,.32,.14],[523,.48,.4],[466,.9,.18],[523,1.1,.95]];if(big)L.push([587,2.1,.18],[659,2.3,.18],[784,2.5,1.4]);for(const[f,at,d]of L)for(const m of[1,1.26,1.5])tn(f*m,d,{w:'sawtooth',v:.075,at,a:.02,vib:4});if(big)SFX.cheer()},
  lose(){[[294,0,.32],[277,.38,.32],[262,.76,.32],[247,1.14,1.1]].forEach(([f,at,d],i)=>{for(const m of[1,1.004])tn(f*m,d,{to:f*(i==3?.9:.97),w:'sawtooth',v:.11,at,a:.03,vib:i==3?9:0,vr:6})})},
  party(){tn(330,.3,{to:660,v:.1,w:'triangle'})},
@@ -347,7 +345,7 @@ const SFX={
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 function sfx(n,a){if(mp&&mp.host)tell({t:'e',e:['x',n,a]});if(ac&&!mute)SFX[n](a)}
 // Sounds that follow the match rather than one action. Every device works them out from what it shows, so online players each hear their own side.
-let roar=null,at0={st:'title',pw:0,k:0,beat:0,quiet:0,end:0};
+let roar=null,at0={st:'title',pw:0,k:0,end:0};
 function crowdLevel(v){if(!ac)return;if(!roar){if(!v)return;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=NB;s.loop=true;f.type='bandpass';f.Q.value=.7;g.gain.value=0;s.connect(f).connect(g).connect(out);s.start();roar={f,g,v:0}}
  if(abs(v-roar.v)<.02&&(v||!roar.v))return;roar.v=v;const t=ac.currentTime;roar.g.gain.setTargetAtTime(v*.9,t,v?.35:.25);roar.f.frequency.setTargetAtTime(350+v*950,t,.35)}
 function atmos(dt){const o=at0,on=state=='play'&&!paused&&!(tut&&tut.card)&&stale()<WAIT,side=duel()&&B.o?B.o.t:my,own1=B.o&&B.o.t==side&&!B.o.gk,pw=power?power[my]:0,pw2=duel()?power[1]:0,play=n=>{if(ac&&!mute)SFX[n]()};
@@ -355,10 +353,8 @@ function atmos(dt){const o=at0,on=state=='play'&&!paused&&!(tut&&tut.card)&&stal
  crowdLevel(on&&own1&&kick<=0?cl(((side?W-B.x:B.x)/W-.55)/.4,0,1):0);
  if(on&&!tut){
   if((pw>=100&&o.pw<100||pw2>=100&&o.pw2<100)&&o.st=='play')play('ready');
-  // drums at kick-off, then in quiet spells in midfield
-  if(kick>0)o.k=1;else if(o.k){o.k=0;o.quiet=0;if(time>12)play('drums')}else if(!cut&&!B.sp&&(o.quiet+=dt)>16&&time>12&&!golden&&abs(B.x-W/2)<W*.18){o.quiet=0;play('drums')}
-  // a heartbeat for the last ten seconds, faster and faster
-  if(time>10)o.beat=10;else if(!golden&&time>0&&time<=o.beat){play('heart');o.beat=time-(.4+time*.05)}}
+  // drums at kick-off only
+  if(kick>0)o.k=1;else if(o.k){o.k=0;if(time>12)play('drums')}}
  // after the final whistle has finished
  if(state!='end')o.end=0;else if(!tut&&o.end<2&&(o.end+=dt)>=2){if(duel()||score[my]>score[1-my]){if(ac&&!mute)SFX.win(inCup&&cupR==2)}else play('lose')}
  o.pw=pw;o.pw2=pw2;o.st=state}
