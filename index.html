@@ -1256,25 +1256,25 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
   const m=i%4,y=HY-.135;q.strokeStyle=bd?'#fff1e0':ln;q.lineWidth=.016*S;if(m==1){q.fillStyle='#7a2030';q.beginPath();q.moveTo(px(-.065),py(y+.015));q.quadraticCurveTo(px(0),py(y+.005),px(.065),py(y+.015));q.quadraticCurveTo(px(.04),py(y-.06),px(0),py(y-.06));q.quadraticCurveTo(px(-.04),py(y-.06),px(-.065),py(y+.015));q.fill();q.stroke()}
   else{q.beginPath();q.moveTo(px(-.055),py(y+(m==2?0:.012)));q.quadraticCurveTo(px(.005),py(y-(m==2?-.004:.034)),px(.055),py(y+(m==3?.026:m==2?0:.012)));q.stroke()}})}
  const blob=new X.MeshBasicMaterial({map:glowT,color:'#1c2a3a',transparent:true,opacity:.4,depthWrite:false});
- // ----- headgear: each nation has its own, in the shirt's two colours. y is measured from the neck; the head is a ball of radius .34 around .33 -----
+ // ----- headgear: each nation has its own. The main shape is always the shirt colour (a), so hat and shirt match; only small bands use the trim (b). y is measured from the neck; the head is a ball of radius .34 around .33 -----
  const slab=(pts,d)=>{const s=new X.Shape();pts.forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));return new X.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}).translate(0,0,-d/2)},dome=(r,k=.44)=>new X.SphereGeometry(r,18,9,0,TAU,0,PI*k),band=(r=.345,w=.035)=>new X.TorusGeometry(r,w,6,22).rotateX(PI/2);
  const HATS=[
   // Solmara: swim cap with a big fin
-  (a,b)=>[[dome(.375),b,0,.33,-.01,[-.3,0,0]],[band(.36,.03),a,0,.4,-.03,[-.3,0,0]],[slab([[.3,-.02],[.16,.16],[-.06,.29],[-.32,.33],[-.22,.18],[-.24,-.12]],.13),a,0,.63,-.05,-PI/2]],
-  // Plateva: silver wings on a circlet
-  (a,b)=>[[band(),b,0,.47,-.01,[-.18,0,0]],...[-1,1].flatMap(s=>[0,1,2].map(i=>[blobG,i%2?'#cfd8ff':'#f4f6ff',s*(.42+i*.015),.62-i*.1,-.1-i*.05,[-.75-i*.28,0,-s*.25],[.05,.3-i*.055,.085]]))],
+  (a,b)=>[[dome(.375),a,0,.33,-.01,[-.3,0,0]],[band(.36,.03),b,0,.4,-.03,[-.3,0,0]],[slab([[.3,-.02],[.16,.16],[-.06,.29],[-.32,.33],[-.22,.18],[-.24,-.12]],.13),a,0,.63,-.05,-PI/2]],
+  // Plateva: wings on a circlet
+  (a,b)=>[[band(),b,0,.47,-.01,[-.18,0,0]],...[-1,1].flatMap(s=>[0,1,2].map(i=>[blobG,a,s*(.42+i*.015),.62-i*.1,-.1-i*.05,[-.75-i*.28,0,-s*.25],[.05,.3-i*.055,.085]]))],
   // Brithmoor: rain hat, long at the back
-  (a,b)=>[[dome(.36,.46),b,0,.38,-.02,[-.12,0,0]],[cyl(.34,.54,.13,20),b,0,.44,-.07,[-.2,0,0],[1,1,1.12]],[band(.355,.028),'#ffd23e',0,.52,-.03,[-.2,0,0]]],
+  (a,b)=>[[dome(.36,.46),a,0,.38,-.02,[-.12,0,0]],[cyl(.34,.54,.13,20),a,0,.44,-.07,[-.2,0,0],[1,1,1.12]],[band(.355,.028),b,0,.52,-.03,[-.2,0,0]]],
   // Valdorenne: folded paper boat
-  (a,b)=>[[slab([[-.36,-.06],[-.56,.2],[-.2,.15],[0,.44],[.2,.15],[.56,.2],[.36,-.06]],.34),'#fff8e6',0,.6,-.02],[slab([[-.37,-.05],[-.46,.06],[.46,.06],[.37,-.05]],.36),a,0,.6,-.02]],
+  (a,b)=>[[slab([[-.36,-.06],[-.56,.2],[-.2,.15],[0,.44],[.2,.15],[.56,.2],[.36,-.06]],.34),a,0,.6,-.02],[slab([[-.37,-.05],[-.46,.06],[.46,.06],[.37,-.05]],.36),b,0,.6,-.02]],
   // Eisenvarn: miner's helmet with a lamp
-  (a,b)=>[[dome(.385,.45),b,0,.36,-.01,[-.16,0,0]],[cyl(.44,.45,.045,20),b,0,.43,.02,[-.16,0,0],[1,1,1.1]],[bx(.09,.07,.62),a,0,.72,-.05,[-.16,0,0]],[cyl(.12,.12,.12,14),a,0,.6,.36,[PI/2-.2,0,0]],[cyl(.085,.085,.03,14),'#fffbd0',0,.61,.43,[PI/2-.2,0,0]]],
+  (a,b)=>[[dome(.385,.45),a,0,.36,-.01,[-.16,0,0]],[cyl(.44,.45,.045,20),a,0,.43,.02,[-.16,0,0],[1,1,1.1]],[bx(.09,.07,.62),b,0,.72,-.05,[-.16,0,0]],[cyl(.12,.12,.12,14),b,0,.6,.36,[PI/2-.2,0,0]],[cyl(.085,.085,.03,14),'#fffbd0',0,.61,.43,[PI/2-.2,0,0]]],
   // Torrevanza: wide sun hat
-  (a,b)=>[[cyl(.36,.62,.1,24),'#f2c46b',0,.52,-.02,[-.14,0,0]],[cyl(.24,.33,.24,18),'#f2c46b',0,.66,-.04,[-.14,0,0]],[cyl(.325,.345,.075,18),a,0,.585,-.03,[-.14,0,0]]],
+  (a,b)=>[[cyl(.36,.62,.1,24),a,0,.52,-.02,[-.14,0,0]],[cyl(.24,.33,.24,18),a,0,.66,-.04,[-.14,0,0]],[cyl(.325,.345,.075,18),b,0,.585,-.03,[-.14,0,0]]],
   // Niharu: one huge blossom
-  (a,b)=>[[band(),b,0,.47,-.01,[-.18,0,0]],...[0,1,2,3,4,5].map(i=>[blobG,i%2?'#ffd3e6':'#fff0f6',cos(i*PI/3)*.25,.71,sin(i*PI/3)*.25-.03,[0,-i*PI/3,.32],[.22,.065,.15]]),[blobG,'#ffc53d',0,.75,-.03,0,[.13,.1,.13]]],
+  (a,b)=>[[band(),b,0,.47,-.01,[-.18,0,0]],...[0,1,2,3,4,5].map(i=>[blobG,a,cos(i*PI/3)*.25,.71,sin(i*PI/3)*.25-.03,[0,-i*PI/3,.32],[.22,.065,.15]]),[blobG,b,0,.75,-.03,0,[.13,.1,.13]]],
   // Okavira: zigzag crest
-  (a,b)=>[[band(),b,0,.47,-.01,[-.18,0,0]],[slab([[.3,-.12],[.34,.12],[.2,.05],[.2,.32],[.04,.16],[-.02,.44],[-.14,.16],[-.3,.3],[-.28,.02],[-.42,.04],[-.3,-.2]],.12),'#ffe14a',0,.68,-.03,-PI/2]]];
+  (a,b)=>[[band(),b,0,.47,-.01,[-.18,0,0]],[slab([[.3,-.12],[.34,.12],[.2,.05],[.2,.32],[.04,.16],[-.02,.44],[-.14,.16],[-.3,.3],[-.28,.02],[-.42,.04],[-.3,-.2]],.12),a,0,.68,-.03,-PI/2]]];
  // hats that cover the head go with short hair, so nothing pokes through
  const COVER=[1,0,1,1,1,1,0,1];
  let guys=[],built=-1;
@@ -1288,7 +1288,7 @@ function make3(){const X=THREE;X.ColorManagement.legacyMode=false;
   add(paintBody({skin,hand:p.gk?'#fff4dc':skin,shorts:cz?kit:sc,sock:p.gk&&!cz?sc:kit,trim:p.gk?'#fff4dc':sc,boots:av?AV.o[av.o]:['#f0563f','#e8dc3c','#fff8ea','#35b8d8','#ff8fc0'][i%5]}),vcM);add(GH2.shirt,ton('#fff',{map:jt}));add(GH2.head,ton('#fff',{map:faceTex(skin,hr,i,av?av.b:i%5==1)}));add(ALLG,inkB,1);
   const nt=p.t?rival:home,hat=!av&&HATS[nt];if(!av||av.h<5){const h=GH2.hair[av?av.h:COVER[nt]?0:[0,4,3,0,4][i%5]];add(h,ton(hr));add(h,inkB,1)}
   // a player you made yourself keeps the hair you chose
-  if(hat)prop(cz?hat(kit,kit).map(q=>[q[0],kit,...q.slice(2)]):hat(td.a,td.b),head)
+  if(hat)prop(hat(td.a,cz?td.a:td.b),head)
   const bb=new X.Mesh(new X.PlaneGeometry(1,1),blob);bb.rotation.x=-PI/2;bb.position.y=.015;bb.scale.set(.95,.85,1);root.add(bb);root.scale.setScalar(SZ*(1+((i*7)%5-2)*.02));S.add(root);return{root,bb,tilt,torso,head,L,A,sk,th:side()&&p==P[5]?facing():p.t?-PI/2:PI/2}}
  const nz=(w,h,f)=>{const t=tex(w,h,f);t.encoding=X.LinearEncoding;t.wrapS=t.wrapT=X.RepeatWrapping;return t};
  function pose(m,p,dt){let held=false;if(cut&&cut.p!=p&&!p.gk&&(p.stun>0||p.slide>0)){held=true;const d=p.x<cut.p.x?-1:1;p={...p,stun:0,slide:0,kt:0,dv:0,up:0,z:0,vz:0,vx:0,vy:0,x:cut.p.x+d*max(130,abs(p.x-cut.p.x)),y:p.y-26}}const sp=hypot(p.vx,p.vy),a=m.a=(m.a||0)+((p.stun>0||p.slide>0?0:min(1.1,sp/215))-(m.a||0))*(1-Math.exp(-dt*8)),ph=p.run*STRIDE,k=1-Math.exp(-dt*13),to=(o,x,z,q=k)=>{o.rotation.x+=(x-o.rotation.x)*q;if(z!==undefined)o.rotation.z+=(z-o.rotation.z)*q},quick=1-Math.exp(-dt*26);
@@ -1511,6 +1511,9 @@ function scoreBar(me,op,small=c.clientHeight<506){const X=480,Y=40,sl=9,E=small?
  hex(35);g.fillStyle=INK;g.fill();hex(29);g.lineWidth=5;g.strokeStyle='#ffffff30';g.stroke();const u=tut?1:golden?1:cl(time/120,0,1);if(u>0){hex(29,u*6);g.strokeStyle=!tut&&!golden&&time<=10&&sin(T*10)>0?'#ff5d6e':'#ffc53d';g.stroke()}
  t3(tut?min(tut.i+1,course().l.length)+'/'+course().l.length:golden?'GOLD':floor(max(0,time)/60)+':'+String(floor(max(0,time)%60)).padStart(2,'0'),X,Y+6.5,golden?15:18,'#ffd35c','center',800);g.restore()}
 const mixN=(a,b,t)=>a+(b-a)*t;
+// A name in its team's own colours: a rounded tag with a dark edge for your side, a square one with a white edge and a triangle for the other.
+const nameW=(n,size,riv)=>{g.font=face(size,800);return g.measureText(n).width+size*(riv?1.9:1)};
+function nameTag(n,t,x,y,size,al='center'){if(!n)return;const td=TM(t),riv=t!=my,w=nameW(n,size,riv),h=size*1.4,L=al=='left'?x:al=='right'?x-w:x-w/2,ink=onC(td.a);g.beginPath();g.roundRect(L,y-size*1.06,w,h,riv?2:h/2);g.fillStyle=td.a;g.fill();g.lineWidth=2;g.strokeStyle=riv?'#fff':INK;g.stroke();if(riv){triPath(L+size*.85,y-size*.26,size*.42);g.fillStyle=ink;g.fill()}t3(n,L+size*(riv?1.4:.5),y,size,ink,'left',800)}
 // The scoreboard shown while the scorer celebrates. party.w: 1 = party.p scored it, 2 = the goalkeeper did, 0 = own goal.
 function goalBoard(me,op){const c=party,q=cl((c.t-.6)*4,0,1),k=q<1?1+.25*sin(q*PI):1,who=c.w==1?NAMES[c.p]:c.w==2?'Goalkeeper':'Own goal';g.save();g.globalAlpha=min(1,q*2);g.translate(480,100);g.scale(k,k);g.translate(-480,-100);
  g.save();g.translate(480,118);g.scale(1.42,1.42);g.translate(-480,-40);scoreBar(me,op,false);g.restore();
@@ -1523,17 +1526,19 @@ function draw3(){V.render();g.setTransform(2,0,0,2,2*OX,0);g.clearRect(-OX,0,960
  netPop();botPop();if(state=='replay'){g.fillStyle=INK;g.fillRect(-OX,496,960+2*OX,44);box(24,18,116,32,'#ff5d6e',16);g.fillStyle=sin(T*6)>0?'#fff':'#fff6';g.beginPath();g.arc(41,33,5,0,TAU);g.fill();t3('REPLAY',55,40,18,'#fff','left',900);return}
  if(state=='goal'&&party&&party.t>.6&&stale()<=WAIT)return goalBoard(me,op);
  scoreBar(me,op);if(inCup){pan(389,73,182,20,INK+'d0',10);t3('Swarm Cup, '+ROUND[cupR].toLowerCase(),480,88,13,'#ffd35c','center',600)}
- const card=(x,al,name,shot,pw,col)=>{const w=212,tx=al=='left'?x+14:x+w-14,full=pw>=100;pan(x,466,w,58,INK+'e0',16);t3(name,tx,486,18,'#fff',al,800);t3(shot,al=='left'?x+w-14:x+14,486,12.5,full?col:'#d9d0ec',al=='left'?'right':'left');g.beginPath();g.roundRect(x+11,495,w-22,18,9);g.fillStyle='#ffffff26';g.fill();g.save();g.clip();const q=(w-22)*min(1,pw/100),bx=al=='left'?x+11:x+w-11-q;g.fillStyle=full?col:'#a5d94a';g.fillRect(bx,495,q,18);g.fillStyle='#ffffff45';if(full)for(let i=-1;i<12;i++){const a=x+i*22+T*30%22;g.beginPath();g.moveTo(a,513);g.lineTo(a+10,495);g.lineTo(a+19,495);g.lineTo(a+9,513);g.fill()}else g.fillRect(bx,497,q,4);g.restore();g.beginPath();g.roundRect(x+11,495,w-22,18,9);g.lineWidth=2;g.strokeStyle='#fff';g.stroke();if(full)t3o('READY!',x+w/2,510,14,'#fff','center',4)};
- const sh=SHOTS[ctrl.shot];const lx=touchy()?162:24,rx=touchy()?586:724;const rival2=duel()&&seats[1].ctrl;card(lx,'left',(duel()?'P1 ':'')+(NAMES[P.indexOf(ctrl)]||''),sh.n.split(' ').map(nice).join(' '),power[my],sh.col);const o=rival2?rival2:tut?P[11]:B.o&&B.o.t!=my?B.o:B.last&&B.last.t!=my?B.last:P[my?4:10];card(rx,'right',(rival2?'P2 ':'')+(NAMES[P.indexOf(o)]||'Keeper'),(o.shot?SHOTS[o.shot].n:(my?me:op).n).split(' ').map(nice).join(' '),power[1-my],rival2?SHOTS[o.shot].col:hc(my?me:op));
+ const card=(x,al,name,shot,pw,col,t)=>{const w=212,tx=al=='left'?x+14:x+w-14,full=pw>=100;pan(x,466,w,58,INK+'e0',16);nameTag(name,t,tx,486,16,al);t3(shot,al=='left'?x+w-14:x+14,486,12.5,full?col:'#d9d0ec',al=='left'?'right':'left');g.beginPath();g.roundRect(x+11,495,w-22,18,9);g.fillStyle='#ffffff26';g.fill();g.save();g.clip();const q=(w-22)*min(1,pw/100),bx=al=='left'?x+11:x+w-11-q;g.fillStyle=full?col:'#a5d94a';g.fillRect(bx,495,q,18);g.fillStyle='#ffffff45';if(full)for(let i=-1;i<12;i++){const a=x+i*22+T*30%22;g.beginPath();g.moveTo(a,513);g.lineTo(a+10,495);g.lineTo(a+19,495);g.lineTo(a+9,513);g.fill()}else g.fillRect(bx,497,q,4);g.restore();g.beginPath();g.roundRect(x+11,495,w-22,18,9);g.lineWidth=2;g.strokeStyle='#fff';g.stroke();if(full)t3o('READY!',x+w/2,510,14,'#fff','center',4)};
+ const sh=SHOTS[ctrl.shot];const lx=touchy()?162:24,rx=touchy()?586:724;const rival2=duel()&&seats[1].ctrl;card(lx,'left',(duel()?'P1 ':'')+(NAMES[P.indexOf(ctrl)]||''),sh.n.split(' ').map(nice).join(' '),power[my],sh.col,my);const o=rival2?rival2:tut?P[11]:B.o&&B.o.t!=my?B.o:B.last&&B.last.t!=my?B.last:P[my?4:10];card(rx,'right',(rival2?'P2 ':'')+(NAMES[P.indexOf(o)]||'Keeper'),(o.shot?SHOTS[o.shot].n:(my?me:op).n).split(' ').map(nice).join(' '),power[1-my],rival2?SHOTS[o.shot].col:hc(my?me:op),1-my);
  for(const[x,t]of[[lx,my],[rx+88,1-my]]){pan(x,440,124,21,INK+'d0',10.5);t3('Tackles',x+11,455.5,13,'#fff','left',600);for(let i=0;i<TKMAX;i++){const q=cl(tk[t]-i,0,1),X=x+74+i*17;g.fillStyle='#ffffff2a';g.beginPath();g.arc(X,450.5,5.5,0,TAU);g.fill();if(q>0){g.fillStyle=q>=1?'#b8e84f':'#9a90b8';g.beginPath();g.moveTo(X,450.5);g.arc(X,450.5,5.5,-PI/2,-PI/2+TAU*q);g.fill()}}}
- if(state=='play'&&four()&&!loc())seats.forEach((s,i)=>{if(i==cur||!here(i)||!s.ctrl)return;const[x,y]=V.scr(s.ctrl,0),n=tagOf(i);t3o(n,x,y+23,14.5,s.t==my?'#6fe0ff':'#ffc0b6','center',4.5)});
- if(state=='play'&&!four())avs.forEach((a,t)=>{const p=P[5+t*6];if(a&&!isC(p)){const[x,y]=V.scr(p,0),n='\u2605 '+NAMES[5+t*6];t3o(n,x,y+23,14,'#ffe14a','center',4.5)}});
+ if(state=='play'&&four()&&!loc())seats.forEach((s,i)=>{if(i==cur||!here(i)||!s.ctrl)return;const[x,y]=V.scr(s.ctrl,0),n=tagOf(i);nameTag(n,s.t,x,y+24,14.5)});
+ if(state=='play'&&!four())avs.forEach((a,t)=>{const p=P[5+t*6];if(a&&!isC(p)){const[x,y]=V.scr(p,0),n='\u2605 '+NAMES[5+t*6];nameTag(n,t,x,y+24,14)}});
+ // whoever has the ball for the other side is named too, unless a tag above already does it
+ {const p=B.o,i=P.indexOf(p);if(state=='play'&&p&&p.t!=my&&!p.gk&&!isC(p)&&!(four()?seats.some((s,j)=>here(j)&&s.ctrl==p):p.av)){const[x,y]=V.scr(p,0);nameTag(NAMES[i],p.t,x,y+24,14)}}
  if(state!='goal'){const rx=390,ry=456,k=180/W;pan(rx-7,ry-5,194,H*k+10,INK+'b8',12);g.strokeStyle='#ffffff80';g.lineWidth=1.5;g.beginPath();g.roundRect(rx,ry,180,H*k,6);g.stroke();g.beginPath();g.moveTo(rx+90,ry);g.lineTo(rx+90,ry+H*k);g.stroke();for(const p of P){if(p.off)continue;const mt=p==mateP();g.fillStyle=p==ctrl?'#fff':mt?'#5fd8ff':p.t?c1:c0;g.beginPath();g.arc(rx+p.x*k,ry+p.y*k,p==ctrl||mt?3.6:2.8,0,TAU);if(clearOn()&&p.t!=my&&!mt)triPath(rx+p.x*k,ry+p.y*k,4.6);if(loc()&&(p==ctrl||mt)){g.fillStyle=mt?P2COL:'#ffe14a';g.lineWidth=3;g.strokeStyle='#fff';g.stroke()}g.fill()}g.fillStyle='#ff8c1a';g.beginPath();g.arc(rx+B.x*k,ry+B.y*k,2.2,0,TAU);g.fill();}
  if(state=='play')for(const p of V.pops){const[a,b]=V.scr(p,6.5),k=p.t<.12?p.t/.12*1.2:p.t<.2?1.2-(p.t-.12)*2.5:1;g.globalAlpha=cl((.85-p.t)*6,0,1);burst(a,cl(b-14-p.t*10,70,430),32*k,p.a,p.c<.5?'#ff8a2b':'#ff5d6e',p.w);g.globalAlpha=1}
  // what belongs to one person: name, shot bar and prompts. On a shared laptop it is drawn for both.
  const tag=(o,hh,t,bg,w)=>{g.font=face(16,800);w=max(w,g.measureText(t).width+26);const[x,y]=V.scr(o,hh),xx=cl(x,w/2+8-OX,952+OX-w/2),yy=cl(y,84,440);box(xx-w/2,yy-20,w,28,bg,14);t3(t,xx,yy,16,INK,'center',800)};
  for(const i of loc()?[0,1]:[cur]){swap(i);const my=mp?seats[i].t:0,sh=SHOTS[ctrl.shot];
- if(state=='play'){const[x,y]=V.scr(ctrl,0);t3o(loc()?'Player '+(i+1):NAMES[P.indexOf(ctrl)]||'',x,y+24,16,loc()?i?P2COL:'#ffe14a':'#fff','center',5);if(charge>=0){pan(x-29,y+29,58,10,INK,5);pan(x-27,y+31,54*min(1,charge/.55),6,charge>.55&&power[my]>=100?sh.col:'#fff',3)}}
+ if(state=='play'){const[x,y]=V.scr(ctrl,0);nameTag(loc()?'Player '+(i+1):NAMES[P.indexOf(ctrl)]||'',ctrl.t,x,y+25,16);if(charge>=0){pan(x-29,y+34,58,10,INK,5);pan(x-27,y+36,54*min(1,charge/.55),6,charge>.55&&power[my]>=100?sh.col:'#fff',3)}}
  if(state=='play'&&kick<=0&&(B.o==ctrl||flying(ctrl)&&!ctrl.fs)&&!(ctrl.wu>0)&&power[my]>=100&&!(drill()&&(lesson().k=='air'&&!(ctrl.ju>0&&onTop(ctrl))||lesson().first&&!tut.passed))){const[x,y]=V.scr(ctrl,8.6),yy=max(80,y),tx=touchy()?'Tap SPECIAL!':Cap(kn2('Space'))+': special!',w=(g.font=face(16,800),max(138,g.measureText(tx).width+26))+sin(T*8)*4;box(x-w/2,yy-20,w,28,sh.col,14);t3(tx,x,yy,16,INK,'center',800)}
  if(tut)tutRing(p=>V.scr(p,0),30,13);
  if(kick<=0&&!cut&&!(tut&&tut.over)&&ctrl.stun<=0&&inBox(ctrl.x,ctrl.y))tag(ctrl,8.6,'Out of the box!','#ffb0a6',140);
