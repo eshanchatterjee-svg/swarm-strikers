@@ -291,6 +291,25 @@ function ns(d,{f=1000,to=f,mid=0,q=.8,w='bandpass',v=.3,at=0,a=.01,pan=0,bus}={}
 const pea=(at,d)=>{for(const f of [2750,3080])tn(f,d,{w:'sine',v:.12,at,a:.012,vib:130,vr:34})};
 // a crowd saying one vowel: many voices through two mouth-shaped filters
 function crowd(f1,f2,from,mid,to,d,v=.08){for(const[f,g]of[[f1,1.6],[f2,.9]]){const b=ac.createBiquadFilter(),k=ac.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=4;k.gain.value=g;b.connect(k).connect(out);for(let i=0;i<10;i++){const p=rnd(.75,1.5);tn(from*p,d*rnd(.8,1.1),{mid:mid*p,to:to*p,w:'sawtooth',v,a:.15,at:rnd(0,.15),vib:3,vr:rnd(4,7),bus:b})}}ns(d,{f:f1,to:f1*.8,v:.5,a:.2})}
+// ---------- the stadium's own background sounds, by pitch: 0 village, 1 beach, 2 ice, 3 storm ----------
+// Three looping noises (crowd murmur, then two for the place) that drift all the time, and now and then a bird, a gull or thunder.
+// AMB = how loud all of it is, well under the kicks and tackles
+let amb=null;const AMB=.25;
+const CALLS=[[2,5,()=>{const f=rnd(2300,3400),pan=rnd(-.8,.8),n=floor(rnd(2,6));for(let i=0;i<n;i++)tn(f*rnd(.95,1.08),.09,{mid:f*1.25,to:f*.9,v:.09,at:i*rnd(.12,.16),a:.012,pan,bus:amb.bus})}],
+ [5,10,()=>{const f=rnd(900,1150),pan=rnd(-.8,.8),n=floor(rnd(2,5));for(let i=0;i<n;i++)tn(f,.3,{mid:f*1.45,to:f*.8,w:'triangle',v:.08,at:i*.36,a:.04,vib:25,vr:16,pan,bus:amb.bus})}],
+ [7,13,()=>ns(2.4,{f:500,mid:1100,to:420,v:.5,a:1,q:7,pan:rnd(-.7,.7),bus:amb.bus})],
+ [9,18,()=>{const pan=rnd(-.5,.5);ns(3.2,{f:420,to:90,v:1.3,a:.12,q:.5,w:'lowpass',pan,bus:amb.bus});for(let i=0;i<4;i++)ns(.5,{f:rnd(250,600),to:120,v:.5,a:.03,at:rnd(.1,1.4),w:'lowpass',pan,bus:amb.bus})}]];
+function ambience(n,on,dt){if(!ac||!amb&&!on)return;
+ if(!amb){const bus=ac.createGain();bus.gain.value=AMB;bus.connect(out);amb={bus,u:0,on:0,next:1.5,L:[.83,1.07,.94].map(rate=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=NB;s.loop=true;s.playbackRate.value=rate;f.type='bandpass';g.gain.value=0;s.connect(f).connect(g).connect(bus);s.start(0,random()*2);return{f,g}})}}
+ const t=ac.currentTime,set=(i,v,f,q)=>{const l=amb.L[i];l.g.gain.setTargetAtTime(v,t,.4);l.f.frequency.setTargetAtTime(f,t,.4);l.f.Q.value=q};
+ if(!on){if(amb.on){amb.on=0;amb.bus.gain.setTargetAtTime(0,t,.2)}return}
+ if((amb.next-=dt)<=0){const c=CALLS[n];amb.next=rnd(c[0],c[1]);if(!mute)c[2]()}
+ if(amb.on&&(amb.u-=dt)>0)return;amb.u=.2;if(!amb.on){amb.on=1;amb.bus.gain.setTargetAtTime(AMB,t,.3)}
+ set(0,.24+.05*sin(t*.9),520+60*sin(t*.37),.8);
+ if(n==0){set(1,.14+.07*sin(t*.5),700+150*sin(t*.31),.6);set(2,0,700,1)}
+ else if(n==1){const w=Math.pow(.5+.5*sin(t*.85),2);set(1,.05+.42*w,420+700*w,.5);set(2,.02+.12*Math.pow(.5+.5*sin(t*.85-.9),2),3200,.5)}
+ else if(n==2){set(1,.4+.2*sin(t*.6),650+260*sin(t*.43),5);set(2,.2+.13*sin(t*.8+1),1250+350*sin(t*.57),9)}
+ else{const w=abs(sin(t*.7));set(1,.32,3600,.4);set(2,.12+.3*w,320+380*w,1.6)}}
 const SFX={
  kick(){tn(170,.16,{to:48,v:.85,a:.002});ns(.05,{f:1900,v:.7,a:.001})},
  pass(){tn(210,.1,{to:80,v:.5,a:.002});ns(.035,{f:1500,v:.4,a:.001})},
@@ -328,8 +347,6 @@ const SFX={
  drums(){for(const o of[0,1.5]){for(const t of[0,.3,.6,.75,.9]){tn(200,.2,{to:80,v:.2,at:o+t,a:.002,w:'triangle'});ns(.05,{f:900,v:.3,at:o+t,a:.001})}for(const t of[.3,.9,1.2])for(let i=0;i<7;i++)ns(.03,{f:rnd(1100,2200),v:.25,at:o+t+rnd(0,.035),a:.001,pan:rnd(-.8,.8)})}},
  ready(){[440,554,659,880,1109].forEach((f,i)=>tn(f,.3,{v:.15,w:'triangle',at:i*.06}));ns(.5,{f:2500,to:7000,v:.2,a:.3,q:3})},
  sparkle(){for(let i=0;i<9;i++)tn(1400*Math.pow(1.1225,i),.18,{v:.09,at:i*.035,a:.002,pan:rnd(-.5,.5)})},
- // the second, higher thump lets small speakers play it too
- heart(){for(const[f,at,v]of[[75,0,.55],[65,.17,.42]]){tn(f,.16,{to:f*.57,v,at,a:.004});tn(f*5,.09,{to:f*2.4,v:v*.6,at,a:.004,w:'triangle'})}},
  win(big){const L=[[392,0,.14],[392,.16,.14],[392,.32,.14],[523,.48,.4],[466,.9,.18],[523,1.1,.95]];if(big)L.push([587,2.1,.18],[659,2.3,.18],[784,2.5,1.4]);for(const[f,at,d]of L)for(const m of[1,1.26,1.5])tn(f*m,d,{w:'sawtooth',v:.075,at,a:.02,vib:4});if(big)SFX.cheer()},
  lose(){[[294,0,.32],[277,.38,.32],[262,.76,.32],[247,1.14,1.1]].forEach(([f,at,d],i)=>{for(const m of[1,1.004])tn(f*m,d,{to:f*(i==3?.9:.97),w:'sawtooth',v:.11,at,a:.03,vib:i==3?9:0,vr:6})})},
  party(){tn(330,.3,{to:660,v:.1,w:'triangle'})},
@@ -347,22 +364,21 @@ const SFX={
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 function sfx(n,a){if(mp&&mp.host)tell({t:'e',e:['x',n,a]});if(ac&&!mute)SFX[n](a)}
 // Sounds that follow the match rather than one action. Every device works them out from what it shows, so online players each hear their own side.
-let roar=null,at0={st:'title',pw:0,k:0,beat:0,quiet:0,end:0};
+let roar=null,at0={st:'title',pw:0,k:0,end:0};
 function crowdLevel(v){if(!ac)return;if(!roar){if(!v)return;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=NB;s.loop=true;f.type='bandpass';f.Q.value=.7;g.gain.value=0;s.connect(f).connect(g).connect(out);s.start();roar={f,g,v:0}}
  if(abs(v-roar.v)<.02&&(v||!roar.v))return;roar.v=v;const t=ac.currentTime;roar.g.gain.setTargetAtTime(v*.9,t,v?.35:.25);roar.f.frequency.setTargetAtTime(350+v*950,t,.35)}
 function atmos(dt){const o=at0,on=state=='play'&&!paused&&!(tut&&tut.card)&&stale()<WAIT,side=duel()&&B.o?B.o.t:my,own1=B.o&&B.o.t==side&&!B.o.gk,pw=power?power[my]:0,pw2=duel()?power[1]:0,play=n=>{if(ac&&!mute)SFX[n]()};
+ ambience(TEAMS[rival].pitch,state!='title'&&!paused&&!document.hidden&&!(tut&&tut.card)&&stale()<WAIT,dt);
  // the crowd builds as your side carries the ball over the last 45% of the pitch
  crowdLevel(on&&own1&&kick<=0?cl(((side?W-B.x:B.x)/W-.55)/.4,0,1):0);
  if(on&&!tut){
   if((pw>=100&&o.pw<100||pw2>=100&&o.pw2<100)&&o.st=='play')play('ready');
-  // drums at kick-off, then in quiet spells in midfield
-  if(kick>0)o.k=1;else if(o.k){o.k=0;o.quiet=0;if(time>12)play('drums')}else if(!cut&&!B.sp&&(o.quiet+=dt)>16&&time>12&&!golden&&abs(B.x-W/2)<W*.18){o.quiet=0;play('drums')}
-  // a heartbeat for the last ten seconds, faster and faster
-  if(time>10)o.beat=10;else if(!golden&&time>0&&time<=o.beat){play('heart');o.beat=time-(.4+time*.05)}}
+  // drums at kick-off only
+  if(kick>0)o.k=1;else if(o.k){o.k=0;if(time>12)play('drums')}}
  // after the final whistle has finished
  if(state!='end')o.end=0;else if(!tut&&o.end<2&&(o.end+=dt)>=2){if(duel()||score[my]>score[1-my]){if(ac&&!mute)SFX.win(inCup&&cupR==2)}else play('lose')}
  o.pw=pw;o.pw2=pw2;o.st=state}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)crowdLevel(0)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){crowdLevel(0);ambience(0,false,0)}});
 function setMute(m=muteU){muteU=m;m=mute=muteU||muteF;if(out)out.gain.setTargetAtTime(m?0:1.1,ac.currentTime,.02)}
 let beat=0,beatT=0;const BASS=[110,110,165,110,131,131,196,147];
 function music(dt){inMusic=1;tune(dt);inMusic=0}
