@@ -567,16 +567,28 @@ function moves(p,dt){if(p.dn&&p.stun<=0){p.dn=0;p.up=UP}if(p.up>0)p.up=max(0,p.u
  if(p.kt>0){if(p.kf&&(B.o!=p||p.stun>0)){p.kt=0;p.kf=null;return}p.kt+=dt;if(p.kf&&p.kt>=hitAt(p)){const f=p.kf;p.kf=null;f()}if(p.kt>hitAt(p)+KEND){p.kt=0;if(!p.ju)p.jk=0}}}
 // where defenders aim when someone has the ball: steady, unlike the ball itself, which rolls ahead between touches
 const mark=()=>B.o?{x:B.o.x+B.o.f*17,y:B.o.y+3}:B;
-function release(p,vx,vy,vz){const v=hypot(vx,vy);B.o=null;B.lock=.22;B.last=B.kick=p;B.x=v?cl(p.x+vx/v*20,-4,W+4):p.x+p.f*16;B.y=v?cl(p.y+vy/v*20,6,H-6):p.y;B.z=(v?2:8)+(p.ju>0?p.z+(high(p)?34:0):0);B.vx=vx;B.vy=vy;B.vz=vz}
+function release(p,vx,vy,vz){const v=hypot(vx,vy);B.o=B.ps=null;B.lock=.22;B.last=B.kick=p;B.x=v?cl(p.x+vx/v*20,-4,W+4):p.x+p.f*16;B.y=v?cl(p.y+vy/v*20,6,H-6):p.y;B.z=(v?2:8)+(p.ju>0?p.z+(high(p)?34:0):0);B.vx=vx;B.vy=vy;B.vz=vz}
 function shoot(p,pw,ay=0){if(p.kf)return;const gx=goalX(p.t),q0=teamDrill()?64:0,ty=320+(ay?ay*(q0||78):rnd(-1,1)*(q0||85));strike(p,pw,gx,ty,()=>{const d=hypot(gx-p.x,ty-p.y),v=560+pw*380;
  const z=p.ju>0?p.z+(high(p)?34:0):0,q=d/v,sp=p.ju>0?45:30;release(p,(gx-p.x)/d*v,(ty-p.y)/d*v+rnd(-sp,sp),z?cl((25-z)/q+280*q,-160,160):90+pw*70);sfx('kick');puff(p.x,p.y,5,'#fff',5)})}
+// Passing lanes. B.ps = the pass on its way: t = whose it is, no = opponents it has already got past. REACH = how far to the side a defender can stretch.
+// inWay = how much opponents block the straight line from a player to a point: about 1 for each one standing right on it.
+const REACH=36,LANE=50;
+function inWay(p,x,y){const dx=x-p.x,dy=y-p.y,d=hypot(dx,dy)||1;let n=0;for(const e of P)if(e.t!=p.t&&!e.gk&&!e.off&&e.stun<=0){const ex=e.x-p.x,ey=e.y-p.y,a=(ex*dx+ey*dy)/d,m=abs(ex*dy-ey*dx)/d;if(a>8&&a<d-20&&m<LANE)n+=1-m/LANE}return n}
+// Each opponent a pass comes within reach of gets one try at it. A straight line to the body is nearly always cut out, a stretch less often, and
+// a hard pass is a little harder to stop. The player a person controls always stops one at their feet, and a slide always reaches.
+function intercept(x0,y0){const s=B.ps,v=hypot(B.vx,B.vy);if(v<120){B.ps=null;return false}const ux=B.vx/v,uy=B.vy/v,l=(B.x-x0)*ux+(B.y-y0)*uy;let b=null,bd=1e9;
+ for(const p of P){if(p.t==s.t||p.gk||p.off||p.stun>0||s.no.has(p)||B.z>46+p.z||p.ju>0&&B.z<p.z-20)continue;const x=p.x-x0,y=p.y-y0,a=x*ux+y*uy,m=abs(x*uy-y*ux);
+  if(a<=0||a>l+12||m>REACH)continue;
+  const hu=isC(p)&&!demo,odds=p.slide>0||hu&&m<26?1:cl(1.05-max(0,m-10)/26*.6,0,.95)-max(0,v-450)/1600;if(random()>=odds){s.no.add(p);continue}if(a<bd){bd=a;b=p}}
+ if(!b)return false;B.x=x0+ux*min(bd,l);B.y=y0+uy*min(bd,l);B.o=B.last=b;B.ps=null;B.lock=0;b.hold=0;sfx('steal');for(const i of crew(b.t))withSeat(i,()=>say('PASS CUT OUT!',.8));return true}
 function passTo(p,ix,iy){let best,bs=-1e9;for(const q of P)if(q.t==p.t&&q!=p&&!q.gk&&q.stun<=0){const dx=q.x-p.x,dy=q.y-p.y,d=hypot(dx,dy)||1;
   // from the goal line everyone is more or less straight ahead, so a keeper's throw follows the direction held more strictly
   const far=p.gk&&(ix||iy);let s=-abs(d-280)*(far?.35:.6)+(four()&&isC(q)&&!far?110:0);s+=(ix||iy)?(dx*ix+dy*iy)/d*(far?2200:760):dx*(p.t?-1:1)*.5;
-  for(const e of P)if(e.t!=p.t&&hypot(e.x-q.x,e.y-q.y)<70)s-=120;if(s>bs){bs=s;best=q}}
+  for(const e of P)if(e.t!=p.t&&hypot(e.x-q.x,e.y-q.y)<70)s-=120;
+  if(!far)s-=inWay(p,q.x,q.y)*(ix||iy?90:260);if(s>bs){bs=s;best=q}}
  return best}
 function pass(p,ix=0,iy=0,by){if(p.kf)return;const best=passTo(p,ix,iy);if(!best)return shoot(p,.3);strike(p,-1,best.x+best.vx*.35,best.y+best.vy*.35,()=>{const tx=best.x+best.vx*.35,ty=best.y+best.vy*.35,d=hypot(tx-p.x,ty-p.y),v=min(780,380+d*.7);
- release(p,(tx-p.x)/d*v,(ty-p.y)/d*v,d>330?170:50);setCtrl(p,best,by);sfx('pass')})}
+ release(p,(tx-p.x)/d*v,(ty-p.y)/d*v,d>330?170:50);B.ps={t:p.t,no:new Set()};setCtrl(p,best,by);sfx('pass')})}
 function windUp(p,ay=0){if(p.wu>0||p.kf)return;const air=p.ju>0;p.jp=air&&onTop(p);p.js=0;p.wu=air?(foe(p.t)?.42:.24):foe(p.t)?1.05-LV()*.08:.65;if(p.jp){puff(p.x,p.y,p.z+20,'#fff',14,240);if(!foe(p.t)){say('PERFECT JUMP!',.8);sfx('sparkle')}}p.ay=ay;charge=-1;sfx('wind')}
 // chance that the keeper stops a shot: better from far away, zero for a close unstoppable
 const saveOdds=(k,d)=>SHOTS[k].save?min(.8,SHOTS[k].save+.12+max(0,(d-450)/1300)):d>750?.5:0;
@@ -597,7 +609,7 @@ function spPos(s,p){const dr=s.t?-1:1,x1=s.gx-dr*42,l=hypot(x1-s.x0,s.ty-s.y0),q
   case'phoenix':z=14+e*72;break;case'giant':z=24+abs(sin(p*PI*4))*34*(1-p*.6);break;case'bolt':{const u=(p*3.5)%1;y+=(u<.5?u*4-1:3-u*4)*88*e;break}
   case'tornado':y+=sin(p*17)*58*e;x+=cos(p*17)*30*e;z=16+e*18;break;case'warp':if(p>.22&&p<.72)y+=sin(p*22)*105*e;break}
  return[x,cl(y,15,H-15),z+(s.z0||0)*Math.pow(1-p,3)]}
-function endSp(vx,vy,vz){B.sp=null;B.vx=vx;B.vy=vy;B.vz=vz;B.lock=.3}
+function endSp(vx,vy,vz){B.sp=B.ps=null;B.vx=vx;B.vy=vy;B.vz=vz;B.lock=.3}
 // ---------- the ball in the net ----------
 // A normal goal stretches the net and drops. A special shot tears the net off the goal (goal.k = which one, or ''). Only the ball is simulated
 // here, and it is recorded and sent to guests. Each browser moves its own net from where the ball is (netRun in make3).
@@ -676,8 +688,10 @@ function ai(p,dt,order){if(p.fo>0&&B.o!=p)return go(p,p.x,p.y,0,dt);const lv=LV(
   if(p.hold>.4&&nd>(foe(p.t)?115:60)&&dg<950&&power[p.t]>=100&&random()<dt*(foe(p.t)?1.6+lv*.4:.7)){if(random()<(foe(p.t)?AIRSP[mp?2:lvNow()-1]:.3)&&jump(p)){p.jw=1;p.js=max(.1,JTOP+rnd(-.22,.22));return}return windUp(p)}
   if(nd<120&&near&&dg>330&&p.hold>.35&&(near.x-p.x)*dir>30&&random()<dt*(foe(p.t)?FLICKS[mp?2:lvNow()-1]:.3)&&jump(p)){p.jw=2;p.js=.12;return}
   if(dg<390&&random()<dt*2.2){if(random()<.2&&jump(p)){p.jw=0;p.js=JTOP+rnd(-.1,.1);return}return shoot(p,rnd(.3,1))}
-  if(nd<75&&p.hold>.35&&random()<dt*(2+lv*.5))return pass(p);return}
+  if(nd<75&&p.hold>.35&&random()<dt*(2+lv*.5)){const q=passTo(p,0,0);if(!q||random()>.8*inWay(p,q.x,q.y))return pass(p)}return}
  p.hold=0;
+ // an opponent's pass is coming by: step across into its path. Rivals below Normal don't read it.
+ if(!own&&B.ps&&B.ps.t!=p.t&&!B.ps.no.has(p)&&(!foe(p.t)||lv>0)){const v=hypot(B.vx,B.vy)||1,ux=B.vx/v,uy=B.vy/v,x=p.x-B.x,y=p.y-B.y,a=x*ux+y*uy;if(a>0&&a<420&&abs(x*uy-y*ux)<90)return go(p,B.x+ux*a,B.y+uy*a,base*1.1,dt)}
  const swarm=foe(p.t)?lv<-1?2:lv>1?4:3:3,mine=own&&own.t==p.t;
  if(!mine&&!B.sp&&order<swarm&&boxT()<0){const m=mark(),tx=m.x+(own?own.vx*.15:B.vx*.2),ty=m.y+(own?own.vy*.15:B.vy*.2);go(p,tx,ty,base+(foe(p.t)?0:12),dt);
   if(own&&!own.gk&&hypot(own.x-p.x,own.y-p.y)<62&&random()<dt*(foe(p.t)?1.1+lv*.45:own.wu>0?.7:2))tackle(p,own.x-p.x,own.y-p.y);return}
@@ -829,14 +843,15 @@ function ball(dt,pit){B.lock-=dt;B.tr.push([B.x,B.y,B.z]);if(B.tr.length>16)B.tr
   B.vx=o.gk?o.vx:drib.vx;B.vy=o.gk?o.vy:drib.vy;B.spin+=min(400,hypot(B.vx,B.vy))*dt*.08;
   // walked in: a player runs over the line with the ball. A kick or special that has already started still counts as a shot.
   if(state=='play'&&!o.gk&&!o.kf&&!(o.wu>0)&&(B.x<0||B.x>W)&&inPosts(B.y)&&B.z<79)goal(B.x<0?1:0,o);return}
- B.x+=B.vx*dt;B.y+=B.vy*dt;B.z+=B.vz*dt;B.vz-=560*dt;B.spin+=hypot(B.vx,B.vy)*dt*.05;B.vy+=wind*dt;
+ const x0=B.x,y0=B.y;B.x+=B.vx*dt;B.y+=B.vy*dt;B.z+=B.vz*dt;B.vz-=560*dt;B.spin+=hypot(B.vx,B.vy)*dt*.05;B.vy+=wind*dt;
  if(B.z<=0){B.z=0;if(B.vz<-60){B.vz*=-.55;snd(180,.05,'sine',.05,90)}else B.vz=0;const f=1-min(1,dt*.9*pit.f);B.vx*=f;B.vy*=f}
  if(B.y<6||B.y>H-6){B.y=cl(B.y,6,H-6);B.vy*=-.75}
  const u=B.vx?cl((B.x-(B.x<0?0:W))/(B.vx*dt),0,1):0,yl=B.y-B.vy*dt*u,inG=inPosts(yl)&&B.z<79;
  if(B.x<0||B.x>W){if(inG)return goal(B.x<0?1:0);if(state=='play'&&abs(yl-320)<200&&isShot(B.x<0?1:0))gasp();B.x=cl(B.x,2,W-2);B.vx*=-.7;snd(240,.08,'square',.05)}
+ if(state=='play'&&B.ps&&intercept(x0,y0))return;
  if(state!='play'||B.lock>0)return;
- let b=null,bd=1e9;for(const p of P){if(p.stun>0||B.fl&&p==B.last&&B.vz>0||B.z>(p.gk?85:46+p.z)||p.ju>0&&B.z<p.z-20)continue;const d=hypot(p.x-B.x,p.y-B.y),r=p.gk?36:24;if(d<r&&d<bd){bd=d;b=p}}
- if(b){const v=hypot(B.vx,B.vy);if(b.gk&&v>700&&random()<.3+(b.t?0:.05)){B.vx*=-.35;B.vy=rnd(-280,280);B.vz=160;B.lock=.3;B.last=b;snd(500,.1);if(isShot(1-b.t))gasp();return}
+ let b=null,bd=1e9;for(const p of P){if(p.stun>0||B.fl&&p==B.last&&B.vz>0||B.z>(p.gk?85:46+p.z)||p.ju>0&&B.z<p.z-20||B.ps&&p.t!=B.ps.t&&!p.gk)continue;const d=hypot(p.x-B.x,p.y-B.y),r=p.gk?36:24;if(d<r&&d<bd){bd=d;b=p}}
+ if(b){B.ps=null;const v=hypot(B.vx,B.vy);if(b.gk&&v>700&&random()<.3+(b.t?0:.05)){B.vx*=-.35;B.vy=rnd(-280,280);B.vz=160;B.lock=.3;B.last=b;snd(500,.1);if(isShot(1-b.t))gasp();return}
   if(!b.gk&&v>640&&B.last&&B.last.t!=b.t){B.vx*=-.25;B.vy+=rnd(-120,120);B.lock=.2;B.last=b;snd(200,.1);return}
   if(b.gk&&isShot(1-b.t))gasp();B.o=b;b.hold=0;if(b.gk)snd(600,.12,'sine',.07,400)}}
 
