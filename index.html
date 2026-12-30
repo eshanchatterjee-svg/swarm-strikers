@@ -294,7 +294,7 @@ function crowd(f1,f2,from,mid,to,d,v=.08){for(const[f,g]of[[f1,1.6],[f2,.9]]){co
 // ---------- the stadium's own background sounds, by pitch: 0 village, 1 beach, 2 ice, 3 storm ----------
 // Three looping noises (crowd murmur, then two for the place) that drift all the time, and now and then a bird, a gull or thunder.
 // AMB = how loud all of it is, well under the kicks and tackles
-let amb=null;const AMB=.4;
+let amb=null;const AMB=.25;
 const CALLS=[[2,5,()=>{const f=rnd(2300,3400),pan=rnd(-.8,.8),n=floor(rnd(2,6));for(let i=0;i<n;i++)tn(f*rnd(.95,1.08),.09,{mid:f*1.25,to:f*.9,v:.09,at:i*rnd(.12,.16),a:.012,pan,bus:amb.bus})}],
  [5,10,()=>{const f=rnd(900,1150),pan=rnd(-.8,.8),n=floor(rnd(2,5));for(let i=0;i<n;i++)tn(f,.3,{mid:f*1.45,to:f*.8,w:'triangle',v:.08,at:i*.36,a:.04,vib:25,vr:16,pan,bus:amb.bus})}],
  [7,13,()=>ns(2.4,{f:500,mid:1100,to:420,v:.5,a:1,q:7,pan:rnd(-.7,.7),bus:amb.bus})],
