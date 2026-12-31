@@ -463,13 +463,17 @@ const COURSES={solo:{n:'One on one',d:'Move, shoot, tackle, and stop special sho
 for(const L of [...LESSONS,...DEF,...OFF]){const D=(H-640)/2,f=L.gkY;for(const k of ['me','foe','ring'])if(L[k])L[k][1]+=D;for(const k of ['us','them'])for(const q of L[k]||[])q[2]+=D;if(f)L.gkY=()=>f()+D}
 const course=()=>COURSES[tut.c],teamDrill=()=>drill()&&!!lesson()&&!!lesson().team,canJ=()=>!tut||!!lesson()&&(lesson().keys||'').includes('J');
 const drill=()=>tut&&!tut.live,lesson=()=>course().l[tut.i];
-function startTut(c='solo'){inCup=false;tut={c,i:0,fails:0,wins:0};my=0;home=mine;rival=ladder()[0];arena=TEAMS[rival].pitch;avs=[look,null];av2=[null,null];pauses=[2,2];paused=false;golden=false;score=[0,0];time=120;menu(null);tutSet();tutCard()}
+// always on the village green: sand, ice and wind change how far the ball runs, which is no way to learn
+function startTut(c='solo'){inCup=false;tut={c,i:0,fails:0,wins:0};my=0;home=mine;rival=ladder()[0];arena=0;avs=[look,null];av2=[null,null];pauses=[2,2];paused=false;golden=false;score=[0,0];time=120;menu(null);tutSet();tutCard()}
 function tutSet(){const L=lesson(),bench=p=>Object.assign(p,{off:1,stun:1e9,x:-4000,y:-4000});state='title';kickoff(0);state='play';kick=L.wait||0;msgT=0;shake=0;tk=[3,3];power=[L.k=='special'||L.k=='air'?100:0,L.wait?100:0];score=[0,0];
  Object.assign(tut,{live:L.k=='live'||!!L.live,t:0,loose:0,over:null,sp:0,shot:0,fk:0,sw:0,sent:0,passed:0,lost:0,mark:L.marks?L.marks[0]:0,mi:0});power=L.team?[L.pw||0,0]:tut.live?[60,50]:power;
  const at=L.team&&new Map([...L.us,...(L.them||[])].map(([i,x,y])=>[i,[x,y]]));
  if(L.team)P.forEach((p,i)=>{if(at.has(i)){[p.x,p.y]=at.get(i);p.f=p.t?-1:1}else if(!(i==0&&L.mygk||i==6&&L.gk))bench(p);else if(L.gkY&&i==6)p.y=L.gkY()});
  else P.forEach((p,i)=>{if(i==5)[p.x,p.y]=L.me;else if(i==11&&L.foe){[p.x,p.y]=L.foe;if(!L.star&&!tut.live)p.shot=TEAMS[rival].s[1]}else if(!(i==0&&L.mygk||i==6&&L.gk))bench(p)});
+ if(L.k=='block')L.ring[1]=pathY(P[11],L.ring[0]);
  const o=P[L.ball?11:5];ctrl=P[5];document.body.classList.toggle('tutj',tut.live||(L.keys||'').includes('L'));document.body.classList.toggle('tutp',canJ());ctrl.f=L.foe&&L.foe[0]<L.me[0]?-1:1;B.o=B.last=o;B.x=o.x+o.f*17;B.y=o.y;clearHits()}
+// the height at which this player's special shot, aimed low as in the block lesson, crosses the line x. Every nation's shot flies its own way.
+function pathY(p,x){const s={k:p.shot,t:p.t,x0:p.x,y0:p.y,gx:goalX(p.t)+(p.t?-30:30),ty:MID+(AIM[p.shot]||70),side:p.y>MID?-1:1};let q=0;while(q<1&&(spPos(s,q)[0]-x)*(p.t?1:-1)>0)q+=.005;return spPos(s,q)[1]}
 function tutCard(){const L=lesson(),end=!L;tut.card=1;bothKeys=true;$('tuth').textContent=end?'You\u2019re ready':(L.team?course().n+' ':'')+(tut.i+1)+' of '+course().l.length+(L.team?': ':'. ')+L.h;$('tutp').textContent='';
  const nx=course().next,T=end&&course().end?course().end():end?[tut.res||'You have practised attacking and defending.','To stop a special shot:','1. Tackle the shooter while they wind up. It works on every shot.','2. Save it: '+prs('K')+' when the sign over your keeper turns green.','3. Block it: stand in its path, well back from the shooter. Use this for \u2605 shots.','In a full match you also have teammates. '+Cap(kn2('J'))+' passes, or switches player when you don\u2019t have the ball.']:L.p();bothKeys=false;
  T.forEach(x=>{const e=document.createElement('p');e.textContent=x;$('tutp').append(e)});$('tutgo').textContent=end?nx?'Next: '+COURSES[nx].n:'Play the computer':'Go';$('tutx').hidden=!end;$('tutpl').hidden=!end||!nx;$('tsk').hidden=end;$('tutc').hidden=false;$('tutc').scrollTop=0;$('tutgo').focus({preventScroll:true});if(end)try{store.ssTut=1}catch(e){}}
@@ -483,10 +487,10 @@ function tutGoal(t,o){if(tut.over)return;const s=B.sp,L=lesson();shake=12;for(le
  if(tut.live){tut.res=t?'They scored first this time, but you know every move now.':'You scored first and won the one on one!';return tutEnd(1,'',t?'THEY SCORED':'YOU WIN!')}
  if(L.k=='air'&&!(s&&s.top))return tutEnd(0,'Good shot, but not at the top. Wait for the sparks, then '+prs('Space'),'TRY AGAIN');
  if(!t)return tutEnd(1,'',L.k=='air'?'PERFECT JUMP!':s?s.s.n+' GOAL!':'GOOOAL!');
- if(L.k=='save')return tutEnd(0,s&&s.tried?'Too early. Wait until the sign turns green':'Too late. '+Cap(prs('K'))+' as soon as the sign turns green','TRY AGAIN');
+ if(L.k=='save')return tutEnd(0,s&&s.tried&&!s.force?'Too early. Wait until the sign turns green':'Too late. '+Cap(prs('K'))+' as soon as the sign turns green','TRY AGAIN');
  tutEnd(0,s&&s.hits.has(P[5])?'Too close to the shooter. Drop back to the ring':'It went past you. Stand right inside the ring','TRY AGAIN')}
-// slow motion at the top of the perfect jump, for the first save, and again for anyone who has missed twice
-const tutSlow=()=>drill()&&!cut&&!tut.over&&lesson().k=='air'&&B.o==P[5]&&P[5].ju>0&&!(P[5].wu>0)&&abs(P[5].vz)<JG*.2?.4:tut&&!tut.live&&!cut&&!tut.over&&B.sp&&lesson().k=='save'&&(!tut.wins||tut.fails>1)&&B.sp.left<1.1?.4:1;
+// slow motion at the top of the perfect jump, for the first save, and again for anyone who has missed the second
+const tutSlow=()=>drill()&&!cut&&!tut.over&&lesson().k=='air'&&B.o==P[5]&&P[5].ju>0&&!(P[5].wu>0)&&abs(P[5].vz)<JG*.2?.4:tut&&!tut.live&&!cut&&!tut.over&&B.sp&&lesson().k=='save'&&(!tut.wins||tut.fails)&&B.sp.left<1.1?.4:1;
 function tutFoe(p,dt){const L=lesson(),m=P[5],d=hypot(m.x-p.x,m.y-p.y);p.hold+=dt;
  if(L.k=='special'){if(B.o==p||B.sp)return go(p,p.x,p.y,0,dt);go(p,m.x,m.y,110,dt);if(B.o==m&&d<55&&random()<dt*1.5)tackle(p,m.x-p.x,m.y-p.y);return}
  if(L.k=='tackle')return go(p,p.x-120,cl(MID+sin(tut.t*1.3)*110,60,H-60),B.o==p?105:0,dt);
@@ -499,8 +503,9 @@ function teamFoe(p,dt){const L=lesson(),o=B.o,mine=o==p,h=L.them.find(q=>P[q[0]]
  if(L.k=='follow'){if(mine&&p==P[11]&&!tut.sent&&(d<150||tut.t>5)){tut.sent=1;tut.sw=0;return pass(p)}
   if(mine&&p==P[10]){p.hold+=dt;if(p.hold>.6)return go(p,p.x-120,cl(p.y+(MID+10-p.y)*.3,60,H-60),max(80,125-tut.fails*15),dt)}return go(p,p.x,p.y,0,dt)}
  go(p,h[1],h[2]+(mine?sin(tut.t*1.4)*35:0),60,dt)}
-// Teammates you aren't controlling stand still in the drills. In the last defence lesson each stays between an opponent and your goal.
-function teamMate(p,dt){const q=P[P.indexOf(p)+6];if(drill()||q.off)return go(p,p.x,p.y,0,dt);go(p,max(70,q.x-75),q.y+(MID-q.y)*.15,175,dt)}
+// Teammates you aren't controlling stand still in the drills. In the last defence lesson each stays between an opponent and your goal,
+// and in the last offence lesson they run ahead of the ball on their own side, so there is always someone to pass to.
+function teamMate(p,dt){const q=P[P.indexOf(p)+6];if(lesson().k=='score'){const h=lesson().us.find(u=>P[u[0]]==p);return go(p,cl(B.x+(p==P[5]?50:130),90,W-250),h[2],185,dt)}if(drill()||q.off)return go(p,p.x,p.y,0,dt);go(p,max(70,q.x-75),q.y+(MID-q.y)*.15,175,dt)}
 function teamTick(dt){const L=lesson(),o=B.o,down=P.some(p=>p.t&&!p.off&&p.stun>0),won=down||o&&!o.t,again=w=>tutEnd(0,w,'TRY AGAIN');
  for(const p of P)if(drill()||L.k=='stop'&&p!=ctrl)p.blk=0;
  if(o&&!o.t&&!o.gk&&o!=P[L.us[0][0]])tut.passed=1;tut.lost=o&&o.t?tut.lost+dt:0;
@@ -520,7 +525,7 @@ function tutTick(dt){const L=lesson(),m=P[5],f=P[11];tut.t+=dt;if(tut.over){if((
  if(L.k=='move'){if(hypot(m.x-L.ring[0],m.y-L.ring[1])<38)tutEnd(1,'','NICE!')}
  else if(L.k=='shoot'||L.k=='volley'){if(tut.loose>1.5)tutEnd(0,'Just missed. Run closer to the goal and shoot again','TRY AGAIN')}
  else if(L.k=='special'){if(B.o==f||m.stun>0||tut.loose>1.5)tutEnd(0,'They got to you. Move away first, then '+prs('Space'),'TRY AGAIN')}
- else if(L.k=='flick'){if(B.o==f)tutEnd(0,tut.fk?'It dropped too close to them. Start the jump a little earlier':'They took it off you. Start the jump two steps before you reach them','TRY AGAIN');else if(B.o==m&&!m.kf&&tut.fk&&m.x>f.x)tutEnd(1,'','RAINBOW FLICK!');else if(!tut.fk&&m.x>f.x+40)tutEnd(0,'You got past, but this time '+prs('L')+' twice to flick the ball over them','TRY AGAIN');else if(tut.loose>2.6)tutEnd(0,'The ball got away. Keep running after you flick it','TRY AGAIN')}
+ else if(L.k=='flick'){if(B.o==f)tutEnd(0,tut.fk?'It dropped too close to them. Start the jump a little earlier':'They took it off you. Start the jump two steps before you reach them','TRY AGAIN');else if(B.o==m&&!m.kf&&tut.fk&&m.x>f.x)tutEnd(1,'','RAINBOW FLICK!');else if(!tut.fk&&m.x>f.x+40)tutEnd(0,'You got past, but this time '+prs('L')+' twice to flick the ball over them','TRY AGAIN');else if(tut.loose>4)tutEnd(0,'The ball got away. Keep running after you flick it','TRY AGAIN')}
  else if(L.k=='tackle'){if(B.o==m||f.stun>0)tutEnd(1,'','BALL WON!');else if(f.x<130)tutEnd(0,'They got through. Get close, then '+prs('K'),'TRY AGAIN')}
  else if(L.k=='wind'){if(f.stun>0||B.o==m)tutEnd(1);else if(B.sp){B.sp=null;cut=null;tutEnd(0,'Too slow. Start running as soon as they glow','TOO LATE')}}
  else if(tut.live){if(tut.t>60&&!B.sp){tut.res='No goals, so honours even. You know every move now.';tutEnd(1,'','TIME!')}}
@@ -579,15 +584,17 @@ function airTouch(p,ix,ay){const h=B.z-p.z;if(B.o||B.sp||B.lock>0||h<-20||h>(B.f
 // Rainbow flick: jump pressed again in the air with the ball. It rolls up the back of the leg and is heeled over the player's own head and over anyone
 // in front, to land a few steps ahead. It is a loose ball, so whoever gets there first has it. B.fl = 1 while it is in that arc.
 // FLICKH = how high it goes, FLICKV = how much faster than the player it travels, judged by how hard they are holding a direction. high = the ball is met at head height.
+// FLICKB = the share of its speed it keeps at the first bounce. Without that it stays just ahead of a player at full speed and can't be caught.
 // A computer opponent it goes over stands and watches it for FOOL seconds (fo = time left). Nobody holds the player up while the ball is in the air.
 // A shot or special pressed during a flick is kept until the ball is in reach, so it can be struck without bringing it down first.
 // fs = when a kept special runs out (unset or 0 = none). flying = this player's own flick is under way. meet = the ball is close enough to strike.
 const flying=p=>!!p.kf&&p.jk==4||!!B.fl&&!B.o&&B.last==p,meet=p=>!B.o&&!B.sp&&B.lock<=0&&B.z-p.z<=82&&hypot(B.x-p.x,B.y-p.y)<=40;
-const FOOL=.85,FLICKH=118,FLICKV=26,high=p=>p.jk==2||p.jk==3;
+const FOOL=.85,FLICKH=118,FLICKV=26,FLICKB=.4,high=p=>p.jk==2||p.jk==3;
 function flick(p,ix=0,iy=0){if(!(p.ju>0)||B.o!=p||p.wu>0||p.kf)return false;const m=hypot(ix,iy),dx=m>.3?ix/m:p.f,dy=m>.3?iy/m:0;p.jk=4;p.js=0;if(p==ctrl)charge=-1;if(tut)tut.fk=1;
  strike(p,0,p.x+dx*100,p.y+dy*100,()=>{const z=p.z+18,u=p.vx*dx+p.vy*dy,v=max(40,m>.3?u+(232*min(1,m)-u)*.8:u*.4)+FLICKV;release(p,dx*v,dy*v,Math.sqrt(1120*max(50,FLICKH-z)));B.x=cl(p.x-dx*12,2,W-2);B.y=cl(p.y-dy*12,6,H-6);B.z=z;B.kick=null;B.fl=1;sfx('flick');for(const e of P)if(e.t!=p.t&&!e.gk&&!isC(e)){const x=e.x-p.x,y=e.y-p.y,a=x*dx+y*dy;if(a>-15&&a<130&&abs(x*dy-y*dx)<45)e.fo=FOOL}});return true}
 
 // ---------- ball actions ----------
+// In the "pass, then shoot" lesson the shot always goes to the side the keeper has left open: running at the goal from there is already holding up.
 // A kick has a short swing before the ball leaves. kt = time since it began, kw = shot power (below 0 is a pass), ka = where it is aimed, kf = what to do at contact.
 const HITP=.1,HITS=.15,hitAt=p=>p.kw<0?HITP:HITS,KEND=.36;
 // STRIDE sets how fast the legs turn over for the distance run. Lower is slower, with longer strides.
@@ -601,7 +608,7 @@ function moves(p,dt){if(p.dn&&p.stun<=0){p.dn=0;p.up=UP}if(p.up>0)p.up=max(0,p.u
 // where defenders aim when someone has the ball: steady, unlike the ball itself, which rolls ahead between touches
 const mark=()=>B.o?{x:B.o.x+B.o.f*17,y:B.o.y+3}:B;
 function release(p,vx,vy,vz){const v=hypot(vx,vy);B.o=B.ps=null;B.lock=.22;B.last=B.kick=p;B.x=v?cl(p.x+vx/v*20,-4,W+4):p.x+p.f*16;B.y=v?cl(p.y+vy/v*20,6,H-6):p.y;B.z=(v?2:8)+(p.ju>0?p.z+(high(p)?34:0):0);B.vx=vx;B.vy=vy;B.vz=vz}
-function shoot(p,pw,ay=0){if(p.kf)return;const gx=goalX(p.t),q0=teamDrill()?64:0,ty=MID+(ay?ay*(q0||78):rnd(-1,1)*(q0||85));strike(p,pw,gx,ty,()=>{const d=hypot(gx-p.x,ty-p.y),v=560+pw*380;
+function shoot(p,pw,ay=0){if(p.kf)return;if(teamDrill()&&lesson().k=='give'&&!p.t)ay=P[6].y<MID?1:-1;const gx=goalX(p.t),q0=teamDrill()?64:0,ty=MID+(ay?ay*(q0||78):rnd(-1,1)*(q0||85));strike(p,pw,gx,ty,()=>{const d=hypot(gx-p.x,ty-p.y),v=560+pw*380;
  const z=p.ju>0?p.z+(high(p)?34:0):0,q=d/v,sp=p.ju>0?45:30;release(p,(gx-p.x)/d*v,(ty-p.y)/d*v+rnd(-sp,sp),z?cl((25-z)/q+280*q,-160,160):90+pw*70);sfx('kick');puff(p.x,p.y,5,'#fff',5)})}
 // Passing lanes. B.ps = the pass on its way: t = whose it is, no = opponents it has already got past. REACH = how far to the side a defender can stretch.
 // inWay = how much opponents block the straight line from a player to a point: about 1 for each one standing right on it.
@@ -792,7 +799,7 @@ function step(dt){T+=dt;if(msgT>0)msgT-=dt;shake*=Math.pow(.9,dt*60);
   else{if(p.ju>0)airborne(p,dt);else p.z=max(0,p.z-300*dt);if(p.slide>0){if(isC(p)&&!demo)withSeat(who(p),()=>{const[x,y]=aim();change(p,x,y)});p.slide-=dt;if(p.slide<=0)p.up=UP;if(random()<.5)puff(p.x,p.y,0,pit.c2,1,40);
     if(B.o&&B.o.t!=p.t&&!B.o.gk&&(hypot(B.o.x-p.x,B.o.y-p.y)<34||B.o.tch==p||p.tch==B.o)){const o=B.o;knock(o,sign(p.vx),0,.45);sfx('bonk');o.stun=DOWN*PACE;o.dn=1;B.vx=p.vx*.5;B.vy=rnd(-150,150);B.vz=120;B.last=p;power[p.t]=min(100,power[p.t]+12);shake=5}}
    else if(p.wu>0){if(B.o!=p)p.wu=0;else{{const k=Math.pow(.88,dt*60);p.vx*=k;p.vy*=k}p.f=p.t?-1:1;puff(p.x,p.y,p.z+10,SHOTS[p.shot].col,2,130);p.wu-=rt;if(p.wu<=0)special(p,p.ay)}}
-   else if(p.gk){if(p.t&&tut&&lesson().gkY)go(p,p.x,p.y,0,dt);else keeper(p,dt)}else if(isC(p)&&!demo)withSeat(who(p),()=>human(p,rt));else if(p.t&&drill())(lesson().team?teamFoe:tutFoe)(p,dt);else if(!p.t&&tut&&(teamDrill()||lesson().k=='stop'))teamMate(p,dt);else ai(p,dt,p.ord)}
+   else if(p.gk){if(p.t&&tut&&lesson().gkY)go(p,p.x,p.y,0,dt);else keeper(p,dt)}else if(isC(p)&&!demo)withSeat(who(p),()=>human(p,rt));else if(p.t&&drill())(lesson().team?teamFoe:tutFoe)(p,dt);else if(!p.t&&tut&&(teamDrill()||lesson().k=='stop'||lesson().k=='score'&&B.o&&!B.o.t))teamMate(p,dt);else ai(p,dt,p.ord)}
   const x0=p.x,y0=p.y,walk=!p.gk&&p.stun<=0;if(walk&&p.slide<=0)leaveBox(p);p.x+=p.vx*dt;p.y+=p.vy*dt;edge(p,x0,y0);if(walk)stayOut(p,x0,y0);p.run+=hypot(p.vx,p.vy)*dt*.06}
  // whoever has just flicked the ball isn't held up: the others are pushed aside. A jump clears someone on the ground.
  keepApart(dt,(a,b)=>abs(a.z-b.z)>30?0:2*GUYR,B.fl?B.last:null);
@@ -897,7 +904,7 @@ function ball(dt,pit){B.lock-=dt;B.tr.push([B.x,B.y,B.z]);if(B.tr.length>16)B.tr
   const left=s.left=(1-s.p)*s.d/s.s.sp;s.win=max(.2,(.42-LV()*.04)*(s.top?.75:1))*PACE;
   const hum=!demo&&crew(1-s.t).length>0;if(hum&&s.sv)for(const i of crew(1-s.t))if(!(s.tried&1<<i))withSeat(i,()=>{if(!hit.KeyK)return;s.tried|=1<<i;if(left<s.win){s.force=1;snd(900,.1,'sine',.08)}else say('TOO EARLY!',.7)});
   const ghost=s.k=='warp'&&s.p>.22&&s.p<.72;if(!ghost)puff(x,y,z,s.s.col,3,70);
-  const R=s.k=='giant'?52:s.k=='tornado'?50:s.k=='clones'?44:34,dr=sign(s.gx-s.x0),gone=s.p*s.d;if(!ghost&&z<40&&random()<.6)puff(x,y,0,pit.c2,2,70);
+  const R=(s.k=='giant'?52:s.k=='tornado'?50:s.k=='clones'?44:34)+(drill()?14:0),dr=sign(s.gx-s.x0),gone=s.p*s.d;if(!ghost&&z<40&&random()<.6)puff(x,y,0,pit.c2,2,70);
   if(!ghost&&z<90+(s.z0||0))for(const p of P)if(p.t!=s.t&&!p.gk&&!s.hits.has(p)&&hypot(p.x-x,p.y-y)<R){s.hits.add(p);if(p.stun>0)continue;const hu=isC(p)&&!demo,far=gone>CLOSE;let odds=far?(s.s.save?(hu?1:.55):(hu?.7:.3))*cl(.65+(gone-CLOSE)/500,.65,1):0;if(drill())odds=far&&hu?1:0;
    if(random()<odds){p.vx=dr*170;puff(x,y,z,'#fff',14,260);puff(x,y,z,s.s.col,16,320);endSp(-dr*rnd(170,300),rnd(-190,190),230);B.last=p;say('SHOT BLOCKED!',1);shake=8;sfx('save');return}
    knock(p,dr,cl((p.y-y)/R,-1,1)*.6+rnd(-.2,.2),far?1.1:1.75);p.vz=far?240:330;puff(p.x,p.y,24,s.s.col,16,340);puff(p.x,p.y,0,pit.c2,10,220);shake=far?8:14}
@@ -913,7 +920,7 @@ function ball(dt,pit){B.lock-=dt;B.tr.push([B.x,B.y,B.z]);if(B.tr.length>16)B.tr
   // walked in: a player runs over the line with the ball. A kick or special that has already started still counts as a shot.
   if(state=='play'&&!o.gk&&!o.kf&&!(o.wu>0)&&(B.x<0||B.x>W)&&inPosts(B.y)&&B.z<79)goal(B.x<0?1:0,o);return}
  const x0=B.x,y0=B.y;B.x+=B.vx*dt;B.y+=B.vy*dt;B.z+=B.vz*dt;B.vz-=560*dt;B.spin+=hypot(B.vx,B.vy)*dt*.05;B.vy+=wind*dt;
- if(B.z<=0){B.z=0;if(B.vz<-60){B.vz*=-.55;snd(180,.05,'sine',.05,90)}else B.vz=0;const f=1-min(1,dt*.9*pit.f);B.vx*=f;B.vy*=f}
+ if(B.z<=0){B.z=0;if(B.vz<-60){B.vz*=-.55;if(B.fl){B.vx*=FLICKB;B.vy*=FLICKB;B.vz*=.6}snd(180,.05,'sine',.05,90)}else B.vz=0;const f=1-min(1,dt*.9*pit.f);B.vx*=f;B.vy*=f}
  if(B.y<6||B.y>H-6){B.y=cl(B.y,6,H-6);B.vy*=-.3}
  const u=B.vx?cl((B.x-(B.x<0?0:W))/(B.vx*dt),0,1):0,yl=B.y-B.vy*dt*u,inG=inPosts(yl)&&B.z<79;
  if(B.x<0||B.x>W){if(inG)return goal(B.x<0?1:0);if(state=='play'&&abs(yl-MID)<200&&isShot(B.x<0?1:0))gasp();B.x=cl(B.x,2,W-2);B.vx*=-.3;snd(240,.08,'square',.05)}
@@ -1667,7 +1674,7 @@ function draw3(){V.render();g.setTransform(2,0,0,2,2*OX,0);g.clearRect(-OX,0,960
  const tag=(o,hh,t,bg,w)=>{g.font=face(16,800);w=max(w,g.measureText(t).width+26);const[x,y]=V.scr(o,hh),xx=cl(x,w/2+8-OX,952+OX-w/2),yy=cl(y,84,440);box(xx-w/2,yy-20,w,28,bg,14);t3(t,xx,yy,16,INK,'center',800)};
  for(const i of loc()?[0,1]:[cur]){swap(i);const my=mp?seats[i].t:0,sh=SHOTS[ctrl.shot];
  if(state=='play'){const[x,y]=V.scr(ctrl,0);if(charge>=0){pan(x-29,y+16,58,10,INK,5);pan(x-27,y+18,54*min(1,charge/.55),6,charge>.55&&power[my]>=100?sh.col:'#fff',3)}}
- if(state=='play'&&kick<=0&&(B.o==ctrl||flying(ctrl)&&!ctrl.fs)&&!(ctrl.wu>0)&&power[my]>=100&&!(drill()&&(lesson().k=='air'&&!(ctrl.ju>0&&onTop(ctrl))||lesson().first&&!tut.passed))){const[x,y]=V.scr(ctrl,8.6),yy=max(80,y),tx=touchy()?'Tap SPECIAL!':Cap(kn2('Space'))+': special!',w=(g.font=face(16,800),max(138,g.measureText(tx).width+26))+sin(T*8)*4;box(x-w/2,yy-20,w,28,sh.col,14);t3(tx,x,yy,16,INK,'center',800)}
+ if(state=='play'&&kick<=0&&(B.o==ctrl||flying(ctrl)&&!ctrl.fs)&&!(ctrl.wu>0)&&power[my]>=100&&!(drill()&&(lesson().k=='air'&&!(ctrl.ju>0&&onTop(ctrl))||lesson().first&&!tut.passed))&&!(tut&&lesson()&&lesson().k=='score'&&!lesson().s().includes(kn2('Space')))){const[x,y]=V.scr(ctrl,8.6),yy=max(80,y),tx=touchy()?'Tap SPECIAL!':Cap(kn2('Space'))+': special!',w=(g.font=face(16,800),max(138,g.measureText(tx).width+26))+sin(T*8)*4;box(x-w/2,yy-20,w,28,sh.col,14);t3(tx,x,yy,16,INK,'center',800)}
  if(tut)tutRing(p=>V.scr(p,0),30,13);
  if(kick<=0&&!cut&&!(tut&&tut.over)&&ctrl.stun<=0&&inBox(ctrl.x,ctrl.y))tag(ctrl,8.6,'Out of the box!','#ffb0a6',140);
  {const q=throwTo(),col=loc()&&i?P2COL:'#7dff9b';if(q){throwRing(q,p=>V.scr(p,0),34,15,col);tag(q,8.6,touchy()?'Tap PASS':Cap(loc()?actKey('pass',0,i):kn2('J'))+': pass here',col,90)}}

@@ -78,7 +78,9 @@ Tap Tutorial on the first screen and pick a course:
 - **Team defence:** six lessons. Change to the player nearest the ball, choose who you change to, make a sliding tackle, change then tackle, follow a pass, then win the ball twice from three attackers.
 - **Team offence:** six lessons. Pass, choose who you pass to, place a normal shot past the keeper, pass then shoot, get free for a special shot, then score against two defenders and a keeper.
 
-Lessons repeat until you get them right, and any step can be skipped.
+Lessons repeat until you get them right, and any step can be skipped. They are always played on the village green, whichever nation you pick.
+
+A robot game tester plays every lesson and reports what goes wrong. See [tester](tester/README.md).
 
 ## Full screen
 
