@@ -226,11 +226,13 @@ Your teammates also run into the path of a shot by themselves.
 - One HTML file, with no build step. The players, stadium and shots are all generated in code.
 - 3D graphics use [three.js](https://threejs.org/) (MIT licence).
 - The fonts, [Lilita One](https://fonts.google.com/specimen/Lilita+One) and [Nunito](https://fonts.google.com/specimen/Nunito), are built into `index.html` (SIL Open Font License 1.1).
-- In an online match, the browser of whoever made the room runs the game and sends its state to the others over WebRTC. [Supabase](https://supabase.com/) Realtime connects them through the room code, and carries the match if a direct connection isn't possible.
+- In an online match, one player's browser hosts: it runs the game and sends its state to the others over WebRTC. Before each match the browsers measure their connections and how fast their devices are, and the strongest one hosts, whoever made the room. [Supabase](https://supabase.com/) Realtime connects them through the room code, and carries the match if a direct connection isn't possible.
 - The Supabase key in the code is the publishable one, which is meant to be public. The project has no tables and stores no player data.
 
 To run it yourself, download `index.html` and open it in a browser. It needs an internet connection.
 
 ## If the connection drops
 
-In a 1 v 1, the match holds, reconnects by itself and carries on with the same score and clock. It ends only if a player leaves, the host closes or refreshes the page, or a player is gone for a minute. A guest who refreshes the page rejoins the match.
+In a 1 v 1, the match holds, reconnects by itself and carries on with the same score and clock. It ends only if a player leaves or is gone for a minute. Anyone who refreshes the page rejoins the match.
+
+In a 2 v 2, the computer plays for anyone who drops out until they are back. If the player hosting the match drops out or leaves, the strongest of the others takes over with the same score and clock: at once if they left, or after about five seconds if they dropped out.
