@@ -2,6 +2,8 @@
 
 A 3D football game for the browser with wild special shots: bending bananas, flying fish, giant boulders. Play the computer, share one laptop with a friend, or send your friends a room code and play online, 1 v 1 or 2 v 2.
 
+**Color blind? The game has a mode for that.** It makes the two teams differ in brightness and shape, not just color. [How it works](#color-blind-mode)
+
 **Play it: https://eshanchatterjee-svg.github.io/swarm-strikers/**
 
 ![A cartoon football match in front of a packed stadium](screenshot.jpg)
@@ -182,9 +184,9 @@ A knockout cup for one player: quarter-final, semi-final and final against the o
 
 There are ten kits, and nine of them are unlocked by playing: finish a match, win, score goals, score with special shots, stop special shots, or win the cup. Any unlocked kit can be worn with any nation, and your friend sees it in online matches. Kits only change how you look. Progress is kept in your browser, so it doesn't follow you to another device.
 
-## Clear teams
+## Color blind mode
 
-If team colours are hard to tell apart, turn on **Clear teams** at the top right of the first screen. Your side then plays all in light yellow and the other side all in dark navy with a white-edged triangle under each player, whatever the nations and kits. The small map always shows the other side as triangles. The difference is in brightness and shape, so it doesn't depend on seeing any particular colour.
+If team colours are hard to tell apart, turn on **Color blind mode**, at the top right of the first screen and of the "Pick your nation" screen. Your side then plays all in light yellow and the other side all in dark navy with a white-edged triangle under each player, whatever the nations and kits. The small map always shows the other side as triangles. The difference is in brightness and shape, so it doesn't depend on seeing any particular colour.
 
 Headgear and the names at the bottom of the screen follow the same colours. It only changes your own screen, works in every kind of match, and is remembered in your browser. On a shared laptop, Player 1's side is the light one. With it off, nations keep their own colours, but if the two sides would look alike to a colour-blind player, the second side's colours are made lighter or darker.
 
