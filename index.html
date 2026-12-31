@@ -1591,7 +1591,7 @@ fit();addEventListener('resize',fit);
 Promise.all(['40px "Lilita One"','800 20px "Nunito"'].map(f=>document.fonts.load(f))).then(()=>{fontOK=1;if(V)V.redo()}).catch(()=>{});
 // the comic word when a special shot wrecks the net
 // a tackled player for as long as they are down: electric zaps around the head and stars circling over it
-function zapFx(){if(cut||state!='play'&&state!='replay')return;P.forEach((p,i)=>{if(!p.dn||!(p.stun>0)||p.off)return;const[x,y,r0]=V.head(i);if(!r0)return;const r=cl(r0,13,60),a=cl(p.stun*4,0,1),n=floor(T*7);g.save();g.globalAlpha=a;g.lineCap=g.lineJoin='round';
+function zapFx(){if(cut||state!='play'&&state!='replay')return;P.forEach((p,i)=>{if(!p.dn||!(p.stun>0)||p.off)return;const[x,y,r0]=V.head(i);if(!r0)return;const r=cl(r0,13,170),a=cl(p.stun*4,0,1),n=floor(T*7);g.save();g.globalAlpha=a;g.lineCap=g.lineJoin='round';
   for(let k=0;k<6;k++){const w=k*TAU/6+(n%2)*.5+i,c=cos(w),s=sin(w),l=r*(.75+.25*((k*7+n*3)%4)/3),q=r*.2,pt=(d,o)=>g.lineTo(x+c*d-s*o,y+s*d+c*o);g.beginPath();pt(r*1.2,0);pt(r*1.2+l*.4,q);pt(r*1.2+l*.55,-q);pt(r*1.2+l,0);g.strokeStyle=INK;g.lineWidth=r*.26;g.stroke();g.strokeStyle=k%2?'#fff':'#ffe14a';g.lineWidth=r*.13;g.stroke()}
   for(const k of [0,1,2,3].sort((a,b)=>sin(T*5+a*TAU/4)-sin(T*5+b*TAU/4))){const w=T*5+k*TAU/4,z=1+.25*sin(w);dizzy(x+cos(w)*r*1.5,y-r*1.35+sin(w)*r*.42,r*.42*z)}
   g.restore()})}
