@@ -80,8 +80,6 @@ Tap Tutorial on the first screen and pick a course:
 
 Lessons repeat until you get them right, and any step can be skipped. They are always played on the village green, whichever nation you pick.
 
-A robot game tester plays every lesson and reports what goes wrong. See [tester](tester/README.md).
-
 ## Full screen
 
 Tap Full screen at the top right, or press F. iPhone browsers don't let web pages go full screen, so on an iPhone add the game to your Home Screen and open it from its icon:
@@ -238,3 +236,7 @@ To run it yourself, download `index.html` and open it in a browser. It needs an 
 In a 1 v 1, the match holds, reconnects by itself and carries on with the same score and clock. It ends only if a player leaves or is gone for a minute. Anyone who refreshes the page rejoins the match.
 
 In a 2 v 2, the computer plays for anyone who drops out until they are back. If the player hosting the match drops out or leaves, the strongest of the others takes over with the same score and clock: at once if they left, or after about five seconds if they dropped out.
+
+## Game tester
+
+A robot plays the tutorial, full matches, the cup, two-player modes and the menus, and reports what goes wrong. See [tester](tester/README.md).

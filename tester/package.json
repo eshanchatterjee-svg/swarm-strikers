@@ -2,6 +2,6 @@
   "name": "swarm-strikers-game-tester",
   "private": true,
   "description": "A robot player that plays every tutorial lesson and reports what goes wrong",
-  "scripts": { "test": "node tutorial.cjs" },
+  "scripts": { "test": "node tutorial.cjs --rounds 2 --tries 5 && node matches.cjs && node menus.cjs" },
   "dependencies": { "playwright": "^1.40.0", "three": "0.147.0" }
 }
