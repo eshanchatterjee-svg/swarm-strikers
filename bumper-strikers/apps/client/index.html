@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Swarm Arena — 3v3 Arcade Football Brawler</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="canvas-root"></div>
+  <div id="ko-flash"></div>
+  <div id="label-layer"></div>
+  <div id="popup-layer"></div>
+
+  <!-- Match HUD: Scoreboard, Fighter Plate & Ability Medallions -->
+  <div id="hud" class="hidden">
+    <div class="crest-scoreboard">
+      <div class="crest-side left">
+        <div class="roster-mini" id="blue-roster"></div>
+        <div class="shield-emblem blue">
+          <svg viewBox="0 0 72 82" aria-hidden="true">
+            <defs>
+              <linearGradient id="shGoldRimB" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff8cc"/>
+                <stop offset="35%" stop-color="#f6cc5a"/>
+                <stop offset="72%" stop-color="#d99116"/>
+                <stop offset="100%" stop-color="#8c5308"/>
+              </linearGradient>
+              <linearGradient id="shBlueFill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4ea1ff"/>
+                <stop offset="48%" stop-color="#2563eb"/>
+                <stop offset="100%" stop-color="#172554"/>
+              </linearGradient>
+              <linearGradient id="shCrownB" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fffbe0"/>
+                <stop offset="45%" stop-color="#f6cc5a"/>
+                <stop offset="100%" stop-color="#c97a0d"/>
+              </linearGradient>
+            </defs>
+            <path d="M21 17 L23 7 L30 13 L36 4 L42 13 L49 7 L51 17 Z" fill="url(#shCrownB)" stroke="#0f172a" stroke-width="2.6" stroke-linejoin="round"/>
+            <circle cx="36" cy="11.5" r="2.2" fill="#38bdf8" stroke="#0f172a" stroke-width="1.2"/>
+            <path d="M8 20 L36 12 L64 20 L61 54 C60 66 48 75 36 79 C24 75 12 66 11 54 Z" fill="url(#shGoldRimB)" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M14 24.5 L36 18 L58 24.5 L55.5 52.5 C54.5 62 45 69.5 36 73 C27 69.5 17.5 62 16.5 52.5 Z" fill="url(#shBlueFill)" stroke="#0f172a" stroke-width="2"/>
+            <path d="M15 26 L36 19.5 L42 21.5 L17 48 Z" fill="#ffffff" opacity="0.2"/>
+            <path d="M22 53 L24.5 35 L31.5 42.5 L36 31.5 L40.5 42.5 L47.5 35 L50 53 Z" fill="url(#shCrownB)" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+            <rect x="23" y="53" width="26" height="4.5" rx="2" fill="#f6cc5a" stroke="#0f172a" stroke-width="1.8"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="score-plaque">
+        <div class="score-row">
+          <span id="blue-goals">0</span>
+          <span class="dash">–</span>
+          <span id="coral-goals">0</span>
+        </div>
+        <div class="clock-bar">
+          <span id="clock-val">01:15</span>
+          <span class="round-dot" id="clock-sub">R1</span>
+        </div>
+        <div class="crown-strip">
+          <div class="crowns" id="blue-crowns"></div>
+          <div class="crowns" id="coral-crowns"></div>
+        </div>
+      </div>
+
+      <div class="crest-side right">
+        <div class="shield-emblem coral">
+          <svg viewBox="0 0 72 82" aria-hidden="true">
+            <defs>
+              <linearGradient id="shGoldRimC" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff8cc"/>
+                <stop offset="35%" stop-color="#f6cc5a"/>
+                <stop offset="72%" stop-color="#d99116"/>
+                <stop offset="100%" stop-color="#8c5308"/>
+              </linearGradient>
+              <linearGradient id="shCoralFill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fb7185"/>
+                <stop offset="48%" stop-color="#e11d48"/>
+                <stop offset="100%" stop-color="#4c0519"/>
+              </linearGradient>
+              <linearGradient id="shCrownC" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fffbe0"/>
+                <stop offset="45%" stop-color="#f6cc5a"/>
+                <stop offset="100%" stop-color="#c97a0d"/>
+              </linearGradient>
+            </defs>
+            <path d="M21 17 L23 7 L30 13 L36 4 L42 13 L49 7 L51 17 Z" fill="url(#shCrownC)" stroke="#0f172a" stroke-width="2.6" stroke-linejoin="round"/>
+            <circle cx="36" cy="11.5" r="2.2" fill="#fb7185" stroke="#0f172a" stroke-width="1.2"/>
+            <path d="M8 20 L36 12 L64 20 L61 54 C60 66 48 75 36 79 C24 75 12 66 11 54 Z" fill="url(#shGoldRimC)" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M14 24.5 L36 18 L58 24.5 L55.5 52.5 C54.5 62 45 69.5 36 73 C27 69.5 17.5 62 16.5 52.5 Z" fill="url(#shCoralFill)" stroke="#0f172a" stroke-width="2"/>
+            <path d="M15 26 L36 19.5 L42 21.5 L17 48 Z" fill="#ffffff" opacity="0.2"/>
+            <path d="M22 53 L24.5 35 L31.5 42.5 L36 31.5 L40.5 42.5 L47.5 35 L50 53 Z" fill="url(#shCrownC)" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+            <rect x="23" y="53" width="26" height="4.5" rx="2" fill="#f6cc5a" stroke="#0f172a" stroke-width="1.8"/>
+          </svg>
+        </div>
+        <div class="roster-mini" id="coral-roster"></div>
+      </div>
+    </div>
+
+    <div id="center-banner" class="center-banner hidden"></div>
+
+    <div class="hud-top-right">
+      <button id="btn-sandbox" class="util-btn">Dev Lab</button>
+      <button id="btn-demo-ko" class="util-btn">KO Demo</button>
+      <button id="btn-tune" class="util-btn">Tune</button>
+      <button id="btn-bgm" class="util-btn">BGM</button>
+      <button id="btn-mute" class="util-btn">SFX</button>
+      <button id="btn-gfx" class="util-btn">GFX: Auto</button>
+      <button id="btn-menu" class="util-btn">Menu</button>
+    </div>
+
+    <!-- Action Dock: Shoot, Pass, Super Attack, Slide Tackle, Field Pickup -->
+    <div class="medallion-dock">
+      <div class="medallion" id="sk-shoot" title="Hold & Release Shoot (J / Left Click)">
+        <svg class="medallion-svg" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <radialGradient id="icShootBg" cx="38%" cy="30%" r="72%">
+              <stop offset="0%" stop-color="#334b78"/>
+              <stop offset="55%" stop-color="#1b2944"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </radialGradient>
+            <linearGradient id="icShootFire" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#dc2626"/>
+              <stop offset="50%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#fef08a"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="url(#icShootBg)"/>
+          <path d="M10 47 C16 36 22 31 32 27 L39 36 C28 43 19 48 10 47 Z" fill="url(#icShootFire)" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M14 35 L25 27 M19 46 L31 39" stroke="#fef08a" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="38" cy="25" r="12.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/>
+          <polygon points="38,18.5 43,22 41,28 35,28 33,22" fill="#1e293b"/>
+          <path d="M38 18.5 L38 13 M43 22 L49 20 M41 28 L46 33 M35 28 L30 33 M33 22 L27 20" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+          <ellipse cx="34" cy="19" rx="3.2" ry="1.8" transform="rotate(-25 34 19)" fill="#ffffff" opacity="0.85"/>
+          <path d="M47 13 L52 10 M50 22 L56 20" stroke="#f6cc5a" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span class="m-key">J · Shoot</span>
+      </div>
+
+      <div class="medallion" id="sk-pass" title="Smart Pass to Highlighted Teammate (K / Right Click)">
+        <svg class="medallion-svg" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <radialGradient id="icPassBg" cx="38%" cy="30%" r="72%">
+              <stop offset="0%" stop-color="#1d5b59"/>
+              <stop offset="60%" stop-color="#14303e"/>
+              <stop offset="100%" stop-color="#0d1b2a"/>
+            </radialGradient>
+            <linearGradient id="icPassArrow" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#059669"/>
+              <stop offset="55%" stop-color="#34d399"/>
+              <stop offset="100%" stop-color="#ccfbf1"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="url(#icPassBg)"/>
+          <path d="M13 38 C18 26 27 21 37 21" fill="none" stroke="#5eead4" stroke-width="2.2" stroke-dasharray="4 3" stroke-linecap="round" opacity="0.85"/>
+          <path d="M15 41 C19 29 27 24 38 24 L38 16 L52 27.5 L38 39 L38 31.5 C30 31.5 23 34.5 18 42.5 Z" fill="url(#icPassArrow)" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="17" cy="40" r="6" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+          <polygon points="17,37 19.5,39 18.5,42 15.5,42 14.5,39" fill="#1e293b"/>
+        </svg>
+        <span class="m-key">K · Pass</span>
+      </div>
+
+      <div class="medallion special" id="sk-special" title="Mouse-Aimed Hero Super Attack (Q or Max-Charge J at 100%)">
+        <div class="special-aura" aria-hidden="true"></div>
+        <div class="special-ring-fill" id="special-ring"></div>
+        <svg class="medallion-svg special-crest-svg" viewBox="0 0 72 72" aria-hidden="true">
+          <defs>
+            <radialGradient id="icSpecBg" cx="50%" cy="38%" r="65%">
+              <stop offset="0%" stop-color="#f6cc5a"/>
+              <stop offset="38%" stop-color="#ea580c"/>
+              <stop offset="78%" stop-color="#991b1b"/>
+              <stop offset="100%" stop-color="#450a0a"/>
+            </radialGradient>
+            <linearGradient id="icPhoenixGold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="28%" stop-color="#fef08a"/>
+              <stop offset="70%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+          <circle cx="36" cy="36" r="34" fill="url(#icSpecBg)"/>
+          <path d="M36 4 L39 16 L33 16 Z M62 18 L51 25 L48 20 Z M10 18 L24 20 L21 25 Z M66 42 L53 40 L55 34 Z M6 42 L17 34 L19 40 Z" fill="#fef08a" opacity="0.38"/>
+          <path d="M36 13 C39 16 40 20 39 24 C45 18 54 14 61 15 C57 22 54 27 49 30 C54 29 58 29 61 31 C55 36 49 38 43 38 C46 42 46 47 43 52 L39 45 L36 56 L33 45 L29 52 C26 47 26 42 29 38 C23 38 17 36 11 31 C14 29 18 29 23 30 C18 27 15 22 11 15 C18 14 27 18 33 24 C32 20 33 16 36 13 Z" fill="url(#icPhoenixGold)" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="36,24 41,32 36,41 31,32" fill="#ffffff" stroke="#b45309" stroke-width="1.4"/>
+        </svg>
+        <div class="pickup-emoji" id="special-icon">⚡</div>
+        <span class="m-key" id="sk-special-name">40%</span>
+      </div>
+
+      <div class="medallion" id="sk-dash" title="Close = Punch, Far = Slide Tackle (Space)">
+        <svg class="medallion-svg" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <radialGradient id="icDashBg" cx="38%" cy="30%" r="72%">
+              <stop offset="0%" stop-color="#61331d"/>
+              <stop offset="58%" stop-color="#311c1e"/>
+              <stop offset="100%" stop-color="#141829"/>
+            </radialGradient>
+            <linearGradient id="icCleatGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="45%" stop-color="#fb923c"/>
+              <stop offset="100%" stop-color="#ea580c"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="url(#icDashBg)"/>
+          <path d="M9 28 L23 24 L18 32 L29 29" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M11 40 L25 36" stroke="#fde047" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M27 18 L36 16 L39 27 L51 31 C54 32 55 36 53 39 L24 44 L22 36 L27 29 Z" fill="url(#icCleatGrad)" stroke="#0f172a" stroke-width="2.3" stroke-linejoin="round"/>
+          <path d="M26 44 L27 48 M34 42.5 L35 46.5 M42 41 L43 45 M49 39.5 L50 43.5" stroke="#fef08a" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M31 28 L45 34" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <div class="cd-mask" id="cd-dash"></div>
+        <span class="m-key">Space</span>
+      </div>
+
+      <div class="medallion empty-slot" id="sk-brawl" title="Use Held Field Power-Up / Weapon (E or Left-Click)">
+        <svg class="medallion-svg brawl-default-svg" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <radialGradient id="icBrawlBg" cx="42%" cy="32%" r="72%">
+              <stop offset="0%" stop-color="#2e4478"/>
+              <stop offset="56%" stop-color="#1a2445"/>
+              <stop offset="100%" stop-color="#0d1329"/>
+            </radialGradient>
+            <linearGradient id="icVoltGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="30%" stop-color="#67e8f9"/>
+              <stop offset="68%" stop-color="#f6cc5a"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="url(#icBrawlBg)"/>
+          <circle cx="32" cy="29" r="19" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="6 4" opacity="0.6"/>
+          <polygon points="32,12 37,22 48,19 41,28 50,35 38,35 36,46 29,36 18,40 24,30 15,23 26,23" fill="#38bdf8" opacity="0.2"/>
+          <path d="M36 11 L18 32 L30 32 L26 48 L46 25 L34 25 Z" fill="url(#icVoltGrad)" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M34 16 L24 29 L31 29" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="pickup-emoji" id="pickup-icon"></div>
+        <div class="cd-mask" id="cd-brawl"></div>
+        <span class="m-key" id="sk-brawl-key">E · Pickup</span>
+      </div>
+    </div>
+
+    <!-- Bottom-Left Fighter Plate -->
+    <div class="bottom-left-mini">
+      <div class="fighter-plate">
+        <div class="hero-portrait-wrap">
+          <div class="hero-portrait team-blue no-art" id="hud-hero-portrait"><span>NE</span></div>
+          <span class="hero-num-chip" id="hud-hero-num">#07</span>
+        </div>
+
+        <div class="fighter-wing">
+          <div class="hero-badge-row">
+            <div class="hero-tag" id="hud-hero-name">Neva</div>
+          </div>
+          <div class="poise-mini">
+            <div id="poise-fill"></div>
+            <span class="bar-tag">Poise</span>
+            <span class="bar-num" id="poise-val">100/100</span>
+          </div>
+          <div class="tackle-mini">
+            <div id="tackle-fill"></div>
+            <span class="bar-tag small">Tackle</span>
+            <span class="bar-num small" id="tackle-val">100%</span>
+          </div>
+        </div>
+      </div>
+      <div class="active-cards" id="hud-cards"></div>
+    </div>
+  </div>
+
+  <!-- Title Screen Overlay -->
+  <div id="menu-overlay" class="title-screen">
+    <div class="title-crest">
+      <svg class="title-emblem-svg" viewBox="0 0 360 112" aria-hidden="true">
+        <defs>
+          <linearGradient id="logoGoldGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fffbe0"/>
+            <stop offset="35%" stop-color="#f6cc5a"/>
+            <stop offset="75%" stop-color="#e5a928"/>
+            <stop offset="100%" stop-color="#9a5b08"/>
+          </linearGradient>
+          <linearGradient id="logoWingL" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="45%" stop-color="#ffe985"/>
+            <stop offset="100%" stop-color="#d98916"/>
+          </linearGradient>
+          <linearGradient id="logoFlame" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#ef4444"/>
+            <stop offset="52%" stop-color="#f97316"/>
+            <stop offset="100%" stop-color="#fef08a"/>
+          </linearGradient>
+          <radialGradient id="logoSun" cx="50%" cy="68%" r="55%">
+            <stop offset="0%" stop-color="#f6cc5a" stop-opacity="0.72"/>
+            <stop offset="65%" stop-color="#f59e0b" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="180" cy="76" rx="140" ry="52" fill="url(#logoSun)"/>
+        <g fill="#f6cc5a" opacity="0.42">
+          <polygon points="180,82 142,10 158,6"/>
+          <polygon points="180,82 218,10 202,6"/>
+          <polygon points="180,82 95,28 112,18"/>
+          <polygon points="180,82 265,28 248,18"/>
+          <polygon points="180,82 54,58 70,44"/>
+          <polygon points="180,82 306,58 290,44"/>
+        </g>
+        <path d="M148 76 C116 74 74 62 42 40 C66 42 88 46 106 50 C88 40 72 30 60 20 C88 26 116 36 146 54 Z" fill="url(#logoWingL)" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M142 85 C112 86 80 78 58 64 C84 65 110 68 142 74 Z" fill="#f6cc5a" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M212 76 C244 74 286 62 318 40 C294 42 272 46 254 50 C272 40 288 30 300 20 C272 26 244 36 214 54 Z" fill="url(#logoWingL)" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M218 85 C248 86 280 78 302 64 C276 65 250 68 218 74 Z" fill="#f6cc5a" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M140 84 C132 58 148 36 164 40 C160 24 170 16 180 12 C190 16 200 24 196 40 C212 36 228 58 220 84 Z" fill="url(#logoFlame)" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M150 40 L146 16 L165 27 L180 9 L195 27 L214 16 L210 40 Z" fill="url(#logoGoldGrad)" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round"/>
+        <circle cx="180" cy="28" r="4.2" fill="#38bdf8" stroke="#0f172a" stroke-width="1.8"/>
+        <circle cx="161" cy="31" r="3" fill="#ef4444" stroke="#0f172a" stroke-width="1.6"/>
+        <circle cx="199" cy="31" r="3" fill="#ef4444" stroke="#0f172a" stroke-width="1.6"/>
+        <circle cx="180" cy="69" r="29" fill="url(#logoGoldGrad)" stroke="#0f172a" stroke-width="3.2"/>
+        <circle cx="180" cy="69" r="23" fill="#ffffff" stroke="#0f172a" stroke-width="2.6"/>
+        <polygon points="180,56 190,63 186,75 174,75 170,63" fill="#0f172a"/>
+        <path d="M180 56 L180 46 M190 63 L201 59 M186 75 L194 86 M174 75 L166 86 M170 63 L159 59" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="171" cy="56" rx="6" ry="3.2" transform="rotate(-26 171 56)" fill="#ffffff" opacity="0.88"/>
+      </svg>
+
+      <div class="crest-ribbon">Swarm Arena</div>
+      <div class="crest-sub">3v3 Arcade Football • 2 Goals or Team Wipe</div>
+    </div>
+
+    <div class="title-dock">
+      <div class="dock-row top">
+        <div class="hero-picker" id="hero-picker"></div>
+        <div class="dock-opts">
+          <div class="opt-pill-group">
+            <span>Size</span>
+            <div class="seg-row" id="seg-size">
+              <button data-val="2">2v2</button>
+              <button data-val="3" class="on">3v3</button>
+              <button data-val="4">4v4</button>
+            </div>
+          </div>
+          <div class="opt-pill-group">
+            <span>Pitch</span>
+            <div class="seg-row" id="seg-biome">
+              <button data-val="meadow" class="on">Turf</button>
+              <button data-val="peak">Ice</button>
+              <button data-val="canyon">Beach</button>
+            </div>
+          </div>
+          <div class="opt-pill-group">
+            <span>Kit</span>
+            <div class="seg-row" id="seg-hat">
+              <button data-val="default" class="on">Bolt</button>
+              <button data-val="crown">Sash</button>
+              <button data-val="cone">V</button>
+              <button data-val="duck">Hoops</button>
+            </div>
+          </div>
+          <div class="opt-pill-group">
+            <span>Graphics</span>
+            <div class="seg-row">
+              <button id="btn-gfx-menu" class="gfx-cycle on">Auto</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dock-row actions">
+        <input id="inp-name" type="text" maxlength="12" value="Player" placeholder="Name" spellcheck="false" />
+        <button id="btn-choose-hero" class="game-btn teal">Choose Hero</button>
+        <button id="btn-play-solo" class="game-btn gold">Play Solo</button>
+        <button id="btn-dev-sandbox" class="game-btn dark">Dev Lab</button>
+        <button id="btn-create-room" class="game-btn blue">Create Co-op</button>
+        <div class="join-inline">
+          <input id="inp-code" type="text" maxlength="4" placeholder="Code" spellcheck="false" />
+          <button id="btn-join-room" class="game-btn dark">Join</button>
+        </div>
+      </div>
+      <div id="net-error" class="net-error"></div>
+    </div>
+  </div>
+
+  <!-- Minimal Pre-Game Hero Select Overlay -->
+  <div id="hero-select-overlay" class="overlay hidden">
+    <div class="hero-select-modal">
+      <div class="hs-header">
+        <div class="hs-title">Choose Hero</div>
+        <div class="hs-mode-pill" id="hs-mode-pill">Solo Match</div>
+      </div>
+
+      <div class="hs-body">
+        <!-- Left: 3D Hero Turntable Stage + Hero Name & Team/Kit Toggles -->
+        <div class="hs-stage-col">
+          <div class="hs-stage-wrap">
+            <div id="hero-stage-host" class="hs-stage-host"></div>
+            <div class="hs-drag-hint">Drag to spin</div>
+          </div>
+
+          <div class="hs-hero-headline">
+            <div class="hs-hero-name" id="hs-hero-name">Neva</div>
+            <div class="hs-hero-role" id="hs-hero-role">Aviator Striker</div>
+          </div>
+
+          <div class="hs-stage-toggles">
+            <div class="hs-toggle-group">
+              <span>Team</span>
+              <div class="seg-row" id="hs-team-seg">
+                <button data-val="0" class="on">Blue</button>
+                <button data-val="1">Coral</button>
+              </div>
+            </div>
+            <div class="hs-toggle-group">
+              <span>Kit</span>
+              <div class="seg-row" id="hs-kit-seg">
+                <button data-val="default" class="on">Stripes</button>
+                <button data-val="crown">Sash</button>
+                <button data-val="cone">V</button>
+                <button data-val="duck">Hoops</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: 2x2 Roster Grid + Max-Charge Shot + Match Settings -->
+        <div class="hs-info-col">
+          <div class="hs-roster-grid" id="hero-select-grid"></div>
+
+          <div class="hs-special-card">
+            <div class="hs-sk-tag">Max-Charge Shot</div>
+            <div class="hs-sk-name" id="hs-spec-name">Phoenix Dive</div>
+            <div class="hs-sk-desc" id="hs-spec-desc"></div>
+          </div>
+
+          <div class="hs-match-bar">
+            <div class="opt-pill-group">
+              <span>Size</span>
+              <div class="seg-row" id="hs-size-seg">
+                <button data-val="2">2v2</button>
+                <button data-val="3" class="on">3v3</button>
+                <button data-val="4">4v4</button>
+              </div>
+            </div>
+            <div class="opt-pill-group">
+              <span>Pitch</span>
+              <div class="seg-row" id="hs-biome-seg">
+                <button data-val="meadow" class="on">Turf</button>
+                <button data-val="peak">Ice</button>
+                <button data-val="canyon">Beach</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hs-footer">
+        <button id="btn-hs-back" class="game-btn dark small">Back</button>
+        <button id="btn-hs-confirm" class="game-btn gold">Play Match</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Online Lobby Overlay -->
+  <div id="lobby-overlay" class="overlay hidden">
+    <div class="gold-panel lobby-wide">
+      <div class="lobby-head">
+        <div>
+          <div class="panel-sub">Online Co-op Room</div>
+          <div class="room-code-big" id="lobby-code">----</div>
+        </div>
+        <button id="btn-copy-link" class="game-btn blue small">Copy Invite</button>
+      </div>
+      <div class="lobby-hero-strip">
+        <div class="lobby-strip-label">Hero &amp; Kit</div>
+        <div class="lobby-hero-row" id="lobby-hero-picker"></div>
+        <div class="seg-row" id="lobby-kit-seg">
+          <button data-val="default" class="on">Stripes</button>
+          <button data-val="crown">Sash</button>
+          <button data-val="cone">V</button>
+          <button data-val="duck">Hoops</button>
+        </div>
+      </div>
+      <div class="lobby-teams">
+        <div class="lobby-col blue">
+          <h4>Blue Team</h4>
+          <div id="lobby-blue"></div>
+          <button class="game-btn dark small" id="btn-join-blue">Join Blue</button>
+        </div>
+        <div class="lobby-col coral">
+          <h4>Coral Team</h4>
+          <div id="lobby-coral"></div>
+          <button class="game-btn dark small" id="btn-join-coral">Join Coral</button>
+        </div>
+      </div>
+      <div class="lobby-note">Open seats auto-fill with AI bots so you can play 1–8 players right away.</div>
+      <div class="cta-row">
+        <button id="btn-lobby-start" class="game-btn gold">Start Match</button>
+        <button id="btn-lobby-leave" class="game-btn dark">Leave</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Between-Round Super Attack Draft Overlay -->
+  <div id="draft-overlay" class="overlay draft-backdrop hidden">
+    <div class="targetc-draft">
+      <div class="draft-banner-wrap">
+        <div class="draft-stopwatch" id="draft-clock">12</div>
+        <div class="draft-arch-banner">Choose Super Attack</div>
+        <div class="draft-score-badge" id="draft-score-badge">Blue 0 – 0 Coral</div>
+      </div>
+      <div class="draft-cards" id="draft-cards"></div>
+      <div class="draft-bottom-bar">
+        <div class="owned-tray" id="draft-owned-tray"></div>
+        <div class="vote-pill-static">Equips to your Q Super Attack slot</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Over Overlay -->
+  <div id="gameover-overlay" class="overlay hidden">
+    <div class="gold-panel center">
+      <div class="crest-ribbon" id="winner-title">Blue Wins</div>
+      <div class="panel-sub" id="winner-sub">3 – 1 Rounds</div>
+      <div class="cta-row">
+        <button id="btn-rematch" class="game-btn gold">Play Again</button>
+        <button id="btn-back-menu" class="game-btn dark">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
